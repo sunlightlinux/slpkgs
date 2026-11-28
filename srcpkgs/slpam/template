@@ -1,11 +1,15 @@
 # Template file for 'slpam'
 pkgname=slpam
 version=1.11.0
-revision=1
+revision=2
 build_style=gnu-makefile
 make_check_target="check test test-audit"
 hostmakedepends="pkg-config"
 makedepends="dbus-devel pam-devel"
+# pam_slinit.so registers sessions with slinit-logind, which since
+# slinit 4.3.0 ships the login1 bus policy and udev rules it once took
+# from the elogind package.
+depends="slinit>=4.3.0_1"
 short_desc="PAM module registering login sessions with slinit-logind"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="Apache-2.0, BSD-3-Clause OR GPL-2.0-or-later, ISC, BSD-2-Clause, SSH-short"
