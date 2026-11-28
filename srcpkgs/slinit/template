@@ -1,6 +1,6 @@
 # Template file for 'slinit'
 pkgname=slinit
-version=4.3.0
+version=4.4.0
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
@@ -41,6 +41,7 @@ go_package="
  ${go_import_path}/cmd/slinit-hostnamectl
  ${go_import_path}/cmd/slinit-timedatectl
  ${go_import_path}/cmd/slinit-localectl
+ ${go_import_path}/cmd/slinit-loginctl
  ${go_import_path}/cmd/slinit-timedated
  ${go_import_path}/cmd/slinit-hostnamed
  ${go_import_path}/cmd/slinit-localed
@@ -63,7 +64,7 @@ license="Apache-2.0"
 homepage="https://github.com/sunlightlinux/slinit"
 changelog="https://github.com/sunlightlinux/slinit/releases"
 distfiles="https://github.com/sunlightlinux/slinit/archive/refs/tags/v${version}.tar.gz"
-checksum=383b2233b3e68d94bade31b7ecf50aeeef28601431156985f04ba70b3a40ceee
+checksum=5dbc86426efdc0f4c00d6993882c9bed240f9c4f1f048277a41085440aadcec5
 
 # Applets dispatched via basename(argv[0]) — installed as symlinks
 # that the openrc-shims subpackage owns. Kept as shell arrays so
@@ -137,6 +138,9 @@ post_install() {
 	ln -sf slinit-hostnamectl "${DESTDIR}/usr/bin/hostnamectl"
 	ln -sf slinit-timedatectl "${DESTDIR}/usr/bin/timedatectl"
 	ln -sf slinit-localectl "${DESTDIR}/usr/bin/localectl"
+	# loginctl (4.4.0) goes to the slinit-loginctl subpackage: the elogind
+	# package owns /usr/bin/loginctl too.
+	ln -sf slinit-loginctl "${DESTDIR}/usr/bin/loginctl"
 
 	# timedate1 / hostname1 / locale1 (v3.19.0): the D-Bus daemons GNOME
 	# Settings, NetworkManager and the login screen call. dbus-daemon
@@ -176,6 +180,18 @@ post_install() {
 	for _sd in halt reboot poweroff shutdown; do
 		ln -sf slinit-shutdown "${DESTDIR}/usr/bin/${_sd}"
 	done
+}
+
+slinit-loginctl_package() {
+	short_desc="loginctl command name for slinit-loginctl"
+	# elogind ships /usr/bin/loginctl and loginctl(1) as well; the two
+	# cannot be installed together. slinit-loginctl itself is in slinit.
+	conflicts="elogind>=0"
+	depends="slinit-${version}_${revision}"
+	pkg_install() {
+		vmove usr/bin/loginctl
+		vmove usr/share/man/man1/loginctl.1
+	}
 }
 
 slinit-openrc-shims_package() {
