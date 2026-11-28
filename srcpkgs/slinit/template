@@ -151,6 +151,12 @@ post_install() {
 	for _f in data/polkit-1/actions/*.policy; do
 		vinstall "${_f}" 644 usr/share/polkit-1/actions
 	done
+	# slinit-logind's uaccess/seat rules and hotplug helper (4.3.0), in
+	# place of the elogind package's. Absent from older tags.
+	for _f in data/udev/rules.d/*.rules; do
+		[ -e "${_f}" ] || continue
+		vinstall "${_f}" 644 usr/lib/udev/rules.d
+	done
 
 	# machinectl + systemd-nspawn (v2.2.4: native Go, zero D-Bus,
 	# backed by pkg/machine registry). systemd's own binary name for
