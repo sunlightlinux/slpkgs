@@ -32,6 +32,7 @@ post_install() {
 	vinstall config 644 usr/share/examples/radicale
 	vinstall radicale.wsgi 644 usr/share/radicale
 	vsv radicale
+	vslinit radicale
 	vdoc README.md
 }
 
