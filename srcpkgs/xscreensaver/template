@@ -36,5 +36,7 @@ do_install() {
 	echo "NotShowIn=KDE;GNOME;" >> ${DESTDIR}/usr/share/applications/xscreensaver-settings.desktop
 	sed '/^$/q' < driver/xscreensaver.c > LICENSE
 	vlicense LICENSE
+	# Installed even when the helper is not built (--without-systemd).
+	rm -f ${DESTDIR}/usr/share/man/man6/xscreensaver-systemd.6
 }
 
