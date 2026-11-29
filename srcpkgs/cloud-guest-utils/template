@@ -1,7 +1,7 @@
 # Template file for 'cloud-guest-utils'
 pkgname=cloud-guest-utils
 version=0.34
-revision=1
+revision=2
 build_style=gnu-makefile
 depends="e2fsprogs util-linux gptfdisk"
 short_desc="Useful programs inside of a VM Guest"
@@ -15,6 +15,7 @@ checksum=0e2d6bb9c738d7016bb8af6780bef74dee263a02963e9c01a6b8331e7cafdf8d
 post_install() {
 	vdoc "${FILESDIR}"/README.voidlinux
 	vinstall "${FILESDIR}"/10-resize-root.sh 644 /etc/runit/core-services
+	vslinit resize-root enable
 	vinstall "${FILESDIR}"/growpart.default 644 /etc/default growpart
 }
 
