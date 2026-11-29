@@ -1,7 +1,7 @@
 # Template file for 'keymapper'
 pkgname=keymapper
 version=5.8.2
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DVERSION=${version}"
 hostmakedepends="pkg-config wayland-devel"
@@ -16,4 +16,5 @@ checksum=cfac57040bc607ff801b4868a2af0b8d36d92d47644f5f6e75bb1cc03bb74eee
 
 post_install() {
 	vsv keymapperd
+	vslinit keymapperd
 }

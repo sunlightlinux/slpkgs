@@ -39,4 +39,5 @@ post_install() {
 	vinstall config.example.yml 644 etc/gotify config.yml
 
 	vsv gotify-server
+	vslinit gotify-server
 }
