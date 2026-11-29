@@ -24,4 +24,5 @@ _biboumi_homedir="/var/lib/biboumi"
 post_install() {
 	vinstall conf/biboumi.cfg 644 /etc/biboumi
 	vsv biboumi
+	vslinit biboumi
 }
