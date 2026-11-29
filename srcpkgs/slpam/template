@@ -1,0 +1,51 @@
+# Template file for 'slpam'
+pkgname=slpam
+version=1.12.0
+revision=1
+build_style=gnu-makefile
+make_check_target="check check-lib test test-audit"
+hostmakedepends="pkg-config"
+makedepends="dbus-devel pam-devel"
+# pam_slinit.so registers sessions with slinit-logind, which since
+# slinit 4.3.0 ships the login1 bus policy and udev rules it once took
+# from the elogind package.
+depends="slinit>=4.3.0_1"
+short_desc="PAM module registering login sessions with slinit-logind"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0, BSD-3-Clause OR GPL-2.0-or-later, ISC, BSD-2-Clause, SSH-short"
+homepage="https://github.com/sunlightlinux/slpam"
+distfiles="https://github.com/sunlightlinux/slpam/archive/refs/tags/v${version}.tar.gz"
+checksum=c3c685656d3f38d5970c2ec9a588a5441c39f02cc80105e725305406f61dcddc
+
+post_install() {
+	vdoc README.md
+	vdoc docs/MIGRATING.md
+	vdoc docs/TROUBLESHOOTING.md
+	# slpam-audit carries code ported from Linux-PAM and OpenSSH.
+	vlicense NOTICE
+}
+
+# libslinit-login (1.12.0): sd-login, sd-daemon and the sd-journal writer
+# for programs built against libelogind, answered from slinit-logind's
+# records. It installs beside libelogind and replaces nothing: the
+# libelogind.so.0 link (make install-elogind-compat) is deliberately not
+# packaged, since programs that also use sd-bus would break on it.
+libslinit-login_package() {
+	short_desc="sd-login library answering from slinit-logind's records"
+	license="Apache-2.0"
+	pkg_install() {
+		vmove "usr/lib/libslinit-login.so.*"
+		vdoc docs/LIBSLINIT-LOGIN.md
+	}
+}
+
+libslinit-login-devel_package() {
+	depends="libslinit-login>=${version}_${revision}"
+	short_desc="sd-login library answering from slinit-logind's records - development files"
+	license="Apache-2.0"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove usr/lib/libslinit-login.so
+	}
+}
