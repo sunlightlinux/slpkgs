@@ -1,11 +1,11 @@
 # Template file for 'gamemode'
 pkgname=gamemode
 version=1.8.2
-revision=1
+revision=2
 build_style=meson
-configure_args="-Dwith-sd-bus-provider=elogind -Dwith-privileged-group=gamemode"
+configure_args="-Dwith-sd-bus-provider=basu -Dwith-privileged-group=gamemode"
 hostmakedepends="pkg-config"
-makedepends="inih-devel dbus-devel elogind-devel"
+makedepends="inih-devel dbus-devel basu-devel libslinit-login-devel"
 short_desc="Optimise Linux system performance on demand"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-3-Clause"
