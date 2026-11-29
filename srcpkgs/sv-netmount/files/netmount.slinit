@@ -1,0 +1,13 @@
+# netmount -- mounts the network filesystems in /etc/fstab once the
+# gateway answers, and unmounts them on stop (sv-netmount). Settings:
+# NETWORK_FS, NETWORK_MANAGER and GATEWAY in /etc/conf.d/netmount.
+# runit retried the mount every second for as long as it took; the
+# helper retries for about 60 seconds and then the service fails. Enabled,
+# it holds up the end of boot until the mounts are done or it gives up.
+type = scripted
+command = /usr/libexec/slinit/netmount
+stop-command = /usr/libexec/slinit/netmount-stop
+depends-on: local.target
+waits-for: network.target
+start-timeout = 90
+stop-timeout = 60
