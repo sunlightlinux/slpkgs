@@ -1,0 +1,4 @@
+#!/bin/sh
+set -u
+/usr/bin/modprobe -q overlay 2>/dev/null
+exec /usr/bin/containerd
