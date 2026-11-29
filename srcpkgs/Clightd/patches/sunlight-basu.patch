@@ -1,0 +1,32 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -34,7 +34,11 @@
+ pkg_check_modules(REQ_LIBS REQUIRED libudev libmodule>=5.0.0 libjpeg libiio)
+ pkg_check_modules(POLKIT REQUIRED polkit-gobject-1)
+ pkg_check_modules(DBUS REQUIRED dbus-1)
+-pkg_search_module(LOGIN_LIBS REQUIRED libelogind libsystemd>=221)
++# basu first (Sunlight): sd-bus without libelogind or libsystemd.
++pkg_search_module(LOGIN_LIBS REQUIRED basu libelogind libsystemd>=221)
++if ("${LOGIN_LIBS_LIBRARIES}" MATCHES "basu")
++    add_definitions(-DUSE_BASU)
++endif()
+ target_link_libraries(${PROJECT_NAME}
+                       m
+                       ${REQ_LIBS_LIBRARIES}
+diff -ruN a/src/commons.h b/src/commons.h
+--- a/src/commons.h
++++ b/src/commons.h
+@@ -5,8 +5,12 @@
+ #include <string.h>
+ #include <errno.h>
+ #ifndef USE_STACK_T // TODO: drop when ugprading to libmodule6.0.0
++#ifdef USE_BASU
++#include <basu/sd-bus.h>
++#else
+ #include <systemd/sd-bus.h>
+ #endif
++#endif
+ #include <libudev.h>
+ #include <unistd.h>
+ #include <sys/timerfd.h>
