@@ -1,0 +1,34 @@
+#!/bin/sh
+# Mounts the network filesystems once the network is up; see netmount.slinit.
+set -u
+NETWORK_FS=
+NETWORK_MANAGER=
+GATEWAY=
+[ -r /etc/conf.d/netmount ] && . /etc/conf.d/netmount
+
+# The network manager's service, if one is named, must be started, and
+# the gateway (detected from the default route when not set) must answer.
+network_up() {
+	[ -z "$NETWORK_MANAGER" ] ||
+		/usr/bin/slinitctl is-started "$NETWORK_MANAGER" >/dev/null 2>&1 ||
+		return 1
+	gw=$GATEWAY
+	if [ -z "$gw" ]; then
+		set -- $(/usr/bin/ip route show | /usr/bin/grep default)
+		gw=${3-}
+	fi
+	[ -n "$gw" ] && /usr/bin/ping -W 1 -c 1 "$gw" >/dev/null 2>&1
+}
+
+tries=60
+until network_up; do
+	tries=$((tries - 1))
+	if [ "$tries" -le 0 ]; then
+		echo "netmount: the network is not up; nothing mounted" >&2
+		exit 1
+	fi
+	/usr/bin/sleep 1
+done
+
+/usr/bin/mount -a -t "$NETWORK_FS" || exit 1
+exec /usr/bin/mount -a -O _netdev

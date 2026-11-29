@@ -23,4 +23,5 @@ post_install() {
 	vlicense vendor/boringssl/LICENSE boringssl.LICENSE
 	vlicense vendor/boringssl/third_party/fiat/LICENSE fiat.LICENSE
 	vsv adb
+	vslinit adb
 }

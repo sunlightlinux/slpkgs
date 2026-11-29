@@ -41,6 +41,7 @@ do_install() {
 	vinstall contrib/tunnels.conf 644 etc/i2pd
 	vlicense LICENSE
 	vsv i2pd
+	vslinit i2pd
 	# Family, reseed and router certificates
 	vmkdir usr/share/i2pd
 	vcopy contrib/certificates usr/share/i2pd

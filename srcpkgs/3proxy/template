@@ -1,7 +1,7 @@
 # Template file for '3proxy'
 pkgname=3proxy
 version=1.0.6
-revision=1
+revision=2
 build_style=cmake
 makedepends="openssl-devel pam-devel pcre2-devel"
 short_desc="Tiny proxy server"
@@ -15,4 +15,5 @@ checksum=b2892962eefa35d5496f4a5d14602281b073cab42e821442a37f8a7de98c5edc
 post_install() {
 	vlicense copying
 	vsv 3proxy
+	vslinit 3proxy
 }
