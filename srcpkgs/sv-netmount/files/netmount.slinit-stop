@@ -1,0 +1,12 @@
+#!/bin/sh
+# Unmounts the network filesystems, lazily when a forced unmount fails,
+# as runit's finish did; see netmount.slinit.
+set -u
+NETWORK_FS=
+[ -r /etc/conf.d/netmount ] && . /etc/conf.d/netmount
+
+/usr/bin/umount -a -f -t "$NETWORK_FS" >/dev/null 2>&1 ||
+	/usr/bin/umount -a -f -l -t "$NETWORK_FS" >/dev/null 2>&1
+/usr/bin/umount -a -f -O _netdev >/dev/null 2>&1 ||
+	/usr/bin/umount -a -f -l -O _netdev >/dev/null 2>&1
+exit 0

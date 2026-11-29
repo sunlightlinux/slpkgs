@@ -1,0 +1,8 @@
+# network -- the old name of network.target, kept for service files
+# written before slinit-services 20261108_15, which had a network
+# service: slinstaller's /etc/slinit.d/sunlight-autoupdate has
+# "waits-for: network", and a dependency on a service that does not
+# exist stops the service that names it from loading. New services use
+# network.target.
+type = internal
+depends-on: network.target
