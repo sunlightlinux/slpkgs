@@ -1,0 +1,10 @@
+# ead -- the Ethernet 802.1X authentication daemon (iwd). Not started by
+# default; enable with: slinitctl enable ead
+# Options: OPTS in /etc/conf.d/ead.
+type = process
+command = /usr/libexec/slinit/ead
+depends-on: pre-network.target
+before: network.target
+depends-on: dbus
+restart = true
+log-type = journal

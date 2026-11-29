@@ -1,0 +1,16 @@
+# sddm -- QML based display manager (sddm). Not started by default;
+# enable with: slinitctl enable sddm
+type = process
+command = /usr/libexec/slinit/sddm
+# The greeter writes under /var and needs the local filesystems
+# read-write: dbus alone needs only early-setup, so without local.target
+# the display manager could start before / is remounted rw.
+depends-on: local.target
+# SDDM speaks D-Bus and tracks sessions and seats through slinit-logind
+# (org.freedesktop.login1).
+depends-on: dbus
+depends-on: logind
+# udev-trigger seeds /dev/dri and the input devices.
+waits-for: udev-trigger
+restart = true
+log-type = journal
