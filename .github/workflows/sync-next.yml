@@ -42,6 +42,14 @@
 # the pull request needs "Allow GitHub Actions to create and approve pull
 # requests" in the repository's Actions settings.
 #
+# Self-test: run this workflow by hand with gemini_selftest checked to try
+# the fallback end to end without touching next. It builds a conflict in
+# a throwaway repository from openntpd's template (Void moves to a new
+# version and edits the vsv line, Sunlight's version adds vslinit), checks
+# the deterministic resolver refuses it, asks Gemini with the real secret
+# and model, and fails unless the answer passes every check and keeps
+# Void's vsv edit. The step summary shows Gemini's answer as diffs.
+#
 # The push needs SLPKGS_SYNC_TOKEN, as the mirror sync does: the rebase
 # brings in Void's edits under .github/workflows/, which GITHUB_TOKEN may
 # not push.
@@ -58,6 +66,11 @@ on:
         description: 'A reviewed sync/next-* branch to force-push to next (leave empty for a normal sync)'
         required: false
         default: ''
+      gemini_selftest:
+        description: 'Only test the Gemini fallback on a synthetic conflict; next is not touched'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -77,7 +90,7 @@ env:
 jobs:
   sync:
     name: mainline-check -> next
-    if: ${{ !inputs.apply_branch }}
+    if: ${{ !inputs.apply_branch && !inputs.gemini_selftest }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -261,3 +274,66 @@ jobs:
           # Deleting the branch closes its pull request.
           git push origin --delete "$APPLY_BRANCH"
           [ "$src" = "$(git rev-parse "$want_source")" ] || echo "::notice::${SOURCE_BRANCH} has moved on since; the next sync will carry it."
+
+  selftest:
+    name: Gemini fallback self-test
+    if: ${{ inputs.gemini_selftest }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Build a conflict and ask Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_REPORT: ${{ runner.temp }}/gemini-report.md
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::The GEMINI_API_KEY secret is not set."
+            exit 1
+          fi
+          raw="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}"
+          curl -fsSL "$raw/main/.github/scripts/resolve-template-conflict.py" -o resolve.py
+          curl -fsSL "$raw/main/.github/scripts/gemini-resolve.py" -o gemini-resolve.py
+          f=srcpkgs/openntpd/template
+          curl -fsSL "$raw/${SOURCE_BRANCH}/$f" -o void.template
+          curl -fsSL "$raw/${TARGET_BRANCH}/$f" -o sunlight.template
+          grep -q '^[[:space:]]*vslinit openntpd' sunlight.template || {
+            echo "::error::${TARGET_BRANCH}'s openntpd template has no vslinit line to test with."; exit 1; }
+
+          git init -q t && cd t
+          git config merge.conflictStyle diff3
+          mkdir -p srcpkgs/openntpd
+          cp ../void.template "$f"; git add "$f"; git commit -qm base
+          git checkout -qb sunlight
+          cp ../sunlight.template "$f"; git commit -qam sunlight
+          git checkout -qb void HEAD~1
+          # Void: a new version (revision back to 1, new checksum) and an
+          # edit on the vsv line, next to the line Sunlight adds.
+          sed -i -e 's/^version=.*/version=99.0/' -e 's/^revision=.*/revision=1/' \
+            -e "s/^checksum=.*/checksum=$(printf 'ab%.0s' $(seq 32))/" \
+            -e 's/^\([[:space:]]*vsv \$pkgname\)$/\1 # selftest: upstream edit/' "$f"
+          git commit -qam void
+          if git merge -q sunlight >/dev/null 2>&1; then
+            echo "::error::The synthetic change merged without a conflict; the self-test needs updating."; exit 1
+          fi
+
+          if python3 ../resolve.py "$f"; then
+            echo "::error::The deterministic resolver took the synthetic conflict; it should refuse it."; exit 1
+          fi
+          echo "The deterministic resolver refused it, as it should."
+
+          rc=0
+          python3 ../gemini-resolve.py "$f" || rc=$?
+          if [ "$rc" = 0 ]; then
+            for want in '^version=99\.0$' '^revision=2$' '^checksum=(ab){32}$' \
+                        'vsv \$pkgname # selftest: upstream edit$' '^[[:space:]]*vslinit openntpd$'; do
+              grep -qE "$want" "$f" || { echo "::error::The answer lacks /$want/."; rc=1; }
+            done
+          fi
+          {
+            echo "### Gemini fallback self-test: $([ "$rc" = 0 ] && echo passed || echo FAILED)"
+            echo "Model: \`${GEMINI_MODEL:-gemini-pro-latest}\`"
+            echo
+            cat "$GEMINI_REPORT" 2>/dev/null
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
