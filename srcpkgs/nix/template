@@ -76,4 +76,5 @@ post_install() {
 	vinstall ${FILESDIR}/nix.sh 644 etc/profile.d
 	# runit service
 	vsv nix-daemon
+	vslinit nix-daemon
 }

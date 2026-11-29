@@ -45,6 +45,7 @@ pre_configure() {
 post_install() {
 	vinstall data/sysconfig.snapper 644 etc/conf.d snapper
 	vsv snapperd
+	vslinit snapperd
 }
 
 libsnapper_package() {
