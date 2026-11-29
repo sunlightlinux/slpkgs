@@ -32,6 +32,7 @@ LDFLAGS="-Wl,--copy-dt-needed-entries"
 post_install() {
 	rm -f ${DESTDIR}/usr/share/man/man1/murmur-user-wrapper.1
 	vsv mumble-server
+	vslinit mumble-server
 	ln -sf murmurd.1 ${DESTDIR}/usr/share/man/man1/mumble-server.1
 	vlicense LICENSE
 }
@@ -44,6 +45,8 @@ murmur_package() {
 	short_desc+=" - Server software (mumble-server)"
 	pkg_install() {
 		vmove etc/sv/mumble-server
+		vmove usr/lib/slinit.d/mumble-server
+		vmove usr/libexec/slinit/mumble-server
 		vmove usr/bin/mumble-server
 		vmove usr/share/man/man1/mumble-server.1
 		vmove usr/share/man/man1/mumble-server-user-wrapper.1
