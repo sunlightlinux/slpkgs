@@ -7,6 +7,9 @@ configure_args="--disable-static --enable-experimental
  --disable-python --enable-kernel-switch"
 hostmakedepends="automake libtool"
 makedepends="libpcap-devel openssl-devel"
+# Its function pointer typedefs use () for "any arguments", which C23,
+# GCC 15's default, reads as "no arguments".
+CFLAGS="-std=gnu17"
 conf_files="
 	/etc/vde2/vdecmd
 	/etc/vde2/libvdemgmt/asyncrecv.rc
