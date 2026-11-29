@@ -21,7 +21,8 @@ A file that fails is left as it is and the script exits 2. Even a file
 that passes is only a proposal: the workflow then opens a pull request
 instead of pushing next.
 
-Environment: GEMINI_API_KEY (required), GEMINI_MODEL (default
+Environment: GEMINI_API_KEY (required), GEMINI_MODEL (a comma-separated
+list tried in order until one answers; default
 gemini-pro-latest). Writes a Markdown report of what it did to
 $GEMINI_REPORT if set.
 """
@@ -77,11 +78,46 @@ def field(text, key):
     return m.group(1) if m else None
 
 
+def call(model, body, key):
+    """One model's answer, retrying a 5xx; Busy if it stays busy or is out of quota."""
+    req = urllib.request.Request(
+        API.format(model=model), data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "x-goog-api-key": key})
+    # An overloaded or failing backend (5xx) is usually gone in a minute;
+    # retry those. A 429 is a quota, which does not come back that fast:
+    # move on to the next model instead.
+    for wait in (10, 30, 60, None):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            detail = e.read()[:1500]
+            if e.code in (500, 502, 503, 504) and wait is not None:
+                print(f"Gemini API {e.code} for {model}; retrying in {wait}s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            if e.code in (429, 500, 502, 503, 504):
+                raise Busy(f"{model}: {e.code}")
+            raise Refuse(f"Gemini API {e.code} for model {model}: {detail!r}")
+        except (urllib.error.URLError, TimeoutError) as e:
+            if wait is not None:
+                print(f"Gemini API unreachable for {model} ({e}); retrying in {wait}s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise Busy(f"{model}: unreachable ({e})")
+
+
+class Busy(Exception):
+    pass
+
+
 def ask(base, void, sun, path):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise Refuse("GEMINI_API_KEY is not set")
-    model = os.environ.get("GEMINI_MODEL") or "gemini-pro-latest"
+    # A comma-separated list: the first model that answers is used, so a
+    # busy or quota-less one falls through to the next.
+    models = [m.strip() for m in (os.environ.get("GEMINI_MODEL") or "gemini-pro-latest").split(",") if m.strip()]
     prompt = (f"File: {path}\n\n<<<BASE>>>\n{base}<<<END BASE>>>\n\n"
               f"<<<VOID>>>\n{void}<<<END VOID>>>\n\n"
               f"<<<SUNLIGHT>>>\n{sun}<<<END SUNLIGHT>>>\n")
@@ -92,29 +128,16 @@ def ask(base, void, sun, path):
         # the default, and a low one can make them loop. The checks below,
         # not the sampling, are what keep a wrong answer out.
     }
-    req = urllib.request.Request(
-        API.format(model=model), data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    # An overloaded or failing backend (5xx) is usually gone in a minute;
-    # retry those. A 429 is a quota, which does not come back that fast.
-    for wait in (10, 30, 60, None):
+    busy = []
+    for model in models:
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                data = json.load(r)
+            data = call(model, body, key)
             break
-        except urllib.error.HTTPError as e:
-            body = e.read()[:1500]
-            if e.code in (500, 502, 503, 504) and wait is not None:
-                print(f"Gemini API {e.code}; retrying in {wait}s", file=sys.stderr)
-                time.sleep(wait)
-                continue
-            raise Refuse(f"Gemini API {e.code} for model {model}: {body!r}")
-        except urllib.error.URLError as e:
-            if wait is not None:
-                print(f"Gemini API unreachable ({e.reason}); retrying in {wait}s", file=sys.stderr)
-                time.sleep(wait)
-                continue
-            raise Refuse(f"Gemini API unreachable: {e.reason}")
+        except Busy as e:
+            print(f"Gemini model {e} -- trying the next one", file=sys.stderr)
+            busy.append(str(e))
+    else:
+        raise Refuse("no model answered: " + "; ".join(busy))
     try:
         parts = data["candidates"][0]["content"]["parts"]
     except (KeyError, IndexError):

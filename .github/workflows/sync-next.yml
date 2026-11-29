@@ -29,7 +29,8 @@
 #
 # Fallback: a conflict the resolver refuses goes to Gemini
 # (.github/scripts/gemini-resolve.py, secret GEMINI_API_KEY, model from
-# the repository variable GEMINI_MODEL, default gemini-pro-latest). Gemini
+# the repository variable GEMINI_MODEL, a comma-separated list tried in
+# order until one answers, default gemini-pro-latest). Gemini
 # sees only the three versions of the file and returns text; its answer
 # is checked (markers, shell syntax, Void's version and checksum, revision
 # above Void's, Sunlight's vslinit lines) and, even when it passes, is
