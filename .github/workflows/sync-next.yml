@@ -27,6 +27,21 @@
 # ended up not above Void's (both sides bumping N to N+1 merges without a
 # conflict), in a commit of its own.
 #
+# Fallback: a conflict the resolver refuses goes to Gemini
+# (.github/scripts/gemini-resolve.py, secret GEMINI_API_KEY, model from
+# the repository variable GEMINI_MODEL, default gemini-pro-latest). Gemini
+# sees only the three versions of the file and returns text; its answer
+# is checked (markers, shell syntax, Void's version and checksum, revision
+# above Void's, Sunlight's vslinit lines) and, even when it passes, is
+# never pushed to next: the rebased tree goes to a branch
+# sync/next-<next>-<mainline-check> and a pull request into next shows
+# what Gemini changed. Do not merge that pull request with the button --
+# next is rebased, not merged into. To apply it, run this workflow by
+# hand with apply_branch set to the branch; that checks next has not
+# moved since and force-pushes the branch to next, with a lease. Opening
+# the pull request needs "Allow GitHub Actions to create and approve pull
+# requests" in the repository's Actions settings.
+#
 # The push needs SLPKGS_SYNC_TOKEN, as the mirror sync does: the rebase
 # brings in Void's edits under .github/workflows/, which GITHUB_TOKEN may
 # not push.
@@ -38,6 +53,11 @@ on:
     workflows: ['Sync void-packages']
     types: [completed]
   workflow_dispatch:
+    inputs:
+      apply_branch:
+        description: 'A reviewed sync/next-* branch to force-push to next (leave empty for a normal sync)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -57,8 +77,12 @@ env:
 jobs:
   sync:
     name: mainline-check -> next
+    if: ${{ !inputs.apply_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Check the token
         env:
@@ -79,9 +103,15 @@ jobs:
             "+refs/heads/${SOURCE_BRANCH}:refs/remotes/origin/${SOURCE_BRANCH}" \
             "+refs/heads/main:refs/remotes/origin/main"
           git -C repo show origin/main:.github/scripts/resolve-template-conflict.py > resolve.py
+          git -C repo show origin/main:.github/scripts/gemini-resolve.py > gemini-resolve.py
 
       - name: Rebase, resolve, check and push
         working-directory: repo
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_REPORT: ${{ runner.temp }}/gemini-report.md
+          GH_TOKEN: ${{ github.token }}
         run: |
           resolve() { python3 ../resolve.py "$@"; }
           base=$(git rev-parse HEAD)
@@ -99,6 +129,7 @@ jobs:
           git config merge.conflictStyle diff3
           git config rerere.enabled false
           resolved=
+          ai_files=
           if ! git rebase --onto "$source" "$fork"; then
             while [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; do
               files=$(git diff --name-only --diff-filter=U)
@@ -108,9 +139,20 @@ jobs:
                 exit 1
               fi
               if ! resolve $files; then
-                echo "::error::A conflict the resolver does not handle; resolve by hand on ${TARGET_BRANCH} (see the comment at the top of this workflow)."
-                git diff
-                exit 1
+                # The files the resolver refused still hold markers.
+                left=$(grep -lE '^<<<<<<< ' $files || true)
+                if [ -z "$GEMINI_API_KEY" ] || [ -z "$left" ]; then
+                  echo "::error::A conflict the resolver does not handle; resolve by hand on ${TARGET_BRANCH} (see the comment at the top of this workflow)."
+                  git diff
+                  exit 1
+                fi
+                echo "Asking Gemini about: $left"
+                if ! python3 ../gemini-resolve.py $left; then
+                  echo "::error::Gemini's answer did not pass the checks; resolve by hand on ${TARGET_BRANCH}."
+                  git diff
+                  exit 1
+                fi
+                ai_files="${ai_files} ${left}"
               fi
               resolved="${resolved} ${files}"
               git add -- $files
@@ -153,4 +195,69 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           git log --oneline "${source}..HEAD"
-          git push --force-with-lease="${TARGET_BRANCH}:${base}" origin "HEAD:refs/heads/${TARGET_BRANCH}"
+
+          if [ -z "$ai_files" ]; then
+            git push --force-with-lease="${TARGET_BRANCH}:${base}" origin "HEAD:refs/heads/${TARGET_BRANCH}"
+            exit 0
+          fi
+
+          # Gemini resolved something: propose, do not push next.
+          branch="sync/next-${base:0:12}-${source:0:12}"
+          git push --force origin "HEAD:refs/heads/${branch}"
+          {
+            echo "Sync next rebased \`${TARGET_BRANCH}\` (\`${base:0:12}\`) onto \`${SOURCE_BRANCH}\` (\`${source:0:12}\`, ${count} new commits from Void)."
+            echo "Gemini resolved conflicts the deterministic resolver refused, and its answers passed the checks; review them below."
+            echo
+            echo "**Do not merge this pull request with the button.** To apply it, run the *Sync next* workflow by hand with \`apply_branch\` = \`${branch}\`. That checks \`${TARGET_BRANCH}\` is still at \`${base:0:12}\` and force-pushes this branch to it. To reject it, close the pull request and resolve by hand."
+            echo
+            [ -n "$resolved" ] && { echo "Conflicted files: $(printf '`%s` ' $resolved)"; echo; }
+            [ -n "$fixed" ] && { echo "Revisions raised above Void's:"; printf '%s\n' "$fixed" | sed 's/^/- /'; echo; }
+            echo "### Gemini's resolutions"
+            cat "$GEMINI_REPORT"
+          } > ../pr-body.md
+          cat ../pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          if ! gh pr create -R "$GITHUB_REPOSITORY" --base "$TARGET_BRANCH" --head "$branch" \
+              --title "Sync next onto ${source:0:11}: Gemini-resolved conflicts to review" \
+              --body-file ../pr-body.md; then
+            echo "::error::Pushed ${branch} but could not open the pull request (is \"Allow GitHub Actions to create and approve pull requests\" on?). Review the branch and apply it with apply_branch."
+            exit 1
+          fi
+          echo "::notice::Gemini resolved conflicts; ${branch} awaits review instead of being pushed to ${TARGET_BRANCH}."
+
+  apply:
+    name: apply a reviewed sync branch to next
+    if: ${{ inputs.apply_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Force-push the branch to next
+        env:
+          GH_TOKEN: ${{ secrets.SLPKGS_SYNC_TOKEN }}
+          APPLY_BRANCH: ${{ inputs.apply_branch }}
+        run: |
+          if ! [[ "$APPLY_BRANCH" =~ ^sync/next-([0-9a-f]{12})-([0-9a-f]{12})$ ]]; then
+            echo "::error::apply_branch must be a sync/next-<next>-<mainline-check> branch made by this workflow."
+            exit 1
+          fi
+          want_next=${BASH_REMATCH[1]} want_source=${BASH_REMATCH[2]}
+          git clone --bare --filter=blob:none --single-branch --branch "$TARGET_BRANCH" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo.git
+          cd repo.git
+          git fetch --filter=blob:none --no-tags origin \
+            "+refs/heads/${APPLY_BRANCH}:refs/remotes/origin/apply" \
+            "+refs/heads/${SOURCE_BRANCH}:refs/remotes/origin/${SOURCE_BRANCH}"
+          cur=$(git rev-parse "refs/heads/${TARGET_BRANCH}")
+          if [ "${cur:0:12}" != "$want_next" ]; then
+            echo "::error::${TARGET_BRANCH} moved since the branch was made (now ${cur:0:12}, branch made from ${want_next}); close its pull request and run the sync again."
+            exit 1
+          fi
+          src=$(git rev-parse "refs/remotes/origin/${SOURCE_BRANCH}")
+          if ! git merge-base --is-ancestor "$want_source" refs/remotes/origin/apply 2>/dev/null; then
+            echo "::error::The branch is not built on ${SOURCE_BRANCH} ${want_source}."
+            exit 1
+          fi
+          git log --oneline "${want_source}..refs/remotes/origin/apply"
+          git push --force-with-lease="${TARGET_BRANCH}:${cur}" origin "refs/remotes/origin/apply:refs/heads/${TARGET_BRANCH}"
+          # Deleting the branch closes its pull request.
+          git push origin --delete "$APPLY_BRANCH"
+          [ "$src" = "$(git rev-parse "$want_source")" ] || echo "::notice::${SOURCE_BRANCH} has moved on since; the next sync will carry it."
