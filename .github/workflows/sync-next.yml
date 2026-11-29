@@ -320,10 +320,12 @@ jobs:
             echo "::error::The synthetic change merged without a conflict; the self-test needs updating."; exit 1
           fi
 
-          if python3 ../resolve.py "$f"; then
+          # Its refusal is expected here: keep its ::error line out of the
+          # run's annotations, where it would look like a failure.
+          if python3 ../resolve.py "$f" > resolver.out 2>&1; then
             echo "::error::The deterministic resolver took the synthetic conflict; it should refuse it."; exit 1
           fi
-          echo "The deterministic resolver refused it, as it should."
+          echo "The deterministic resolver refused it, as it should: $(sed -n 's/^::error[^:]*::/ /p' resolver.out)"
 
           rc=0
           python3 ../gemini-resolve.py "$f" || rc=$?
@@ -335,7 +337,7 @@ jobs:
           fi
           {
             echo "### Gemini fallback self-test: $([ "$rc" = 0 ] && echo passed || echo FAILED)"
-            echo "Model: \`${GEMINI_MODEL:-gemini-pro-latest}\`"
+            echo "Models tried, in order: \`${GEMINI_MODEL:-gemini-pro-latest}\`"
             echo
             cat "$GEMINI_REPORT" 2>/dev/null
           } >> "$GITHUB_STEP_SUMMARY"
