@@ -31,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -94,13 +95,26 @@ def ask(base, void, sun, path):
     req = urllib.request.Request(
         API.format(model=model), data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    try:
-        with urllib.request.urlopen(req, timeout=300) as r:
-            data = json.load(r)
-    except urllib.error.HTTPError as e:
-        raise Refuse(f"Gemini API {e.code} for model {model}: {e.read()[:1500]!r}")
-    except urllib.error.URLError as e:
-        raise Refuse(f"Gemini API unreachable: {e.reason}")
+    # An overloaded or failing backend (5xx) is usually gone in a minute;
+    # retry those. A 429 is a quota, which does not come back that fast.
+    for wait in (10, 30, 60, None):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read()[:1500]
+            if e.code in (500, 502, 503, 504) and wait is not None:
+                print(f"Gemini API {e.code}; retrying in {wait}s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise Refuse(f"Gemini API {e.code} for model {model}: {body!r}")
+        except urllib.error.URLError as e:
+            if wait is not None:
+                print(f"Gemini API unreachable ({e.reason}); retrying in {wait}s", file=sys.stderr)
+                time.sleep(wait)
+                continue
+            raise Refuse(f"Gemini API unreachable: {e.reason}")
     try:
         parts = data["candidates"][0]["content"]["parts"]
     except (KeyError, IndexError):
