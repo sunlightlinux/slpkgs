@@ -298,9 +298,6 @@ post_install() {
 		rm -vf ${DESTDIR}/${_llvm_bindir}/llvm-config-host
 	fi
 
-	cmake -DCMAKE_INSTALL_PREFIX=${DESTDIR}/usr \
-		-P ${wrksrc}/${build_wrksrc}/builddir_runtimes/cmake_install.cmake
-
 	# Can this be disabled some other way?
 	rm -vf ${DESTDIR}/usr/lib64
 
