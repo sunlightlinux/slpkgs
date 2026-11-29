@@ -21,6 +21,7 @@ checksum=7d76b75e779e3c9e6c2fc10e7389dfa34056864c9f0c6eaca722687b7e75893c
 
 post_install() {
 	vsv usbguard
+	vslinit usbguard
 	vcompletion scripts/usbguard-zsh-completion zsh
 }
 
