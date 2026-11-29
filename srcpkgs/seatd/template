@@ -1,12 +1,13 @@
 # Template file for 'seatd'
 pkgname=seatd
 version=0.9.3
-revision=2
+revision=3
 build_style=meson
-configure_args="-Dexamples=disabled $(vopt_if elogind -Dlibseat-logind=elogind)
- -Dwerror=false"
+# libseat talks to slinit-logind through its logind backend: sd-bus from
+# basu, sd-login from libslinit-login (patches/sunlight-basu.patch).
+configure_args="-Dexamples=disabled -Dlibseat-logind=basu -Dwerror=false"
 hostmakedepends="pkg-config scdoc"
-makedepends="$(vopt_if elogind elogind-devel)"
+makedepends="basu-devel libslinit-login-devel"
 short_desc="Minimal seat management daemon"
 maintainer="Andrew J. Hesford <ajh@sideband.org>"
 license="MIT"
@@ -14,9 +15,6 @@ homepage="https://sr.ht/~kennylevinsen/seatd/"
 distfiles="https://git.sr.ht/~kennylevinsen/seatd/archive/${version}.tar.gz"
 checksum=302564d54d8e28191fadfd734f2675ecb0c9e0615a58011b89ef15dfa4dbaa96
 system_groups=_seatd
-
-build_options="elogind"
-build_options_default="elogind"
 
 post_install() {
 	vlicense LICENSE
