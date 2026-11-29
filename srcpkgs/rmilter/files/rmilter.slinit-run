@@ -1,0 +1,17 @@
+#!/bin/sh
+# Void's runit run script, with its conf moved to /etc/conf.d, absolute
+# paths, chpst -u replaced by setpriv, and the default group corrected.
+set -u
+RMILTERUSER=
+RMILTERGROUP=
+OPTS=
+[ -r /etc/conf.d/rmilter ] && . /etc/conf.d/rmilter
+: ${RMILTERUSER:=rmilter}
+# The package creates the user rmilter with the group _rmilter; there is
+# no group rmilter, which the runit run script names.
+: ${RMILTERGROUP:=_rmilter}
+if [ ! -d /run/rmilter ]; then
+	/usr/bin/install -d -m 0755 -o $RMILTERUSER -g $RMILTERGROUP /run/rmilter
+fi
+exec /usr/bin/setpriv --reuid "$RMILTERUSER" --regid "$RMILTERGROUP" --clear-groups \
+	-- /usr/bin/rmilter -n -c /etc/rmilter/rmilter.conf ${OPTS}
