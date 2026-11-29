@@ -14,7 +14,8 @@ templates), rebranded from Void to Sunlight Linux.
 > **Status:** the public `main` branch holds documentation and CI only;
 > `mainline-check` mirrors void-packages `master` (CI-maintained, never commit
 > there); `next` is `mainline-check` plus the Sunlight delta, kept current by
-> the "Sync next" workflow's merges (never rebased), and is the tree the
+> the "Sync next" workflow, which rebases it onto `mainline-check` and
+> force-pushes it (resolving only version/revision conflicts by itself), and is the tree the
 > packages and the mirror are built from. Template work goes to `next`, one
 > commit per package change. Upstream's `Manual.md`, `srcpkgs/`, `common/`,
 > and `xbps-src` are authoritative for *how packaging works*.

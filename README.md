@@ -37,15 +37,16 @@ replacement for `xbps-src` or its packaging manual.
 | `mainline-check` | A fast-forward-only mirror of void-packages `master`: `xbps-src`, `common/`, `etc/`, `Manual.md` and about 15,000 templates, with Void's own commit hashes. Nothing Sunlight-specific is committed here. |
 | `next` | `mainline-check` plus the Sunlight delta. This is the tree Sunlight's packages are built from, and the signed mirror serves those builds. |
 
-`next` starts with one commit on top of `mainline-check`
-([`21a8fc3`](https://github.com/sunlightlinux/slpkgs/commit/21a8fc38ba87061cb9328e69643749ba6e5f66a6), "Sunlight Linux: initial package delta on
-void-packages"), which adds Sunlight's own packages (slinit,
-slinit-services, sunlight-slinit-services, slpam, linux-next,
-linux-next-full, slinstaller, sunlight-base) and changes six Void
-templates (base-files, efibootmgr, grub, dracut, pam-base, sddm). Every
-later package change is its own commit. Void's changes reach `next` as
-merge commits, never by rebasing (see below), so a commit on `next` that
-a build or the mirror refers to stays reachable.
+`next` is one commit on top of `mainline-check`, "Sunlight Linux: package
+delta on void-packages", which adds Sunlight's own packages (slinit,
+slinit-services, slpam, linux-next, linux-next-full, slinstaller,
+sunlight-base), the per-package slinit services (`vslinit`, with the rule
+book in `common/slinit/README.md`), and a few changed Void templates
+(base-files, efibootmgr, grub, pam-base and others). Later package changes
+are commits on top of it. Void's changes reach `next` by rebasing those
+commits onto `mainline-check` (see below), so `next` is force-pushed: a
+clone updates with `git fetch && git reset --hard origin/next`, or
+`git rebase --onto origin/next <old next>` to keep local commits.
 
 ## Building (xbps-src)
 
@@ -84,9 +85,11 @@ manual dispatch.
 | Step | Behaviour |
 |---|---|
 | Compare | If `next` already contains `mainline-check`, do nothing |
-| Merge | `git merge-tree` in a blobless bare clone, committed as "Merge void-packages master <hash> into next"; never a rebase, since builds and the mirror refer to `next`'s commits |
-| Conflict | Fail and push nothing. It means Void changed a template Sunlight also changes: resolve by hand on `next`, keeping the revision above Void's |
-| Credentials | The same `SLPKGS_SYNC_TOKEN`, since the merge brings in Void's edits under `.github/workflows/` |
+| Rebase | Sunlight's commits are rebased onto `mainline-check` in a blobless clone, and `next` is force-pushed with a lease on the tip the run started from, so a commit pushed meanwhile fails the push instead of being lost |
+| Conflict | [`.github/scripts/resolve-template-conflict.py`](.github/scripts/resolve-template-conflict.py) resolves the daily kind: Void updated a package whose `revision=` Sunlight raised, so it takes Void's `version=` and `checksum=` and sets `revision=` to Void's + 1. Any other conflict fails the job and pushes nothing: resolve it by hand on `next`, keeping the revision above Void's |
+| Revisions | After the rebase, a template Sunlight changes whose revision is not above Void's (both raising N to N+1 merges silently) gets Void's + 1, in a commit of its own |
+| Checks | No conflict marker in a file Sunlight touches, and every changed template parses as shell, before the push |
+| Credentials | The same `SLPKGS_SYNC_TOKEN`, since the rebase brings in Void's edits under `.github/workflows/` |
 
 ## Rebrand policy
 
