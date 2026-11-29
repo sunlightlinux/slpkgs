@@ -1,11 +1,11 @@
 # Template file for 'poweralertd'
 pkgname=poweralertd
 version=0.3.0
-revision=1
+revision=2
 build_style=meson
 configure_args="-Dman-pages=enabled"
 hostmakedepends="pkg-config scdoc"
-makedepends="elogind-devel"
+makedepends="basu-devel"
 depends="upower"
 short_desc="UPower-powered power alerter"
 maintainer="maxice8 <thinkabit.ukim@gmail.com>"
