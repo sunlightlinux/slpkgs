@@ -25,4 +25,5 @@ post_install() {
 	vmkdir /etc/pam.d
 	vcopy conf/pam/* /etc/pam.d
 	vsv lms
+	vslinit lms
 }
