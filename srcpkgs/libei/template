@@ -1,11 +1,11 @@
 # Template file for 'libei'
 pkgname=libei
 version=1.6.0
-revision=1
+revision=2
 build_style=meson
-configure_args="-Dtests=disabled"
+configure_args="-Dtests=disabled -Dsd-bus-provider=basu"
 hostmakedepends="pkg-config python3-attrs python3-Jinja2"
-makedepends="elogind-devel"
+makedepends="basu-devel"
 short_desc="Library for Emulated Input"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
@@ -19,7 +19,7 @@ post_install() {
 }
 
 libei-devel_package() {
-	depends="elogind-devel ${sourcepkg}>=${version}_${revision}"
+	depends="basu-devel ${sourcepkg}>=${version}_${revision}"
 	short_desc+=" - development files"
 	pkg_install() {
 		vmove usr/include
