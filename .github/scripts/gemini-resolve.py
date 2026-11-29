@@ -98,7 +98,7 @@ def ask(base, void, sun, path):
         with urllib.request.urlopen(req, timeout=300) as r:
             data = json.load(r)
     except urllib.error.HTTPError as e:
-        raise Refuse(f"Gemini API {e.code} for model {model}: {e.read()[:300]!r}")
+        raise Refuse(f"Gemini API {e.code} for model {model}: {e.read()[:1500]!r}")
     except urllib.error.URLError as e:
         raise Refuse(f"Gemini API unreachable: {e.reason}")
     try:
