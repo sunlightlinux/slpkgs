@@ -1,7 +1,7 @@
 # Template file for 'moosefs'
 pkgname=moosefs
 version=4.59.2
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--localstatedir=/var/lib --with-default-user=_mfs
  --with-default-group=_mfs"
@@ -23,7 +23,10 @@ pre_configure() {
 
 post_install() {
 	mv ${DESTDIR}/sbin/* ${DESTDIR}/usr/bin
-	for f in chunkserver master metalogger gui; do
-		vsv mfs${f}
+	# Not f: vsv assigns f without local, so it would be control/2
+	# by the time vslinit reads it.
+	for _svc in chunkserver master metalogger gui; do
+		vsv mfs${_svc}
+		vslinit mfs${_svc}
 	done
 }
