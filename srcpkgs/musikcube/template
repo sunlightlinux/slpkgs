@@ -1,16 +1,16 @@
 # Template file for 'musikcube'
 pkgname=musikcube
 version=3.0.5
-revision=1
+revision=2
 build_style=cmake
 make_cmd=make
-configure_args="-DNO_NCURSESW=1"
+configure_args="-DNO_NCURSESW=1 $(vopt_bool mpris USE_BASU)"
 hostmakedepends="pkg-config"
 makedepends="libgme-devel libogg-devel libmicrohttpd-devel ffmpeg6-devel
  openssl-devel pulseaudio-devel lame-devel zlib-devel alsa-lib-devel
  libvorbis-devel libcurl-devel ncurses-devel libev-devel taglib-devel
  sndio-devel pipewire-devel ncurses-libtinfo-devel libopenmpt-devel
- portaudio-devel asio $(vopt_if elogind elogind-devel)"
+ portaudio-devel asio $(vopt_if mpris basu-devel)"
 short_desc="Terminal-based music player in c++"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-3-Clause"
@@ -18,9 +18,9 @@ homepage="https://musikcube.com/"
 changelog="https://raw.githubusercontent.com/clangen/musikcube/master/CHANGELOG.txt"
 distfiles="https://github.com/clangen/musikcube/archive/refs/tags/${version}.tar.gz"
 checksum=708292a583bb5072a8dbb14e408c2a1f61de9b8c9786d4e53b3e69bef5dad8c5
-build_options="elogind"
-desc_option_elogind="Support MPRIS interface via elogind"
-build_options_default="elogind"
+build_options="mpris"
+desc_option_mpris="Support MPRIS interface via basu"
+build_options_default="mpris"
 
 export CMAKE_GENERATOR="Unix Makefiles"
 

@@ -1,0 +1,40 @@
+diff -ruN a/libseat/backend/logind.c b/libseat/backend/logind.c
+--- a/libseat/backend/logind.c
++++ b/libseat/backend/logind.c
+@@ -19,8 +19,11 @@
+ #elif defined(HAVE_LIBSYSTEMD)
+ #include <systemd/sd-bus.h>
+ #include <systemd/sd-login.h>
++#elif defined(HAVE_BASU)
++#include <basu/sd-bus.h>
++#include <systemd/sd-login.h>
+ #else
+-#error logind backend requires either elogind or systemd
++#error logind backend requires elogind, systemd or basu
+ #endif
+ 
+ #include "backend.h"
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -143,6 +143,11 @@
+ 	elif get_option('libseat-logind') == 'auto'
+ 		assert(get_option('auto_features').auto(), '-Dlibseat-logind must be set to systemd or elogind since auto_features != auto')
+ 		logind = dependency(['libelogind', 'libsystemd'], required: false)
++	elif get_option('libseat-logind') == 'basu'
++		# sd-bus from basu, sd-login from libslinit-login (Sunlight):
++		# neither is libsystemd or libelogind.
++		logind = dependency('basu')
++		private_deps += dependency('libslinit-login')
+ 	else
+ 		logind = dependency('lib@0@'.format(get_option('libseat-logind')))
+ 	endif
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,4 +1,4 @@
+-option('libseat-logind', type: 'combo', choices: ['auto', 'disabled', 'elogind', 'systemd'], value: 'auto', description: 'logind support for libseat')
++option('libseat-logind', type: 'combo', choices: ['auto', 'disabled', 'elogind', 'systemd', 'basu'], value: 'auto', description: 'logind support for libseat')
+ option('libseat-seatd', type: 'combo', choices: ['enabled', 'disabled'], value: 'enabled', description: 'seatd support for libseat')
+ option('libseat-builtin', type: 'combo', choices: ['enabled', 'disabled'], value: 'disabled', description: 'built-in seatd server for libseat')
+ option('server', type: 'combo', choices: ['enabled', 'disabled'], value: 'enabled', description: 'seatd server')
