@@ -1,11 +1,11 @@
 # Template file for 'xdg-desktop-portal-wlr'
 pkgname=xdg-desktop-portal-wlr
 version=0.8.5
-revision=1
+revision=2
 build_style=meson
-configure_args="-Dc_args=-Wno-error"
+configure_args="-Dc_args=-Wno-error -Dsd-bus-provider=basu"
 hostmakedepends="pkg-config wayland-devel scdoc"
-makedepends="wayland-devel wayland-protocols elogind-devel pipewire-devel
+makedepends="wayland-devel wayland-protocols basu-devel pipewire-devel
  inih-devel libgbm-devel libdrm-devel"
 depends="xdg-desktop-portal"
 short_desc="Backend of xdg-desktop-portal for wlroots"
