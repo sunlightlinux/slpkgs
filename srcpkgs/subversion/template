@@ -4,7 +4,7 @@
 #
 pkgname=subversion
 version=1.14.5
-revision=3
+revision=5
 build_style=gnu-configure
 configure_args="--disable-javahl --disable-static --config-cache
  --with-gnome-keyring --with-editor=vi --disable-mod-activation
@@ -118,6 +118,7 @@ do_install() {
 	done
 
 	vsv svnserve
+	vslinit svnserve
 	vlicense LICENSE
 }
 
@@ -138,7 +139,9 @@ libsvn_package() {
 subversion-apache_package() {
 	short_desc+=" - apache httpd modules"
 	pkg_install() {
-		vmove usr/libexec
+		# The modules only: svnserve's slinit helper in
+		# usr/libexec/slinit stays in subversion with its service.
+		vmove "usr/libexec/mod_*.so"
 	}
 }
 

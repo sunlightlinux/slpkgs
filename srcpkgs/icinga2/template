@@ -29,6 +29,7 @@ icinga_groups="icingacmd"
 
 post_install() {
 	vsv icinga2
+	vslinit icinga2
 	# remove useless files
 	rm -rf ${DESTDIR}/etc/{init.d,sysconfig}
 
