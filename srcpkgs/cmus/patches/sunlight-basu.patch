@@ -1,0 +1,17 @@
+diff -ruN a/configure b/configure
+--- a/configure
++++ b/configure
+@@ -329,9 +329,10 @@
+ 
+ check_libsystemd()
+ {
+-	pkg_config LIBSYSTEMD "libsystemd" || pkg_config LIBSYSTEMD "libelogind >= 239.3" || {
+-		pkg_config LIBSYSTEMD "basu" && CFLAGS="${CFLAGS} -DCONFIG_MPRIS_BASU"
+-	}
++	# basu first (Sunlight): MPRIS over basu, not libelogind or libsystemd,
++	# even when another package's -devel brings libelogind.pc along.
++	{ pkg_config LIBSYSTEMD "basu" && CFLAGS="${CFLAGS} -DCONFIG_MPRIS_BASU"; } ||
++		pkg_config LIBSYSTEMD "libsystemd" || pkg_config LIBSYSTEMD "libelogind >= 239.3"
+ 	return $?
+ }
+ 
