@@ -1,0 +1,158 @@
+diff -ruN a/main.c b/main.c
+--- a/main.c
++++ b/main.c
+@@ -22,6 +22,9 @@
+ #elif HAVE_ELOGIND
+ #include <elogind/sd-bus.h>
+ #include <elogind/sd-login.h>
++#elif HAVE_BASU
++#include <basu/sd-bus.h>
++#include <systemd/sd-login.h>
+ #endif
+ 
+ static struct ext_idle_notifier_v1 *idle_notifier = NULL;
+@@ -177,7 +180,7 @@
+ 	}
+ }
+ 
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ #define DBUS_LOGIND_SERVICE "org.freedesktop.login1"
+ #define DBUS_LOGIND_PATH "/org/freedesktop/login1"
+ #define DBUS_LOGIND_MANAGER_INTERFACE "org.freedesktop.login1.Manager"
+@@ -601,7 +604,7 @@
+ 	if (state.timeouts_enabled) {
+ 		return;
+ 	}
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ 	if (get_logind_idle_inhibit()) {
+ 		swayidle_log(LOG_INFO, "Not enabling timeouts: idle inhibitor found");
+ 		return;
+@@ -616,7 +619,7 @@
+ 	}
+ }
+ 
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ static void disable_timeouts(void) {
+ 	if (!state.timeouts_enabled) {
+ 		return;
+@@ -638,7 +641,7 @@
+ 	struct swayidle_timeout_cmd *cmd = data;
+ 	cmd->resume_pending = true;
+ 	swayidle_log(LOG_DEBUG, "idle state");
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ 	if (cmd->idlehint) {
+ 		set_idle_hint(true);
+ 	} else
+@@ -655,7 +658,7 @@
+ 	if (cmd->registered_timeout != cmd->timeout) {
+ 		register_timeout(cmd, cmd->timeout, true);
+ 	}
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ 	if (cmd->idlehint) {
+ 		set_idle_hint(false);
+ 	} else
+@@ -728,7 +731,7 @@
+ }
+ 
+ static int parse_sleep(int argc, char **argv) {
+-#if !HAVE_SYSTEMD && !HAVE_ELOGIND
++#if !HAVE_SYSTEMD && !HAVE_ELOGIND && !HAVE_BASU
+ 	swayidle_log(LOG_ERROR, "%s not supported: swayidle was compiled "
+ 		       "with neither systemd nor elogind support.", "before-sleep");
+ 	exit(-1);
+@@ -748,7 +751,7 @@
+ }
+ 
+ static int parse_resume(int argc, char **argv) {
+-#if !HAVE_SYSTEMD && !HAVE_ELOGIND
++#if !HAVE_SYSTEMD && !HAVE_ELOGIND && !HAVE_BASU
+ 	swayidle_log(LOG_ERROR, "%s not supported: swayidle was compiled "
+ 			"with neither systemd nor elogind support.", "after-resume");
+ 	exit(-1);
+@@ -768,7 +771,7 @@
+ }
+ 
+ static int parse_lock(int argc, char **argv) {
+-#if !HAVE_SYSTEMD && !HAVE_ELOGIND
++#if !HAVE_SYSTEMD && !HAVE_ELOGIND && !HAVE_BASU
+ 	swayidle_log(LOG_ERROR, "%s not supported: swayidle was compiled"
+ 			" with neither systemd nor elogind support.", "lock");
+ 	exit(-1);
+@@ -788,7 +791,7 @@
+ }
+ 
+ static int parse_unlock(int argc, char **argv) {
+-#if !HAVE_SYSTEMD && !HAVE_ELOGIND
++#if !HAVE_SYSTEMD && !HAVE_ELOGIND && !HAVE_BASU
+ 	swayidle_log(LOG_ERROR, "%s not supported: swayidle was compiled"
+ 			" with neither systemd nor elogind support.", "unlock");
+ 	exit(-1);
+@@ -808,7 +811,7 @@
+ }
+ 
+ static int parse_idlehint(int argc, char **argv) {
+-#if !HAVE_SYSTEMD && !HAVE_ELOGIND
++#if !HAVE_SYSTEMD && !HAVE_ELOGIND && !HAVE_BASU
+ 	swayidle_log(LOG_ERROR, "%s not supported: swayidle was compiled"
+ 			" with neither systemd nor elogind support.", "idlehint");
+ 	exit(-1);
+@@ -1121,7 +1124,7 @@
+ 	}
+ 
+ 	bool should_run = !wl_list_empty(&state.timeout_cmds);
+-#if HAVE_SYSTEMD || HAVE_ELOGIND
++#if HAVE_SYSTEMD || HAVE_ELOGIND || HAVE_BASU
+ 	bool need_logind = state.before_sleep_cmd || state.after_resume_cmd ||
+ 		state.logind_lock_cmd || state.logind_unlock_cmd ||
+ 		state.logind_idlehint;
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -23,7 +23,14 @@
+ wayland_client = dependency('wayland-client')
+ wayland_protos = dependency('wayland-protocols', version: '>=1.40')
+ wayland_server = dependency('wayland-server')
+-logind = dependency('lib' + get_option('logind-provider'), required: get_option('logind'))
++if get_option('logind-provider') == 'basu'
++	# sd-bus from basu, sd-login from libslinit-login (Sunlight).
++	logind = dependency('basu', required: get_option('logind'))
++	logind_login = dependency('libslinit-login', required: get_option('logind'))
++else
++	logind = dependency('lib' + get_option('logind-provider'), required: get_option('logind'))
++	logind_login = []
++endif
+ scdoc = find_program('scdoc', required: get_option('man-pages'))
+ wayland_scanner = dependency('wayland-scanner', native: true, version: '>=1.14.91')
+ wayland_scanner_prog = find_program(wayland_scanner.get_variable('wayland_scanner'), native: true)
+@@ -56,6 +63,7 @@
+ conf_data.set_quoted('SYSCONFDIR', get_option('prefix') / get_option('sysconfdir'))
+ conf_data.set10('HAVE_SYSTEMD', false)
+ conf_data.set10('HAVE_ELOGIND', false)
++conf_data.set10('HAVE_BASU', false)
+ 
+ if logind.found()
+ 	conf_data.set10('HAVE_' + get_option('logind-provider').to_upper(), true)
+@@ -73,6 +81,7 @@
+ 		wayland_client,
+ 		wayland_server,
+ 		logind,
++		logind_login,
+ 	],
+ 	install: true,
+ )
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,6 +1,6 @@
+ option('man-pages', type: 'feature', value: 'auto', description: 'Generate and install man pages')
+ option('logind', type: 'feature', value: 'auto', description: 'Enable support for logind')
+-option('logind-provider', type: 'combo', choices: ['systemd', 'elogind'], value: 'systemd', description: 'Provider of logind support library')
++option('logind-provider', type: 'combo', choices: ['systemd', 'elogind', 'basu'], value: 'systemd', description: 'Provider of logind support library')
+ option('zsh-completions', type: 'boolean', value: true, description: 'Install zsh shell completions.')
+ option('bash-completions', type: 'boolean', value: true, description: 'Install bash shell completions.')
+ option('fish-completions', type: 'boolean', value: true, description: 'Install fish shell completions.')

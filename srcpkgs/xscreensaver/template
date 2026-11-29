@@ -1,15 +1,16 @@
 # Template file for 'xscreensaver'
 pkgname=xscreensaver
 version=6.15
-revision=1
+revision=2
 build_style=gnu-configure
-configure_args="--with-pam --with-login-manager
+# No xscreensaver-systemd helper: it needs libelogind or libsystemd.
+configure_args="--with-pam --with-login-manager --without-systemd
  --includedir=${XBPS_CROSS_BASE}/include
  --libdir=${XBPS_CROSS_BASE}/lib"
 conf_files="/etc/pam.d/xscreensaver"
 hostmakedepends="bc glib-devel intltool pkg-config wayland-devel wayland-protocols"
 makedepends="glu-devel libXi-devel libXinerama-devel libXmu-devel libXpm-devel
- libXrandr-devel pam-devel gdk-pixbuf-xlib-devel elogind-devel gtk+3-devel"
+ libXrandr-devel pam-devel gdk-pixbuf-xlib-devel gtk+3-devel"
 depends="perl perl-LWP"
 short_desc="Screen saver and locker for the X Window System"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
@@ -37,11 +38,3 @@ do_install() {
 	vlicense LICENSE
 }
 
-xscreensaver-elogind_package() {
-	depends="${sourcepkg}>=${version}_${revision}"
-	short_desc+=" - elogind support"
-	pkg_install() {
-		vmove usr/share/man/man6/xscreensaver-systemd.6
-		vmove usr/libexec/xscreensaver/xscreensaver-systemd
-	}
-}
