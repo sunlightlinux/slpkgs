@@ -46,6 +46,7 @@ pre_configure() {
 
 post_install() {
 	vsv netdata
+	vslinit netdata
 	vcopy ${FILESDIR}/netdata.conf etc/$pkgname/
 }
 

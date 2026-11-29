@@ -1,7 +1,7 @@
 # Template file for 'chrony_exporter'
 pkgname=chrony_exporter
 version=0.16.0
-revision=1
+revision=2
 build_style=go
 go_import_path="github.com/superq/chrony_exporter"
 go_ldflags="-X github.com/prometheus/common/version.Version=${version}
@@ -17,4 +17,5 @@ checksum=1cb12510bef8fb893c1198235091ab75c8fafe73cec4c7851d344026018b1158
 
 post_install() {
 	vsv chrony_exporter
+	vslinit chrony_exporter
 }

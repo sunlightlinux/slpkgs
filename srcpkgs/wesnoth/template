@@ -25,4 +25,5 @@ CXXFLAGS="-UNDEBUG"
 post_install() {
 	# runit service
 	vsv wesnothd
+	vslinit wesnothd
 }
