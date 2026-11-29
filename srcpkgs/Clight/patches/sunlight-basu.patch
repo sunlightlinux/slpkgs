@@ -1,0 +1,32 @@
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -43,7 +43,11 @@
+ 
+ # Required dependencies
+ pkg_check_modules(REQ_LIBS REQUIRED popt gsl libconfig libmodule>=5.0.0)
+-pkg_search_module(LOGIN_LIBS REQUIRED libelogind libsystemd>=234)
++# basu first (Sunlight): sd-bus without libelogind or libsystemd.
++pkg_search_module(LOGIN_LIBS REQUIRED basu libelogind libsystemd>=234)
++if ("${LOGIN_LIBS_LIBRARIES}" MATCHES "basu")
++    add_definitions(-DUSE_BASU)
++endif()
+ 
+ # Avoid float versioning for libsystemd/libelogind
+ string(REPLACE "." ";" LOGIN_LIBS_VERSION_LIST ${LOGIN_LIBS_VERSION})
+diff -ruN a/src/modules/bus.h b/src/modules/bus.h
+--- a/src/modules/bus.h
++++ b/src/modules/bus.h
+@@ -1,6 +1,12 @@
+ #pragma once
+ 
++#ifdef USE_BASU
++/* systemd's and elogind's sd-bus.h bring <signal.h>; basu's does not */
++#include <signal.h>
++#include <basu/sd-bus.h>
++#else
+ #include <systemd/sd-bus.h>
++#endif
+ #include "timer.h"
+ 
+ #define CLIGHTD_SERVICE "org.clightd.clightd"
