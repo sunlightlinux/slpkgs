@@ -1,0 +1,39 @@
+diff -ruN a/daemon/gamemode-dbus.c b/daemon/gamemode-dbus.c
+--- a/daemon/gamemode-dbus.c
++++ b/daemon/gamemode-dbus.c
+@@ -39,6 +39,9 @@
+ #ifdef USE_ELOGIND
+ #include <elogind/sd-bus.h>
+ #include <elogind/sd-daemon.h>
++#elif defined(USE_BASU)
++#include <basu/sd-bus.h>
++#include <systemd/sd-daemon.h>
+ #else
+ #include <systemd/sd-bus.h>
+ #include <systemd/sd-daemon.h>
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -91,6 +91,10 @@
+ elif sd_bus_provider == 'elogind'
+     sd_bus_args += ['-DUSE_ELOGIND']
+     sd_bus_dep = dependency('libelogind')
++elif sd_bus_provider == 'basu'
++    # sd-bus from basu, sd_notify from libslinit-login (Sunlight).
++    sd_bus_args += ['-DUSE_BASU']
++    sd_bus_dep = [dependency('basu'), dependency('libslinit-login')]
+ endif
+ 
+ # For the client, libdbus is used
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -3,7 +3,7 @@
+ option('with-pam-limits-dir', type: 'string', description: 'Explicitly set the PAM limits.d directory', value: '/etc/security/limits.d')
+ 
+ # sd-bus provider
+-option('with-sd-bus-provider', type: 'combo', choices: ['systemd', 'elogind', 'no-daemon'], value: 'systemd')
++option('with-sd-bus-provider', type: 'combo', choices: ['systemd', 'elogind', 'basu', 'no-daemon'], value: 'systemd')
+ 
+ # systemd specific
+ option('with-systemd-user-unit', type: 'boolean', description: 'Install systemd user unit', value: 'true')
