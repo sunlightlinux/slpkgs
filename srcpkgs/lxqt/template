@@ -1,7 +1,7 @@
 # Template file for 'lxqt'
 pkgname=lxqt
 version=2.4.0
-revision=1
+revision=2
 metapackage=yes
 depends="
 	lxqt-about>=${version}
@@ -27,7 +27,7 @@ depends="
 	breeze-icons
 	xdg-desktop-portal-lxqt
 	xdg-utils
-	elogind
+	slpam
 	upower"
 short_desc="LXQt meta-package for Void Linux"
 maintainer="Helmut Pozimski <helmut@pozimski.eu>"
