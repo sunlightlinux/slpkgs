@@ -9,3 +9,4 @@
 
 # Editor / local
 *.swp
+__pycache__/
