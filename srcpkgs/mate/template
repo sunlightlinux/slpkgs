@@ -1,7 +1,7 @@
 # Template file for 'mate'
 pkgname=mate
 version=1.28.0
-revision=1
+revision=2
 metapackage=yes
 depends="
 	mate-themes>=3.22
@@ -19,7 +19,7 @@ depends="
 	mate-netbook>=1.26.0
 	caja>=${version}
 	marco>=${version}
-	elogind
+	slpam
 	zenity"
 short_desc="MATE meta-package for Void Linux"
 maintainer="Orphaned <orphan@voidlinux.org>"
