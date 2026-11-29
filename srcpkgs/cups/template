@@ -66,6 +66,7 @@ post_install() {
 	vinstall ${FILESDIR}/client.conf 644 etc/cups client.conf
 
 	vsv cupsd
+	vslinit cupsd
 	vlicense NOTICE
 }
 
