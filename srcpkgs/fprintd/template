@@ -1,16 +1,16 @@
 # Template file for 'fprintd'
 pkgname=fprintd
 version=1.94.5
-revision=1
+revision=2
 build_style=meson
 configure_args="--sysconfdir=/etc/fprintd -Dman=true -Dgtk_doc=false
- -Dsystemd=false -Dpam_modules_dir=/usr/lib/security"
+ -Dsystemd=false -Dpam_modules_dir=/usr/lib/security -Dlibsystemd=basu"
 conf_files="/etc/fprintd/fprintd.conf"
 hostmakedepends="dbus-glib-devel gettext glib-devel
  pkg-config perl python3-cairo python3-pypamtest python3-dbus
  python3-dbusmock libxslt libfprint polkit"
 makedepends="dbus-devel dbus-glib-devel glib-devel pam-devel
- libfprint-devel polkit-devel cairo-devel elogind-devel pam_wrapper"
+ libfprint-devel polkit-devel cairo-devel basu-devel pam_wrapper"
 short_desc="Daemon that provides fingerprint scanning functionality"
 maintainer="Enno Boland <gottox@voidlinux.org>"
 license="GPL-2.0-or-later"
