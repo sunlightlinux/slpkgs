@@ -1,0 +1,11 @@
+# rmilter -- Postfix/sendmail milter for rspamd (rmilter). Not started by
+# default; enable with: slinitctl enable rmilter
+# Options: RMILTERUSER, RMILTERGROUP and OPTS in /etc/conf.d/rmilter. The
+# helper runs as root, prepares /run/rmilter and drops to that user and
+# group through setpriv. The defaults are the user rmilter and the group
+# _rmilter, which the package creates.
+type = process
+command = /usr/libexec/slinit/rmilter
+depends-on: network.target
+restart = true
+log-type = journal
