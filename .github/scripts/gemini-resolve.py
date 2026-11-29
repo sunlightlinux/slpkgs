@@ -87,7 +87,9 @@ def ask(base, void, sun, path):
     body = {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0},
+        # No temperature override: Gemini's thinking models are tuned for
+        # the default, and a low one can make them loop. The checks below,
+        # not the sampling, are what keep a wrong answer out.
     }
     req = urllib.request.Request(
         API.format(model=model), data=json.dumps(body).encode(),
@@ -103,7 +105,9 @@ def ask(base, void, sun, path):
         parts = data["candidates"][0]["content"]["parts"]
     except (KeyError, IndexError):
         raise Refuse(f"Gemini returned no answer: {json.dumps(data)[:300]}")
-    text = "".join(p.get("text", "") for p in parts)
+    # A thinking model may return its reasoning as parts marked thought;
+    # only the answer goes into the file.
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     # Strip a Markdown fence if the model added one anyway.
     m = re.match(r"^```[^\n]*\n(.*)\n```\s*$", text, re.S)
     if m:
