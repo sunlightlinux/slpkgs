@@ -292,8 +292,10 @@ jobs:
             exit 1
           fi
           raw="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}"
-          curl -fsSL "$raw/main/.github/scripts/resolve-template-conflict.py" -o resolve.py
-          curl -fsSL "$raw/main/.github/scripts/gemini-resolve.py" -o gemini-resolve.py
+          # The scripts from this run's own commit: raw.githubusercontent.com
+          # caches a branch name for minutes, and served a stale script once.
+          curl -fsSL "$raw/${GITHUB_SHA}/.github/scripts/resolve-template-conflict.py" -o resolve.py
+          curl -fsSL "$raw/${GITHUB_SHA}/.github/scripts/gemini-resolve.py" -o gemini-resolve.py
           f=srcpkgs/openntpd/template
           curl -fsSL "$raw/${SOURCE_BRANCH}/$f" -o void.template
           curl -fsSL "$raw/${TARGET_BRANCH}/$f" -o sunlight.template
