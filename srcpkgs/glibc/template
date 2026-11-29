@@ -216,5 +216,6 @@ nscd_package() {
 		vmove usr/bin/nscd
 		vinstall ${wrksrc}/nscd/nscd.conf 644 etc
 		vsv nscd
+		vslinit nscd
 	}
 }

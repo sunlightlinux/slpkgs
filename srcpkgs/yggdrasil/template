@@ -1,7 +1,7 @@
 # Template file for 'yggdrasil'
 pkgname=yggdrasil
 version=0.5.16
-revision=1
+revision=2
 build_style=go
 go_import_path=github.com/yggdrasil-network/yggdrasil-go
 go_package="$go_import_path/cmd/yggdrasil $go_import_path/cmd/yggdrasilctl"
@@ -17,6 +17,7 @@ checksum=835f286a8298cc4da86cc43288feaa83e5f904a7314cbe4be0f9bd2e47e12d45
 
 post_install() {
 	vsv yggdrasil
+	vslinit yggdrasil
 }
 
 yggdrasilctl_package() {
