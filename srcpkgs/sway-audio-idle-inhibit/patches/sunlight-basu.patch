@@ -1,0 +1,37 @@
+diff -ruN a/include/idle.hpp b/include/idle.hpp
+--- a/include/idle.hpp
++++ b/include/idle.hpp
+@@ -8,6 +8,10 @@
+ #include <elogind/sd-bus.h>
+ #include <elogind/sd-login.h>
+ #endif
++#ifdef HAVE_BASU
++#include <basu/sd-bus.h>
++#include <systemd/sd-login.h>
++#endif
+ 
+ class Idle {
+ 	struct sd_bus *bus = nullptr;
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -32,7 +32,12 @@
+ 	language: 'cpp',
+ )
+ 
+-logind_dep = dependency('lib' + get_option('logind-provider'), required: true)
++if get_option('logind-provider') == 'basu'
++	# sd-bus from basu, sd-login from libslinit-login (Sunlight).
++	logind_dep = [dependency('basu'), dependency('libslinit-login')]
++else
++	logind_dep = dependency('lib' + get_option('logind-provider'), required: true)
++endif
+ 
+ add_project_arguments('-D', 'HAVE_' + get_option('logind-provider').to_upper(), language: 'cpp')
+ 
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1 +1 @@
+-option('logind-provider', type: 'combo', choices: ['systemd', 'elogind'], value: 'systemd', description: 'Provider of logind support library')
++option('logind-provider', type: 'combo', choices: ['systemd', 'elogind', 'basu'], value: 'systemd', description: 'Provider of logind support library')
