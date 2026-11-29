@@ -1,7 +1,7 @@
 # Template file for 'slpam'
 pkgname=slpam
 version=1.12.0
-revision=1
+revision=2
 build_style=gnu-makefile
 make_check_target="check check-lib test test-audit"
 hostmakedepends="pkg-config"
@@ -27,9 +27,9 @@ post_install() {
 
 # libslinit-login (1.12.0): sd-login, sd-daemon and the sd-journal writer
 # for programs built against libelogind, answered from slinit-logind's
-# records. It installs beside libelogind and replaces nothing: the
-# libelogind.so.0 link (make install-elogind-compat) is deliberately not
-# packaged, since programs that also use sd-bus would break on it.
+# records. It installs beside libelogind and replaces nothing; the
+# libslinit-login-elogind subpackage below is what replaces libelogind,
+# and is installed only on purpose.
 libslinit-login_package() {
 	short_desc="sd-login library answering from slinit-logind's records"
 	license="Apache-2.0"
@@ -47,5 +47,35 @@ libslinit-login-devel_package() {
 		vmove usr/include
 		vmove usr/lib/pkgconfig
 		vmove usr/lib/libslinit-login.so
+	}
+}
+
+# libelogind.so.0 as a link to libslinit-login.so.0, for the programs
+# already built against libelogind: polkit, gdm, mutter, kwin,
+# accountsservice, udisks2, NetworkManager and the rest of its users,
+# which call sd-login, sd-daemon and the journal writer only.
+#
+# It replaces the libelogind package, provides what depends on it
+# (libelogind>=... from common/shlibs, at a version above any of those)
+# and the libelogind.so.0 shlib, and conflicts with everything that still
+# needs the rest of libelogind: sd-bus (the 15 packages built against
+# basu from these revisions on, and their older builds before them),
+# sd-event (libratbag), and elogind's own daemon. xbps therefore refuses
+# it on a system where something would break, instead of breaking it.
+libslinit-login-elogind_package() {
+	short_desc="libelogind.so.0 answered by libslinit-login"
+	license="Apache-2.0"
+	depends="libslinit-login>=${version}_${revision}"
+	shlib_provides="libelogind.so.0"
+	provides="libelogind-252.39_99"
+	replaces="libelogind>=0"
+	conflicts="elogind>=0 libratbag>=0 xscreensaver-elogind>=0
+	 Clight<4.11_4 Clightd<5.9_4 cmus<2.12.0_4 fprintd<1.94.5_2
+	 gamemode<1.8.2_2 libei<1.6.0_2 libseat<0.9.3_3 musikcube<3.0.5_2
+	 poweralertd<0.3.0_2 sway<1.12_2 sway-audio-idle-inhibit<0.2.0_2
+	 swayfx<0.6_2 swayidle<1.9.1_2 xdg-desktop-portal-wlr<0.8.5_2"
+	pkg_install() {
+		vmkdir usr/lib
+		ln -s libslinit-login.so.0 "${PKGDESTDIR}/usr/lib/libelogind.so.0"
 	}
 }
