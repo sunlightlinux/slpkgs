@@ -7,6 +7,10 @@ build_style=gnu-makefile
 hostmakedepends="groff"
 depends="sv-helper"
 make_dirs="/etc/clockspeed 0755 root root"
+# K&R code: since GCC 14 implicit int and implicit declarations are errors
+# outside C89, so tryrdtsc.c failed, hasrdtsc.h stayed empty and
+# clockspeed.c stopped at its "Need an unadjusted hardware clock" #error
+CFLAGS="-std=gnu89"
 short_desc="Dan Bernstein's clockspeed (network) timekeeping utility"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="Public Domain"
