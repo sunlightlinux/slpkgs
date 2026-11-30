@@ -1,6 +1,6 @@
 # Template file for 'slinit'
 pkgname=slinit
-version=4.5.1
+version=4.6.0
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
@@ -54,6 +54,11 @@ go_package="
  ${go_import_path}/cmd/slinit-systemd-convert
  ${go_import_path}/cmd/slinit-sysvinit-convert
  ${go_import_path}/cmd/slinit-immortal-convert
+ ${go_import_path}/cmd/slinit-coredump
+ ${go_import_path}/cmd/slinit-coredumpctl
+ ${go_import_path}/cmd/slinit-inhibit
+ ${go_import_path}/cmd/slinit-detect-virt
+ ${go_import_path}/cmd/slinit-cat
  ${go_import_path}/cmd/rc-service
  ${go_import_path}/cmd/rc-status
  ${go_import_path}/cmd/rc-update"
@@ -64,7 +69,7 @@ license="Apache-2.0"
 homepage="https://github.com/sunlightlinux/slinit"
 changelog="https://github.com/sunlightlinux/slinit/releases"
 distfiles="https://github.com/sunlightlinux/slinit/archive/refs/tags/v${version}.tar.gz"
-checksum=b8327098bed70aa2f1114db221d119e12458a022f8b9ea8041a0db427f7a12f1
+checksum=42f6a4c5d2ac61815169142dc9920d7e79b93fb1908c2783d250c8e5b1869e4b
 
 # Applets dispatched via basename(argv[0]) — installed as symlinks
 # that the openrc-shims subpackage owns. Kept as shell arrays so
