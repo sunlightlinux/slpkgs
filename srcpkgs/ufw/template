@@ -9,7 +9,8 @@ conf_files="
  /etc/ufw/*.rules
  /etc/ufw/applications.d/*
  /etc/default/ufw"
-hostmakedepends="python3-wheel iptables"
+# setup.py imports distutils, which Python 3.12 removed; setuptools has it
+hostmakedepends="python3-setuptools python3-wheel iptables"
 depends="iptables python3"
 short_desc="Uncomplicated Firewall"
 maintainer="Orphaned <orphan@voidlinux.org>"
