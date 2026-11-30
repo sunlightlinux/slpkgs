@@ -1,7 +1,7 @@
 # Template file for 'turnstile'
 pkgname=turnstile
 version=0.1.11
-revision=2
+revision=3
 build_style=meson
 configure_args="-Ddinit=enabled -Drunit=enabled -Ddefault_backend=runit
  -Dmanage_rundir=true"
