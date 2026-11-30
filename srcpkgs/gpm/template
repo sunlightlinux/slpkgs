@@ -12,7 +12,9 @@ homepage="https://www.nico.schottelius.org/software/gpm/"
 distfiles="https://www.nico.schottelius.org/software/gpm/archives/gpm-${version}.tar.lzma"
 checksum=a955053b36556ffa7c628ce18fd6de7d625966573fa412fb08869533d8f7385c
 
-CFLAGS="-fcommon"
+# GCC 15 defaults to C23, where () means no arguments; gpm.h declares
+# Gpm_Wgetch() that way and libcurses.c defines it with a WINDOW *
+CFLAGS="-fcommon -std=gnu17"
 
 pre_configure() {
 	./autogen.sh
