@@ -1,7 +1,7 @@
 # Template file for 'slinit'
 pkgname=slinit
 version=4.6.0
-revision=1
+revision=2
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
 go_package="
@@ -174,6 +174,19 @@ post_install() {
 	# work unchanged.
 	ln -sf slinit-machinectl "${DESTDIR}/usr/bin/machinectl"
 	ln -sf slinit-nspawn "${DESTDIR}/usr/bin/systemd-nspawn"
+
+	# systemd's names for the 4.6.0 tools. dracut asks
+	# systemd-detect-virt whether it runs in a container or a chroot
+	# and which kernel to build for; scripts pipe into systemd-cat and
+	# hold sleep off with systemd-inhibit. No Void package ships these
+	# names (elogind's is elogind-inhibit).
+	ln -sf slinit-detect-virt "${DESTDIR}/usr/bin/systemd-detect-virt"
+	ln -sf slinit-cat "${DESTDIR}/usr/bin/systemd-cat"
+	ln -sf slinit-inhibit "${DESTDIR}/usr/bin/systemd-inhibit"
+	ln -sf slinit-coredumpctl "${DESTDIR}/usr/bin/coredumpctl"
+	# The kernel hands crashes to slinit-coredump from the next boot,
+	# when slinit-services' misc applies sysctl.d.
+	vinstall "${FILESDIR}/50-coredump.conf" 644 usr/lib/sysctl.d
 
 	# Shutdown-family entry points: `halt`, `reboot`, `poweroff`,
 	# `shutdown`. slinit-shutdown dispatches by basename(argv[0])
