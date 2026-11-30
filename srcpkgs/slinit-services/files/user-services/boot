@@ -1,0 +1,7 @@
+# boot -- what a user's slinit --user starts (slinit-services), installed
+# in /usr/lib/slinit.d/user. It starts what the user enabled with
+#     slinitctl --user enable <service>
+# (links in ~/.config/slinit.d/boot.d) and nothing else. A boot of the
+# user's own in ~/.config/slinit.d takes its place.
+type = internal
+waits-for.d: $HOME/.config/slinit.d/boot.d
