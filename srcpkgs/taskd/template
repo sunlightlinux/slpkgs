@@ -16,6 +16,11 @@ system_accounts="taskd"
 taskd_homedir="/var/lib/taskd"
 make_dirs="/var/lib/taskd 0750 taskd taskd"
 
+pre_configure() {
+	# CMake 4 refuses cmake_policy(SET CMP0037 OLD)
+	vsed -i CMakeLists.txt -e '/cmake_policy *( *SET CMP0037 OLD *)/d'
+}
+
 post_install() {
 	vcopy pki usr/share/taskd/
 	vlicense LICENSE
