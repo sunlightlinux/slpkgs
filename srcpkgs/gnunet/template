@@ -37,6 +37,10 @@ desc_option_jansson="Enable support for jansson"
 desc_option_opus="Enable support for opus"
 desc_option_zbar="Enable support for zbar"
 
+# libmicrohttpd's callbacks return enum MHD_Result now, and GCC 14 makes
+# the mismatched function pointer types in gnunet 0.12 an error
+CFLAGS="-Wno-error=incompatible-pointer-types"
+
 pre_configure() {
 	NOCONFIGURE=1 autoreconf -fi
 }
