@@ -85,7 +85,8 @@ skip_extraction="
 shlib_provides="libawt.so libawt_xawt.so libjava.so libjli.so libjvm.so libjawt.so"
 nocross=yes
 
-CFLAGS="-fcommon -fpermissive"
+# GCC 15 defaults to C23, where bool is a keyword; hotspot typedefs it
+CFLAGS="-fcommon -fpermissive -std=gnu17"
 
 post_extract() {
 	mv icedtea-*/* .
