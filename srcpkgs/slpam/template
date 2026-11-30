@@ -1,7 +1,7 @@
 # Template file for 'slpam'
 pkgname=slpam
 version=1.12.0
-revision=2
+revision=3
 build_style=gnu-makefile
 make_check_target="check check-lib test test-audit"
 hostmakedepends="pkg-config"
@@ -58,10 +58,10 @@ libslinit-login-devel_package() {
 # It replaces the libelogind package, provides what depends on it
 # (libelogind>=... from common/shlibs, at a version above any of those)
 # and the libelogind.so.0 shlib, and conflicts with everything that still
-# needs the rest of libelogind: sd-bus (the 15 packages built against
-# basu from these revisions on, and their older builds before them),
-# sd-event (libratbag), and elogind's own daemon. xbps therefore refuses
-# it on a system where something would break, instead of breaking it.
+# needs the rest of libelogind: sd-bus and sd-event (the 16 packages
+# built against basu from these revisions on, and their older builds
+# before them), and elogind's own daemon. xbps therefore refuses it on a
+# system where something would break, instead of breaking it.
 libslinit-login-elogind_package() {
 	short_desc="libelogind.so.0 answered by libslinit-login"
 	license="Apache-2.0"
@@ -69,7 +69,7 @@ libslinit-login-elogind_package() {
 	shlib_provides="libelogind.so.0"
 	provides="libelogind-252.39_99"
 	replaces="libelogind>=0"
-	conflicts="elogind>=0 libratbag>=0 xscreensaver-elogind>=0
+	conflicts="elogind>=0 libratbag<0.18_3 xscreensaver-elogind>=0
 	 Clight<4.11_4 Clightd<5.9_4 cmus<2.12.0_4 fprintd<1.94.5_2
 	 gamemode<1.8.2_2 libei<1.6.0_2 libseat<0.9.3_3 musikcube<3.0.5_2
 	 poweralertd<0.3.0_2 sway<1.12_2 sway-audio-idle-inhibit<0.2.0_2
