@@ -8,6 +8,9 @@ configure_args="--disable-systemd --enable-ese --enable-tools"
 hostmakedepends="autoconf autoconf-archive automake libtool pkg-config"
 makedepends="glib-devel libnl3-devel"
 depends="dbus"
+# autoreconf with autoconf 2.73 turns on C23 (-std=gnu23), where false is
+# a bool and no longer a null pointer constant, and () means no arguments
+CFLAGS="-std=gnu17"
 short_desc="Near Field Communication (NFC) manager"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-only"
