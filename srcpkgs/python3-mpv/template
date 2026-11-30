@@ -6,7 +6,7 @@ build_style=python3-pep517
 # this test takes too long and has a low chance of failure
 # https://github.com/jaseg/python-mpv/issues/209#issuecomment-1180248112
 make_check_args="-v --deselect tests/test_mpv.py::TestLifecycle::test_wait_for_property_event_overflow"
-hostmakedepends="python3-wheel"
+hostmakedepends="python3-setuptools python3-wheel"
 depends="python3 mpv python3-Pillow"
 checkdepends="python3-pytest python3-xvfbwrapper mpv-devel python3-PyVirtualDisplay"
 short_desc="Python3 interface to the MPV media player"
