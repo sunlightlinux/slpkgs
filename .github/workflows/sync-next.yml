@@ -110,10 +110,14 @@ jobs:
       - name: Clone next and fetch mainline-check and the resolver
         env:
           GH_TOKEN: ${{ secrets.SLPKGS_SYNC_TOKEN }}
+        # A full clone: the rebase reads thousands of blobs, and a partial
+        # (--filter=blob:none) clone fetched them lazily until GitHub
+        # refused one ("upload-pack: not our ref") and the rebase stopped
+        # on its first commit with nothing conflicted.
         run: |
-          git clone --filter=blob:none --single-branch --branch "$TARGET_BRANCH" \
+          git clone --single-branch --branch "$TARGET_BRANCH" \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
-          git -C repo fetch --filter=blob:none --no-tags origin \
+          git -C repo fetch --no-tags origin \
             "+refs/heads/${SOURCE_BRANCH}:refs/remotes/origin/${SOURCE_BRANCH}" \
             "+refs/heads/main:refs/remotes/origin/main"
           git -C repo show origin/main:.github/scripts/resolve-template-conflict.py > resolve.py
