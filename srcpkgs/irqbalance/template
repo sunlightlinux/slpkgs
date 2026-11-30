@@ -5,6 +5,9 @@ revision=2
 build_style=gnu-configure
 hostmakedepends="automake libtool pkg-config"
 makedepends="libcap-ng-devel libglib-devel ncurses-devel"
+# autoreconf with autoconf 2.73 turns on C23 (-std=gnu23), where false is
+# a bool and no longer a null pointer constant, and () means no arguments
+CFLAGS="-std=gnu17"
 short_desc="Handholding your interrupts for power and performance"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-only"
