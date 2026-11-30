@@ -20,7 +20,8 @@ alternatives="
  tftp:tftpd.8:/usr/share/man/man8/in.tftpd.8
  "
 
-CFLAGS="-fcommon"
+# glibc no longer declares bsd_signal(); its BSD semantics are signal()'s
+CFLAGS="-fcommon -Dbsd_signal=signal"
 
 do_install() {
 	make INSTALLROOT=${DESTDIR} install
