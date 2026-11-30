@@ -1,0 +1,820 @@
+diff -ruN a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -69,6 +69,13 @@
+ 
+ if get_option('logind-provider') == 'elogind'
+ 	dep_logind = dependency('libelogind', version : '>=227')
++elif get_option('logind-provider') == 'basu'
++	# Sunlight: sd-bus from basu, and the sd-event subset ratbagd uses
++	# from ratbagd/sunlight, which also answers <systemd/sd-bus.h>
++	dep_logind = declare_dependency(
++		dependencies : dependency('basu'),
++		include_directories : include_directories('ratbagd/sunlight'),
++		sources : files('ratbagd/sunlight/sd-event.c'))
+ else
+ 	dep_logind = dependency('libsystemd', version : '>=227')
+ endif
+diff -ruN a/meson_options.txt b/meson_options.txt
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -35,6 +35,6 @@
+ 
+ option('logind-provider',
+   type : 'combo',
+-  choices: [ 'elogind', 'systemd'],
++  choices: [ 'elogind', 'systemd', 'basu'],
+   value : 'systemd',
+   description : 'Which logind provider to use')
+diff -ruN a/ratbagd/sunlight/sd-event.c b/ratbagd/sunlight/sd-event.c
+--- a/ratbagd/sunlight/sd-event.c
++++ b/ratbagd/sunlight/sd-event.c
+@@ -0,0 +1,704 @@
++/* SPDX-License-Identifier: MIT */
++/*
++ * Sunlight Linux: the sd-event subset ratbagd uses, on epoll, for a build
++ * against basu, which ships sd-bus without sd-event.
++ *
++ * One loop iteration: refresh the bus sources' epoll mask from
++ * sd_bus_get_events(), wait until the nearest timer or bus timeout (or not
++ * at all while a defer source is enabled), collect every ready source with
++ * a reference held, dispatch them in that order, then run the post sources
++ * if anything else was dispatched. Taking the references before the first
++ * callback runs keeps the list valid when a callback unrefs a source, as
++ * ratbagd's deferred tasks do.
++ *
++ * As in sd-event: ONESHOT sources are switched off before their callback,
++ * a callback that fails switches its source off, sources added with a NULL
++ * return pointer belong to the loop, and a source outliving its loop is
++ * detached from it. Unlike sd-event, a failing sd_bus_process() ends the
++ * loop with its error: ratbagd has nothing left to do without the bus, and
++ * the next D-Bus activation starts a fresh one.
++ */
++#include <errno.h>
++#include <stdbool.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/epoll.h>
++#include <unistd.h>
++
++#include <systemd/sd-event.h>
++
++enum source_type {
++	SOURCE_IO,
++	SOURCE_TIME,
++	SOURCE_SIGNAL,
++	SOURCE_DEFER,
++	SOURCE_POST,
++	SOURCE_BUS,
++};
++
++struct sd_event_source {
++	unsigned n_ref;
++	sd_event *event;	/* NULL once detached */
++	struct sd_event_source *prev, *next;
++	enum source_type type;
++	int enabled;
++	bool floating;		/* owned by the loop, not the caller */
++	bool in_epoll;
++	void *userdata;
++	union {
++		struct {
++			sd_event_io_handler_t cb;
++			int fd;
++			uint32_t events;
++		} io;
++		struct {
++			sd_event_time_handler_t cb;
++			uint64_t usec;
++		} time;
++		struct {
++			sd_event_signal_handler_t cb;
++			int fd;		/* signalfd, ours */
++		} signal;
++		struct {
++			sd_event_handler_t cb;
++		} plain;		/* defer, post */
++		struct {
++			sd_bus *bus;	/* referenced */
++			uint64_t timeout;
++		} bus;
++	};
++	uint32_t revents;	/* this iteration */
++};
++
++struct sd_event {
++	unsigned n_ref;
++	int epoll_fd;
++	sd_event_source *sources;
++	bool exit_requested;
++	int exit_code;
++	bool have_now;
++	uint64_t now;
++};
++
++static sd_event *default_event;
++
++static uint64_t now_usec(void)
++{
++	struct timespec ts;
++
++	clock_gettime(CLOCK_MONOTONIC, &ts);
++	return (uint64_t) ts.tv_sec * 1000000ULL + (uint64_t) ts.tv_nsec / 1000ULL;
++}
++
++static int source_fd(sd_event_source *s)
++{
++	switch (s->type) {
++	case SOURCE_IO:
++		return s->io.fd;
++	case SOURCE_SIGNAL:
++		return s->signal.fd;
++	case SOURCE_BUS:
++		return sd_bus_get_fd(s->bus.bus);
++	default:
++		return -1;
++	}
++}
++
++/* (Re)register an fd source with the mask its state calls for. */
++static int source_update_epoll(sd_event_source *s, uint32_t events)
++{
++	struct epoll_event ev = { .events = events, .data.ptr = s };
++	int fd = source_fd(s);
++
++	if (!s->event || fd < 0)
++		return 0;
++
++	if (s->enabled == SD_EVENT_OFF)
++		ev.events = 0;
++
++	if (epoll_ctl(s->event->epoll_fd,
++		      s->in_epoll ? EPOLL_CTL_MOD : EPOLL_CTL_ADD,
++		      fd, &ev) < 0)
++		return -errno;
++
++	s->in_epoll = true;
++	return 0;
++}
++
++static void source_detach(sd_event_source *s)
++{
++	sd_event *e = s->event;
++
++	if (!e)
++		return;
++
++	if (s->in_epoll) {
++		int fd = source_fd(s);
++
++		if (fd >= 0)
++			epoll_ctl(e->epoll_fd, EPOLL_CTL_DEL, fd, NULL);
++		s->in_epoll = false;
++	}
++
++	if (s->prev)
++		s->prev->next = s->next;
++	else
++		e->sources = s->next;
++	if (s->next)
++		s->next->prev = s->prev;
++	s->prev = s->next = NULL;
++	s->event = NULL;
++}
++
++static void source_free(sd_event_source *s)
++{
++	source_detach(s);
++
++	if (s->type == SOURCE_SIGNAL && s->signal.fd >= 0)
++		close(s->signal.fd);
++	if (s->type == SOURCE_BUS)
++		sd_bus_unref(s->bus.bus);
++
++	free(s);
++}
++
++static sd_event_source *source_new(sd_event *e, sd_event_source **ret,
++				   enum source_type type, void *userdata)
++{
++	sd_event_source *s = calloc(1, sizeof(*s));
++
++	if (!s)
++		return NULL;
++
++	s->n_ref = 1;
++	s->event = e;
++	s->type = type;
++	s->enabled = SD_EVENT_ON;
++	s->floating = !ret;
++	s->userdata = userdata;
++
++	s->next = e->sources;
++	if (e->sources)
++		e->sources->prev = s;
++	e->sources = s;
++
++	return s;
++}
++
++static int source_done(sd_event_source *s, sd_event_source **ret, int r)
++{
++	if (r < 0) {
++		source_free(s);
++		return r;
++	}
++
++	if (ret)
++		*ret = s;
++	return 0;
++}
++
++int sd_event_default(sd_event **ret)
++{
++	sd_event *e;
++
++	if (!ret)
++		return -EINVAL;
++
++	if (default_event) {
++		*ret = sd_event_ref(default_event);
++		return 0;
++	}
++
++	e = calloc(1, sizeof(*e));
++	if (!e)
++		return -ENOMEM;
++
++	e->n_ref = 1;
++	e->epoll_fd = epoll_create1(EPOLL_CLOEXEC);
++	if (e->epoll_fd < 0) {
++		int r = -errno;
++
++		free(e);
++		return r;
++	}
++
++	default_event = e;
++	*ret = e;
++	return 1;
++}
++
++sd_event *sd_event_ref(sd_event *e)
++{
++	if (e)
++		e->n_ref++;
++	return e;
++}
++
++sd_event *sd_event_unref(sd_event *e)
++{
++	if (!e || --e->n_ref > 0)
++		return NULL;
++
++	while (e->sources) {
++		sd_event_source *s = e->sources;
++
++		if (s->floating)
++			source_free(s);
++		else
++			source_detach(s);
++	}
++
++	close(e->epoll_fd);
++	if (default_event == e)
++		default_event = NULL;
++	free(e);
++	return NULL;
++}
++
++int sd_event_add_io(sd_event *e, sd_event_source **ret, int fd,
++		    uint32_t events, sd_event_io_handler_t callback,
++		    void *userdata)
++{
++	sd_event_source *s;
++
++	if (!e || fd < 0 || !callback)
++		return -EINVAL;
++
++	s = source_new(e, ret, SOURCE_IO, userdata);
++	if (!s)
++		return -ENOMEM;
++
++	s->io.cb = callback;
++	s->io.fd = fd;
++	s->io.events = events;
++
++	return source_done(s, ret, source_update_epoll(s, events));
++}
++
++int sd_event_add_time(sd_event *e, sd_event_source **ret, clockid_t clock,
++		      uint64_t usec, uint64_t accuracy,
++		      sd_event_time_handler_t callback, void *userdata)
++{
++	sd_event_source *s;
++
++	(void) accuracy;
++
++	if (!e || !callback)
++		return -EINVAL;
++	if (clock != CLOCK_MONOTONIC)
++		return -EOPNOTSUPP;
++
++	s = source_new(e, ret, SOURCE_TIME, userdata);
++	if (!s)
++		return -ENOMEM;
++
++	s->enabled = SD_EVENT_ONESHOT;
++	s->time.cb = callback;
++	s->time.usec = usec;
++
++	return source_done(s, ret, 0);
++}
++
++int sd_event_add_signal(sd_event *e, sd_event_source **ret, int sig,
++			sd_event_signal_handler_t callback, void *userdata)
++{
++	sd_event_source *s;
++	sigset_t mask;
++
++	if (!e || !callback || sig <= 0 || sig >= _NSIG)
++		return -EINVAL;
++
++	/* sd-event wants the signal blocked already; ratbagd does that */
++	sigemptyset(&mask);
++	sigaddset(&mask, sig);
++
++	s = source_new(e, ret, SOURCE_SIGNAL, userdata);
++	if (!s)
++		return -ENOMEM;
++
++	s->signal.cb = callback;
++	s->signal.fd = signalfd(-1, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
++	if (s->signal.fd < 0)
++		return source_done(s, ret, -errno);
++
++	return source_done(s, ret, source_update_epoll(s, EPOLLIN));
++}
++
++static int add_plain(sd_event *e, sd_event_source **ret,
++		     enum source_type type, sd_event_handler_t callback,
++		     void *userdata)
++{
++	sd_event_source *s;
++
++	if (!e || !callback)
++		return -EINVAL;
++
++	s = source_new(e, ret, type, userdata);
++	if (!s)
++		return -ENOMEM;
++
++	/* as in sd-event: a defer source runs once unless re-enabled */
++	if (type == SOURCE_DEFER)
++		s->enabled = SD_EVENT_ONESHOT;
++	s->plain.cb = callback;
++
++	return source_done(s, ret, 0);
++}
++
++int sd_event_add_defer(sd_event *e, sd_event_source **ret,
++		       sd_event_handler_t callback, void *userdata)
++{
++	return add_plain(e, ret, SOURCE_DEFER, callback, userdata);
++}
++
++int sd_event_add_post(sd_event *e, sd_event_source **ret,
++		      sd_event_handler_t callback, void *userdata)
++{
++	return add_plain(e, ret, SOURCE_POST, callback, userdata);
++}
++
++int sd_bus_attach_event(sd_bus *bus, sd_event *e, int priority)
++{
++	sd_event_source *s;
++
++	(void) priority;
++
++	if (!bus || !e)
++		return -EINVAL;
++	if (sd_bus_get_fd(bus) < 0)
++		return -ENOTCONN;
++
++	/* the bus belongs to the loop: ratbagd's own bus is flushed and
++	 * closed by it, but nothing else detaches it */
++	s = source_new(e, NULL, SOURCE_BUS, NULL);
++	if (!s)
++		return -ENOMEM;
++
++	s->bus.bus = sd_bus_ref(bus);
++	s->bus.timeout = UINT64_MAX;
++
++	return source_done(s, NULL, source_update_epoll(s, EPOLLIN));
++}
++
++sd_event_source *sd_event_source_ref(sd_event_source *s)
++{
++	if (s)
++		s->n_ref++;
++	return s;
++}
++
++sd_event_source *sd_event_source_unref(sd_event_source *s)
++{
++	if (s && --s->n_ref == 0)
++		source_free(s);
++	return NULL;
++}
++
++sd_event *sd_event_source_get_event(sd_event_source *s)
++{
++	return s ? s->event : NULL;
++}
++
++int sd_event_source_set_enabled(sd_event_source *s, int enabled)
++{
++	if (!s)
++		return -EINVAL;
++	if (enabled != SD_EVENT_OFF && enabled != SD_EVENT_ON &&
++	    enabled != SD_EVENT_ONESHOT)
++		return -EINVAL;
++
++	s->enabled = enabled;
++
++	switch (s->type) {
++	case SOURCE_IO:
++		return source_update_epoll(s, s->io.events);
++	case SOURCE_SIGNAL:
++		return source_update_epoll(s, EPOLLIN);
++	default:
++		return 0;
++	}
++}
++
++int sd_event_source_set_time(sd_event_source *s, uint64_t usec)
++{
++	if (!s || s->type != SOURCE_TIME)
++		return -EINVAL;
++
++	s->time.usec = usec;
++	return 0;
++}
++
++int sd_event_exit(sd_event *e, int code)
++{
++	if (!e)
++		return -EINVAL;
++
++	e->exit_requested = true;
++	e->exit_code = code;
++	return 0;
++}
++
++int sd_event_now(sd_event *e, clockid_t clock, uint64_t *usec)
++{
++	struct timespec ts;
++
++	if (!e || !usec)
++		return -EINVAL;
++
++	/* the start of this iteration, like sd-event */
++	if (clock == CLOCK_MONOTONIC && e->have_now) {
++		*usec = e->now;
++		return 0;
++	}
++
++	if (clock_gettime(clock, &ts) < 0)
++		return -errno;
++
++	*usec = (uint64_t) ts.tv_sec * 1000000ULL + (uint64_t) ts.tv_nsec / 1000ULL;
++	return 1;
++}
++
++int sd_event_set_watchdog(sd_event *e, int b)
++{
++	(void) b;
++
++	return e ? 0 : -EINVAL;
++}
++
++/* Before waiting: the bus's mask and deadline for this iteration. */
++static int prepare_bus(sd_event_source *s)
++{
++	int events, r;
++
++	events = sd_bus_get_events(s->bus.bus);
++	if (events < 0)
++		return events;
++
++	r = source_update_epoll(s, (uint32_t) events);
++	if (r < 0)
++		return r;
++
++	r = sd_bus_get_timeout(s->bus.bus, &s->bus.timeout);
++	if (r < 0)
++		return r;
++	if (r == 0)
++		s->bus.timeout = UINT64_MAX;
++
++	return 0;
++}
++
++static int dispatch_bus(sd_event_source *s)
++{
++	int r;
++
++	do {
++		r = sd_bus_process(s->bus.bus, NULL);
++	} while (r > 0 && s->event && !s->event->exit_requested);
++
++	return r < 0 ? r : 0;
++}
++
++static int dispatch(sd_event_source *s)
++{
++	struct signalfd_siginfo si;
++	ssize_t n;
++
++	switch (s->type) {
++	case SOURCE_IO:
++		return s->io.cb(s, s->io.fd, s->revents, s->userdata);
++	case SOURCE_TIME:
++		return s->time.cb(s, s->time.usec, s->userdata);
++	case SOURCE_SIGNAL:
++		n = read(s->signal.fd, &si, sizeof(si));
++		if (n != (ssize_t) sizeof(si))
++			return 0;	/* EAGAIN: someone else took it */
++		return s->signal.cb(s, &si, s->userdata);
++	case SOURCE_DEFER:
++	case SOURCE_POST:
++		return s->plain.cb(s, s->userdata);
++	case SOURCE_BUS:
++		return dispatch_bus(s);
++	}
++
++	return 0;
++}
++
++struct ready {
++	sd_event_source **v;
++	size_t n, size;
++};
++
++static int ready_add(struct ready *rd, sd_event_source *s)
++{
++	if (rd->n == rd->size) {
++		size_t size = rd->size ? rd->size * 2 : 16;
++		sd_event_source **v = realloc(rd->v, size * sizeof(*v));
++
++		if (!v)
++			return -ENOMEM;
++		rd->v = v;
++		rd->size = size;
++	}
++
++	rd->v[rd->n++] = sd_event_source_ref(s);
++	return 0;
++}
++
++/* Run what is collected; true when anything but a post source ran. */
++static bool ready_dispatch(sd_event *e, struct ready *rd)
++{
++	bool ran = false;
++
++	for (size_t i = 0; i < rd->n; i++) {
++		sd_event_source *s = rd->v[i];
++		int r;
++
++		if (s->event == e && s->enabled != SD_EVENT_OFF &&
++		    !e->exit_requested) {
++			if (s->enabled == SD_EVENT_ONESHOT)
++				sd_event_source_set_enabled(s, SD_EVENT_OFF);
++
++			r = dispatch(s);
++			if (s->type != SOURCE_POST)
++				ran = true;
++
++			if (r < 0) {
++				if (s->type == SOURCE_BUS)
++					sd_event_exit(e, r);
++				else if (s->event)
++					sd_event_source_set_enabled(s, SD_EVENT_OFF);
++			}
++		}
++
++		sd_event_source_unref(s);
++	}
++
++	rd->n = 0;
++	return ran;
++}
++
++static int run_once(sd_event *e, struct ready *rd)
++{
++	struct epoll_event events[16];
++	uint64_t deadline = UINT64_MAX;
++	sd_event_source *s;
++	int timeout_ms, n, r;
++
++	for (s = e->sources; s; s = s->next) {
++		if (s->enabled == SD_EVENT_OFF)
++			continue;
++
++		switch (s->type) {
++		case SOURCE_BUS:
++			r = prepare_bus(s);
++			if (r < 0)
++				return r;
++			if (s->bus.timeout < deadline)
++				deadline = s->bus.timeout;
++			break;
++		case SOURCE_TIME:
++			if (s->time.usec < deadline)
++				deadline = s->time.usec;
++			break;
++		case SOURCE_DEFER:
++			deadline = 0;
++			break;
++		default:
++			break;
++		}
++	}
++
++	if (deadline == UINT64_MAX) {
++		timeout_ms = -1;
++	} else {
++		uint64_t now = now_usec();
++		uint64_t ms = deadline > now ? (deadline - now + 999) / 1000 : 0;
++
++		timeout_ms = ms > INT32_MAX ? INT32_MAX : (int) ms;
++	}
++
++	n = epoll_wait(e->epoll_fd, events, 16, timeout_ms);
++	if (n < 0) {
++		if (errno == EINTR)
++			return 0;
++		return -errno;
++	}
++
++	e->now = now_usec();
++	e->have_now = true;
++
++	for (s = e->sources; s; s = s->next)
++		s->revents = 0;
++	for (int i = 0; i < n; i++)
++		((sd_event_source *) events[i].data.ptr)->revents = events[i].events;
++
++	/* collect first, with references, then dispatch */
++	for (s = e->sources; s; s = s->next) {
++		bool ready = false;
++
++		if (s->enabled == SD_EVENT_OFF)
++			continue;
++
++		switch (s->type) {
++		case SOURCE_IO:
++		case SOURCE_SIGNAL:
++			ready = s->revents != 0;
++			break;
++		case SOURCE_BUS:
++			ready = s->revents != 0 || s->bus.timeout <= e->now;
++			break;
++		case SOURCE_TIME:
++			ready = s->time.usec <= e->now;
++			break;
++		case SOURCE_DEFER:
++			ready = true;
++			break;
++		case SOURCE_POST:
++			break;
++		}
++
++		if (ready) {
++			r = ready_add(rd, s);
++			if (r < 0)
++				return r;
++		}
++	}
++
++	if (!ready_dispatch(e, rd) || e->exit_requested)
++		return 0;
++
++	for (s = e->sources; s; s = s->next) {
++		if (s->type == SOURCE_POST && s->enabled != SD_EVENT_OFF) {
++			r = ready_add(rd, s);
++			if (r < 0)
++				return r;
++		}
++	}
++	ready_dispatch(e, rd);
++
++	return 0;
++}
++
++int sd_event_loop(sd_event *e)
++{
++	struct ready rd = { 0 };
++	int r = 0;
++
++	if (!e)
++		return -EINVAL;
++
++	sd_event_ref(e);
++
++	while (!e->exit_requested) {
++		r = run_once(e, &rd);
++		if (r < 0)
++			break;
++	}
++
++	if (e->exit_requested)
++		r = e->exit_code;
++
++	free(rd.v);
++	sd_event_unref(e);
++	return r;
++}
+diff -ruN a/ratbagd/sunlight/systemd/sd-bus.h b/ratbagd/sunlight/systemd/sd-bus.h
+--- a/ratbagd/sunlight/systemd/sd-bus.h
++++ b/ratbagd/sunlight/systemd/sd-bus.h
+@@ -0,0 +1,9 @@
++/* SPDX-License-Identifier: MIT */
++/*
++ * Sunlight Linux: ratbagd's sd-bus comes from basu, and the
++ * sd_bus_attach_event() glue from ../sd-event.c.
++ */
++#pragma once
++
++#include <basu/sd-bus.h>
++#include <systemd/sd-event.h>
+diff -ruN a/ratbagd/sunlight/systemd/sd-event.h b/ratbagd/sunlight/systemd/sd-event.h
+--- a/ratbagd/sunlight/systemd/sd-event.h
++++ b/ratbagd/sunlight/systemd/sd-event.h
+@@ -0,0 +1,67 @@
++/* SPDX-License-Identifier: MIT */
++/*
++ * Sunlight Linux: the part of sd-event that ratbagd uses, for a build
++ * against basu (sd-bus only) instead of libelogind or libsystemd.
++ *
++ * Signatures and constants follow systemd's sd-event.h. Only CLOCK_MONOTONIC
++ * timers are supported, priorities are ignored, and there is no watchdog:
++ * sd_event_set_watchdog() reports it as off, as sd-event does when the
++ * service manager asked for none.
++ */
++#pragma once
++
++#include <inttypes.h>
++#include <signal.h>
++#include <sys/epoll.h>
++#include <sys/signalfd.h>
++#include <time.h>
++
++#include <basu/sd-bus.h>
++
++typedef struct sd_event sd_event;
++typedef struct sd_event_source sd_event_source;
++
++enum {
++	SD_EVENT_OFF = 0,
++	SD_EVENT_ON = 1,
++	SD_EVENT_ONESHOT = -1,
++};
++
++typedef int (*sd_event_handler_t)(sd_event_source *s, void *userdata);
++typedef int (*sd_event_io_handler_t)(sd_event_source *s, int fd,
++				     uint32_t revents, void *userdata);
++typedef int (*sd_event_time_handler_t)(sd_event_source *s, uint64_t usec,
++				       void *userdata);
++typedef int (*sd_event_signal_handler_t)(sd_event_source *s,
++					 const struct signalfd_siginfo *si,
++					 void *userdata);
++
++int sd_event_default(sd_event **e);
++sd_event *sd_event_ref(sd_event *e);
++sd_event *sd_event_unref(sd_event *e);
++
++int sd_event_add_io(sd_event *e, sd_event_source **s, int fd, uint32_t events,
++		    sd_event_io_handler_t callback, void *userdata);
++int sd_event_add_time(sd_event *e, sd_event_source **s, clockid_t clock,
++		      uint64_t usec, uint64_t accuracy,
++		      sd_event_time_handler_t callback, void *userdata);
++int sd_event_add_signal(sd_event *e, sd_event_source **s, int sig,
++			sd_event_signal_handler_t callback, void *userdata);
++int sd_event_add_defer(sd_event *e, sd_event_source **s,
++		       sd_event_handler_t callback, void *userdata);
++int sd_event_add_post(sd_event *e, sd_event_source **s,
++		      sd_event_handler_t callback, void *userdata);
++
++int sd_event_loop(sd_event *e);
++int sd_event_exit(sd_event *e, int code);
++int sd_event_now(sd_event *e, clockid_t clock, uint64_t *usec);
++int sd_event_set_watchdog(sd_event *e, int b);
++
++sd_event_source *sd_event_source_ref(sd_event_source *s);
++sd_event_source *sd_event_source_unref(sd_event_source *s);
++sd_event *sd_event_source_get_event(sd_event_source *s);
++int sd_event_source_set_enabled(sd_event_source *s, int enabled);
++int sd_event_source_set_time(sd_event_source *s, uint64_t usec);
++
++/* What sd-bus.h declares when built with sd-event */
++int sd_bus_attach_event(sd_bus *bus, sd_event *e, int priority);
