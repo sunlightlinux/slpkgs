@@ -3,6 +3,9 @@ pkgname=thttpd
 version=2.29
 revision=4
 build_style=gnu-configure
+# K&R-era code and an autoconf 2.13 configure whose compiler test uses
+# implicit int, an error since GCC 14 outside C89
+CFLAGS="-std=gnu89"
 short_desc="Tiny/turbo/throttling HTTP server"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-2-Clause"
