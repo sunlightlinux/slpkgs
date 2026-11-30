@@ -3,7 +3,7 @@ pkgname=python3-jupyter_ipywidgets
 version=8.1.8
 revision=1
 build_style=python3-pep517
-hostmakedepends="python3-wheel"
+hostmakedepends="python3-setuptools python3-wheel"
 depends="python3-comm python3-ipython python3-traitlets
  python3-jupyter_widgetsnbextension python3-jupyterlab_widgets"
 checkdepends="$depends python3-pytest python3-jsonschema python3-pytz
