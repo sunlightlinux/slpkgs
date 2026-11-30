@@ -18,7 +18,9 @@ checksum=78853613b9a6873a30e1cc2417f738c330e75f887afdaf7b3d0800cb19ca515e
 if [ "$XBPS_TARGET_LIBC" = "glibc" ]; then
 	makedepends+=" libxcrypt-devel"
 fi
-CFLAGS="-D_GNU_SOURCE=1"
+# GCC 15 defaults to C23, where () means no arguments; lib/sighandle.c declares
+# its handler as RETSIGTYPE (*handler)() and calls it with the signal number
+CFLAGS="-D_GNU_SOURCE=1 -std=gnu17"
 
 pre_configure() {
 	cp configure.in configure.ac
