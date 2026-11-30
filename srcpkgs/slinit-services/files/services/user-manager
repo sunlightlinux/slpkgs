@@ -1,0 +1,18 @@
+# user-manager -- each user's own service manager (slinit-services):
+# slinit-logind starts user-manager@<uid> for the user's first session,
+# and for a user who lingers, and stops it once their last session has
+# been gone UserStopDelaySec (slinit-logind(8), "User service manager");
+# systemd's user@UID.service. It runs `slinit --user` as the user its
+# instance names (run-as = $1, slinit >= 4.8.0), with its control socket
+# in the user's runtime directory, so `slinitctl --user` reaches it.
+#
+# Its own services come from ~/.config/slinit.d, then /etc/slinit.d/user
+# and /usr/lib/slinit.d/user, where this package ships the boot it
+# starts. A /etc/slinit.d/user-manager holding only "type = internal"
+# turns the per-user managers off for the whole system: the instances
+# then start and run nothing.
+type = process
+run-as = $1
+command = /usr/bin/env XDG_RUNTIME_DIR=/run/user/$1 /usr/bin/slinit --user
+# What systemd gives user@.service to stop the user's services.
+stop-timeout = 120
