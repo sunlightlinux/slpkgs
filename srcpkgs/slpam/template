@@ -1,7 +1,7 @@
 # Template file for 'slpam'
 pkgname=slpam
-version=1.12.0
-revision=3
+version=1.14.0
+revision=1
 build_style=gnu-makefile
 make_check_target="check check-lib test test-audit"
 hostmakedepends="pkg-config"
@@ -15,12 +15,13 @@ maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="Apache-2.0, BSD-3-Clause OR GPL-2.0-or-later, ISC, BSD-2-Clause, SSH-short"
 homepage="https://github.com/sunlightlinux/slpam"
 distfiles="https://github.com/sunlightlinux/slpam/archive/refs/tags/v${version}.tar.gz"
-checksum=c3c685656d3f38d5970c2ec9a588a5441c39f02cc80105e725305406f61dcddc
+checksum=ef8d5617499d742f2475b7a10a6154cb793f833722c36dbe908b054f8103ba6c
 
 post_install() {
 	vdoc README.md
 	vdoc docs/MIGRATING.md
 	vdoc docs/TROUBLESHOOTING.md
+	vdoc docs/USER-RECORDS.md
 	# slpam-audit carries code ported from Linux-PAM and OpenSSH.
 	vlicense NOTICE
 }
