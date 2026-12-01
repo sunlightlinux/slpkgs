@@ -1,6 +1,6 @@
 # Template file for 'slinit'
 pkgname=slinit
-version=4.8.0
+version=4.11.0
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
@@ -59,6 +59,9 @@ go_package="
  ${go_import_path}/cmd/slinit-inhibit
  ${go_import_path}/cmd/slinit-detect-virt
  ${go_import_path}/cmd/slinit-cat
+ ${go_import_path}/cmd/slinit-escape
+ ${go_import_path}/cmd/slinit-delta
+ ${go_import_path}/cmd/slinit-ac-power
  ${go_import_path}/cmd/rc-service
  ${go_import_path}/cmd/rc-status
  ${go_import_path}/cmd/rc-update"
@@ -69,7 +72,7 @@ license="Apache-2.0"
 homepage="https://github.com/sunlightlinux/slinit"
 changelog="https://github.com/sunlightlinux/slinit/releases"
 distfiles="https://github.com/sunlightlinux/slinit/archive/refs/tags/v${version}.tar.gz"
-checksum=3310fc012aef8fc56fbcc785cc66722f66620ada67b32f5e8393019ac0107cbb
+checksum=2188c5fccef4a42a118513b828bb7cae8f93401ecc7a920c7373fb6a83182d9f
 
 # Applets dispatched via basename(argv[0]) — installed as symlinks
 # that the openrc-shims subpackage owns. Kept as shell arrays so
@@ -184,6 +187,9 @@ post_install() {
 	ln -sf slinit-cat "${DESTDIR}/usr/bin/systemd-cat"
 	ln -sf slinit-inhibit "${DESTDIR}/usr/bin/systemd-inhibit"
 	ln -sf slinit-coredumpctl "${DESTDIR}/usr/bin/coredumpctl"
+	# 4.10.0: dracut and e2scrub build unit names with systemd-escape;
+	# slinit-escape(1) says the package installs it under that name.
+	ln -sf slinit-escape "${DESTDIR}/usr/bin/systemd-escape"
 	# The kernel hands crashes to slinit-coredump from the next boot,
 	# when slinit-services' misc applies sysctl.d.
 	vinstall "${FILESDIR}/50-coredump.conf" 644 usr/lib/sysctl.d
