@@ -1,7 +1,7 @@
 # Template file for 'base-files'
 pkgname=base-files
 version=0.146
-revision=3
+revision=4
 bootstrap=yes
 depends="xbps-triggers"
 short_desc="Sunlight Linux base system files"
@@ -106,4 +106,13 @@ do_install() {
 	# os-release in the expected places
 	vinstall ${FILESDIR}/os-release 644 /usr/lib/
 	ln -s ../usr/lib/os-release ${DESTDIR}/etc/os-release
+
+	# The logo os-release names (LOGO=sunlight-logo): what About this
+	# System and other "about" pages show. Interim artwork, the
+	# sunlightlinux GitHub avatar, until the branding is drawn.
+	for s in 48 64 128; do
+		vinstall ${FILESDIR}/sunlight-logo-${s}.png 644 \
+			usr/share/icons/hicolor/${s}x${s}/apps sunlight-logo.png
+	done
+	vinstall ${FILESDIR}/sunlight-logo-128.png 644 usr/share/pixmaps sunlight-logo.png
 }
