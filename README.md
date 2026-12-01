@@ -60,6 +60,9 @@ are commits on top of it. Void's changes reach `next` by rebasing those
 commits onto `mainline-check` (see below), so `next` is force-pushed: a
 clone updates with `git fetch && git reset --hard origin/next`, or
 `git rebase --onto origin/next <old next>` to keep local commits.
+Before a force-push that rewrites `next`, the tip it replaces is tagged
+`next-<UTC date>-<12 hex>`, so a commit cited by hash stays reachable
+after the rebase; cite the commit, the tag only keeps it alive.
 
 ## Building (xbps-src)
 

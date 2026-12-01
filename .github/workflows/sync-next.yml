@@ -8,7 +8,11 @@
 # changes reach it by rebasing those commits onto mainline-check, so next
 # stays "Void, then Sunlight" with no merge commits; it is force-pushed,
 # with a lease on the tip this run started from, so a commit pushed to
-# next meanwhile makes the push fail instead of being lost. A clone of
+# next meanwhile makes the push fail instead of being lost. Before a push
+# that rewrites next, the tip it replaces is tagged
+# next-<UTC date>-<12 hex of that tip>, so the commits documents cite by
+# hash stay reachable after the rebase (and are not garbage-collected);
+# the tags are kept, not moved or deleted. A clone of
 # next updates with `git fetch && git reset --hard origin/next`, or
 # `git rebase --onto origin/next <old next>` for local commits.
 #
@@ -215,6 +219,14 @@ jobs:
           git log --oneline "${source}..HEAD"
 
           if [ -z "$ai_files" ]; then
+            # Keep the tip being replaced reachable: documents cite slpkgs
+            # commits by hash, and a commit no ref holds is garbage-collected
+            # in time. Only when the push rewrites history.
+            if ! git merge-base --is-ancestor "${base}" HEAD; then
+              tag="next-$(date -u +%Y-%m-%d)-${base:0:12}"
+              git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null ||
+                git push origin "${base}:refs/tags/${tag}"
+            fi
             git push --force-with-lease="${TARGET_BRANCH}:${base}" origin "HEAD:refs/heads/${TARGET_BRANCH}"
             exit 0
           fi
@@ -275,6 +287,14 @@ jobs:
             exit 1
           fi
           git log --oneline "${want_source}..refs/remotes/origin/apply"
+          # Keep the tip being replaced reachable: documents cite slpkgs
+          # commits by hash, and a commit no ref holds is garbage-collected
+          # in time. Only when the push rewrites history.
+          if ! git merge-base --is-ancestor "${cur}" refs/remotes/origin/apply; then
+            tag="next-$(date -u +%Y-%m-%d)-${cur:0:12}"
+            git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null ||
+              git push origin "${cur}:refs/tags/${tag}"
+          fi
           git push --force-with-lease="${TARGET_BRANCH}:${cur}" origin "refs/remotes/origin/apply:refs/heads/${TARGET_BRANCH}"
           # Deleting the branch closes its pull request.
           git push origin --delete "$APPLY_BRANCH"
