@@ -271,27 +271,31 @@ Add the one dependency the build actually needs — not a grab-bag.
 
 **What LLMs often do (all at once):**
 
-`git merge upstream/master`, blindly accept all conflict resolutions, and push —
-without rebuilding anything or checking the rebrand survived.
+Rebase `next` onto void-packages' `master` by hand, accept every conflict
+resolution blindly, and force-push — without rebuilding anything or checking
+the delta survived.
 
 **What should happen (incremental):**
 
 ```
 Plan:
-1. Add upstream remote and fetch:
-   git remote add upstream https://github.com/void-linux/void-packages.git
-   git fetch upstream
-   Verify: upstream/master is available.
-2. Merge; resolve conflicts only in the rebranded packages (base-files, GRUB,
-   efibootmgr, …) — keep Sunlight branding, take upstream elsewhere.
-   Verify: git diff shows the rebrand intact and a small delta.
-3. Rebuild the packages touched by the merge.
+1. Let the mirror move first: the "Sync void-packages" workflow
+   fast-forwards mainline-check to Void's master.
+   Verify: mainline-check equals void-packages master.
+2. Let "Sync next" rebase Sunlight's commits onto it; it resolves the
+   expected conflicts (mostly revision= in the templates Sunlight changes)
+   and opens a sync/next-* branch when it cannot.
+   Verify: the delta is intact — Sunlight's own packages, the vslinit
+   lines, the rebranded templates — and every revision Sunlight bumped is
+   still above Void's.
+3. Rebuild the packages the sync touched.
    Verify: ./xbps-src pkg <changed> succeeds; xlint clean.
 4. Smoke-test the base-system packages (ideally in a VM).
    Verify: os-release/branding correct; system boots.
 ```
 
-Each step is checkable; the concentrated rebrand is what makes step 2 tractable.
+Each step is checkable; keeping the delta in a few commits on top of an exact
+mirror is what makes step 2 tractable.
 
 ---
 

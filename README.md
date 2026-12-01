@@ -22,9 +22,10 @@ chroot with `xbps-src` into signed `.xbps` binary packages that
 
 Sunlight Linux is a Void-based distribution that runs
 [slinit](https://github.com/sunlightlinux/slinit) as PID 1. slpkgs is where
-its packages are defined: Void's templates, plus a small Sunlight delta
-(rebranded base packages such as base-files, GRUB and efibootmgr; and
-Sunlight's own packages such as the init system and the kernel).
+its packages are defined: Void's templates, plus the Sunlight delta:
+Sunlight's own packages (the init system, the kernel, the installer),
+a slinit service for every Void package that ships a daemon, and a
+smaller set of rebranded or fixed Void templates.
 
 **Deliberately out of scope:** a wide rename of `void` to `sunlight`
 (package names, paths and mirrors that must match upstream stay as they
@@ -39,16 +40,22 @@ replacement for `xbps-src` or its packaging manual.
 
 | Branch | Content |
 |---|---|
-| `main` | README, CONTRIBUTING, SECURITY, CLAUDE.md, EXAMPLES.md, licence, and the CI workflows. No `srcpkgs/`, no `xbps-src`. |
-| `mainline-check` | A fast-forward-only mirror of void-packages `master`: `xbps-src`, `common/`, `etc/`, `Manual.md` and about 15,000 templates, with Void's own commit hashes. Nothing Sunlight-specific is committed here. |
+| `main` | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CLAUDE.md, EXAMPLES.md, licence, the CI workflows and their scripts, and the issue and pull-request templates. No `srcpkgs/`, no `xbps-src`. |
+| `mainline-check` | A fast-forward-only mirror of void-packages `master`: `xbps-src`, `common/`, `etc/`, `Manual.md` and about 9,700 templates (about 15,000 package names with
+subpackages), with Void's own commit hashes. Nothing Sunlight-specific is committed here. |
 | `next` | `mainline-check` plus the Sunlight delta. This is the tree Sunlight's packages are built from, and the signed mirror serves those builds. |
 
-`next` is one commit on top of `mainline-check`, "Sunlight Linux: package
-delta on void-packages", which adds Sunlight's own packages (slinit,
+`next` starts with one commit on top of `mainline-check`, "Sunlight Linux:
+package delta on void-packages", which adds Sunlight's own packages (slinit,
 slinit-services, slpam, linux-next, linux-next-full, slinstaller,
 sunlight-base), the per-package slinit services (`vslinit`, with the rule
-book in `common/slinit/README.md`), and a few changed Void templates
-(base-files, efibootmgr, grub, pam-base and others). Later package changes
+book in `common/slinit/README.md`), and the Void templates Sunlight
+changes. Measured on 2026-12-01, the delta adds 7 templates and changes
+486 of Void's: 434 of those only to add a slinit service, the rest for
+rebranding (base-files, efibootmgr, grub), build fixes, sd-bus from basu
+and the login stack (pam-base, sddm, dbus, polkit and others); `git diff
+--stat origin/mainline-check origin/next -- srcpkgs` shows the current
+size. Later package changes
 are commits on top of it. Void's changes reach `next` by rebasing those
 commits onto `mainline-check` (see below), so `next` is force-pushed: a
 clone updates with `git fetch && git reset --hard origin/next`, or
