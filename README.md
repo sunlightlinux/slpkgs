@@ -32,9 +32,12 @@ smaller set of rebranded or fixed Void templates.
 are), vendored sources (templates use `distfiles` plus `checksum`), and a
 replacement for `xbps-src` or its packaging manual.
 
-> **New here?** Read [CLAUDE.md](CLAUDE.md) for the rules this repository
-> keeps (small mergeable delta, verified sources), then upstream's
-> `Manual.md` (on `mainline-check` or `next`) for the template format.
+> **New here?** To build a package, clone `next` and follow
+> [Building](#building-xbps-src). To change one, read
+> [CONTRIBUTING.md](CONTRIBUTING.md) (work on `next`, one commit per
+> package) and [CLAUDE.md](CLAUDE.md) for the rules this repository keeps
+> (small mergeable delta, verified sources), then upstream's `Manual.md`
+> (on `mainline-check` or `next`) for the template format.
 
 ## What is public today
 
