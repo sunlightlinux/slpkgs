@@ -145,6 +145,11 @@ build") require constant clarification.
   the tree that wires the projects together.
 
 ### Commit style
-- **Bundle, don't over-split.** One commit per session of work. Commit
-  messages: `area: short summary` + a paragraph on *why*, not *what* (the diff
+- **`next` (templates):** one commit per package change, in void-packages'
+  format: `New package: <pkgname>-<version>`, `<pkgname>: update to
+  <version>.`, or `<pkgname>: <reason>` (see upstream's `CONTRIBUTING.md` on
+  `mainline-check`). That keeps next the layout `sync-next.yml` describes:
+  one commit holding the delta, then one commit per package change.
+- **`main` (docs, CI):** bundle, don't over-split: one commit per session of
+  work, `area: short summary` + a paragraph on *why*, not *what* (the diff
   already shows what).

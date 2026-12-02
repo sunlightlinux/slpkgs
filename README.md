@@ -77,7 +77,7 @@ Run these as a regular user: `xbps-src` refuses to run as root.
 
 Clone `mainline-check` instead to build Void's packages unchanged.
 Sunlight's binary packages are served from a signed package mirror.
-[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.3.1/cmd/slinstaller/main.go)
+[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.9.0/cmd/slinstaller/main.go)
 layers it ahead of Void's repository on installed systems
 (`defaultExtraRepo`, overridable with `--extra-repo`).
 
@@ -148,8 +148,10 @@ repo sync -j4
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Commit messages are `area: short
-summary` plus a paragraph on why.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Template changes go to `next`, one
+commit per package in void-packages' format (`<pkgname>: update to
+<version>.`); changes to docs and CI go to `main` as `area: short summary`
+plus a paragraph on why.
 
 ## License
 

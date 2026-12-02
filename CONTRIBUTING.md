@@ -26,7 +26,17 @@ for Sunlight Linux!
 4. Lint it: `xlint srcpkgs/<package>/template` (`xlint` is in the `xtools`
    package; `xbps-src` has no lint target)
 5. Build it in a clean masterdir: `./xbps-src pkg <package>`
-6. Commit and open a Pull Request
+6. Commit (see [Commit messages](#commit-messages)) and open a Pull Request
+   against `next`; GitHub proposes `main`, the default branch, which holds
+   no templates
+
+## Commit messages
+
+- **Templates (`next`):** one commit per package, in void-packages' format,
+  as in upstream's `CONTRIBUTING.md` on `mainline-check`:
+  `New package: <pkgname>-<version>`, `<pkgname>: update to <version>.`,
+  `<pkgname>: <reason>`, or `<pkgname>: remove package`.
+- **Docs and CI (`main`):** `area: short summary`, then a paragraph on why.
 
 ## Packaging Conventions
 
