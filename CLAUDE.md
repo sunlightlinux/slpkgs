@@ -15,9 +15,15 @@ templates), rebranded from Void to Sunlight Linux.
 > `mainline-check` mirrors void-packages `master` (CI-maintained, never commit
 > there); `next` is `mainline-check` plus the Sunlight delta, kept current by
 > the "Sync next" workflow, which rebases it onto `mainline-check` and
-> force-pushes it (resolving only version/revision conflicts by itself), and is the tree the
-> packages and the mirror are built from. Template work goes to `next`, one
-> commit per package change. Upstream's `Manual.md`, `srcpkgs/`, `common/`,
+> force-pushes it (resolving only version/revision conflicts by itself), and
+> is the tree the packages and the mirror are built from. A conflict only
+> Gemini could resolve never reaches `next` directly: it waits on a
+> `sync/next-*` branch and pull request, applied by re-running the workflow
+> with `apply_branch`, never with the merge button. The tip a rewrite
+> replaces is kept as a `next-<UTC date>-<12 hex>` tag; after a sync, update
+> a clone with `git fetch && git reset --hard origin/next` (or
+> `git rebase --onto origin/next <old next>` for local commits), not
+> `git pull`. Template work goes to `next`, one commit per package change. Upstream's `Manual.md`, `srcpkgs/`, `common/`,
 > and `xbps-src` are authoritative for *how packaging works*.
 
 **Tradeoff:** These guidelines bias toward caution over speed. Templates run

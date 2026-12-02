@@ -15,7 +15,9 @@ The answer is written only if it passes checks that do not trust it:
   - a template still parses as shell (bash -n);
   - version= and checksum= are Void's when Void changed them, else
     Sunlight's;
-  - when the version is Void's, revision= is above Void's;
+  - when the version is Void's, revision= is above Void's and at most
+    Void's + 1, or Sunlight's own revision when Sunlight already had
+    that version;
   - every vslinit line of Sunlight's version is still there.
 A file that fails is left as it is and the script exits 2. Even a file
 that passes is only a proposal: the workflow then opens a pull request
