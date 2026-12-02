@@ -41,8 +41,7 @@ replacement for `xbps-src` or its packaging manual.
 | Branch | Content |
 |---|---|
 | `main` | README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CLAUDE.md, EXAMPLES.md, licence, the CI workflows and their scripts, and the issue and pull-request templates. No `srcpkgs/`, no `xbps-src`. |
-| `mainline-check` | A fast-forward-only mirror of void-packages `master`: `xbps-src`, `common/`, `etc/`, `Manual.md` and about 9,700 templates (about 15,000 package names with
-subpackages), with Void's own commit hashes. Nothing Sunlight-specific is committed here. |
+| `mainline-check` | A fast-forward-only mirror of void-packages `master`: `xbps-src`, `common/`, `etc/`, `Manual.md` and about 9,700 templates (about 15,000 package names with subpackages), with Void's own commit hashes. Nothing Sunlight-specific is committed here. |
 | `next` | `mainline-check` plus the Sunlight delta. This is the tree Sunlight's packages are built from, and the signed mirror serves those builds. |
 
 `next` starts with one commit on top of `mainline-check`, "Sunlight Linux:
