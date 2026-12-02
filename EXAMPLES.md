@@ -283,8 +283,10 @@ Plan:
    fast-forwards mainline-check to Void's master.
    Verify: mainline-check equals void-packages master.
 2. Let "Sync next" rebase Sunlight's commits onto it; it resolves the
-   expected conflicts (mostly revision= in the templates Sunlight changes)
-   and opens a sync/next-* branch when it cannot.
+   expected conflicts (mostly revision= in the templates Sunlight changes);
+   one only Gemini could resolve goes to a sync/next-* branch and pull
+   request for review, and anything else fails the job for a hand
+   resolution on next.
    Verify: the delta is intact — Sunlight's own packages, the vslinit
    lines, the rebranded templates — and every revision Sunlight bumped is
    still above Void's.
@@ -294,8 +296,8 @@ Plan:
    Verify: os-release/branding correct; system boots.
 ```
 
-Each step is checkable; keeping the delta in a few commits on top of an exact
-mirror is what makes step 2 tractable.
+Each step is checkable; keeping the delta as commits on top of an exact
+mirror, with no merges, is what makes step 2 tractable.
 
 ---
 
