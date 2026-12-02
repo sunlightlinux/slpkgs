@@ -23,7 +23,8 @@ for Sunlight Linux!
 1. Fork the repository
 2. Create a feature branch from `next` (`git checkout -b pkg/my-change origin/next`)
 3. Edit the template under `srcpkgs/<package>/template`
-4. Lint it: `./xbps-src lint <package>` (or `xlint`)
+4. Lint it: `xlint srcpkgs/<package>/template` (`xlint` is in the `xtools`
+   package; `xbps-src` has no lint target)
 5. Build it in a clean masterdir: `./xbps-src pkg <package>`
 6. Commit and open a Pull Request
 
@@ -47,7 +48,7 @@ template format.
 
 ## Testing
 
-- `./xbps-src lint <package>` — template lint.
+- `xlint srcpkgs/<package>/template` — template lint (from `xtools`).
 - `./xbps-src pkg <package>` — build in a chroot/masterdir.
 - Install-test the result (ideally in a VM) for runtime-affecting changes.
 

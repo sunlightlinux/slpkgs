@@ -69,9 +69,11 @@ after the rebase; cite the commit, the tag only keeps it alive.
 git clone -b next https://github.com/sunlightlinux/slpkgs.git
 cd slpkgs
 ./xbps-src binary-bootstrap     # one-time: set up the masterdir
-./xbps-src lint <package>       # template lint
 ./xbps-src pkg <package>        # build a package
+xlint srcpkgs/<package>/template   # template lint (xlint is in xtools)
 ```
+
+Run these as a regular user: `xbps-src` refuses to run as root.
 
 Clone `mainline-check` instead to build Void's packages unchanged.
 Sunlight's binary packages are served from a signed package mirror.
@@ -129,7 +131,7 @@ unchanged. Prefer changes that upstream could accept.
 
 | Check | Command |
 |---|---|
-| Template lint | `./xbps-src lint <package>` |
+| Template lint | `xlint srcpkgs/<package>/template` (from the `xtools` package) |
 | Build in a clean masterdir | `./xbps-src pkg <package>` |
 | Runtime | Install the built `.xbps`, ideally in a VM |
 

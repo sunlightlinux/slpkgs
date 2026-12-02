@@ -111,7 +111,7 @@ For multi-step tasks, state a brief plan:
 ```
 
 **Verification in slpkgs:**
-- `./xbps-src lint <package>` (`xlint`) — template lint.
+- `xlint srcpkgs/<package>/template` (from `xtools`) — template lint.
 - `./xbps-src pkg <package>` — build in a chroot/masterdir (the real test).
 - Install / smoke-test the built `.xbps` (ideally in a VM) for runtime changes.
 - `git diff` against upstream — confirm the rebrand delta stayed small.

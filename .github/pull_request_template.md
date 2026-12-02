@@ -13,7 +13,7 @@ Brief description of the packaging change.
 
 ## Testing
 
-- [ ] `./xbps-src lint <package>` (xlint) clean
+- [ ] `xlint srcpkgs/<package>/template` clean
 - [ ] `./xbps-src pkg <package>` builds in a clean masterdir
 - [ ] Installed / smoke-tested (in a VM for runtime-affecting changes)
 
