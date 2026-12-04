@@ -1,7 +1,7 @@
 # Template file for 'linux-next-full' - Sunlight kernel (slkernel next-full branch)
 pkgname=linux-next-full
 version=7.3.0
-revision=6
+revision=7
 short_desc="Linux kernel and modules (${version%.*} series)"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="GPL-2.0-only"
@@ -9,11 +9,11 @@ homepage="https://github.com/sunlightlinux/slkernel"
 
 # slkernel next-full branch, archived as a release tarball (git archive).
 # Host it on the Sunlight mirror; a GitHub tag archive works too once tagged.
-# Each slkernel tag gets its own tarball name (-nf6): the prefix stays
+# Each slkernel tag gets its own tarball name (-nf7): the prefix stays
 # linux-next-full-${version}/, so the old tarball keeps matching its revision.
-# Made with: git archive --format=tar.gz --prefix=linux-next-full-${version}/ 7.3.0-lowlatency-sunlight-nf6
-distfiles="https://repo-default.ionutnechita.ro/sources/linux-next-full-${version}-nf6.tar.gz"
-checksum=3c0e6768b7c2b2057cbf69e76fc138c8b4f9f5e2079369b06b2ad7efd2413136
+# Made with: git archive --format=tar.gz --prefix=linux-next-full-${version}/ 7.3.0-lowlatency-sunlight-nf7
+distfiles="https://repo-default.ionutnechita.ro/sources/linux-next-full-${version}-nf7.tar.gz"
+checksum=574e4e759d8f4ecf5020c241300bd8424500d0fe528892fc8c650ea0f9492141
 
 python_version=3
 
@@ -29,7 +29,7 @@ preserve=yes
 hostmakedepends="tar xz bc elfutils-devel flex gmp-devel kmod libmpc-devel
  pkg-config openssl-devel perl uboot-mkimage cpio pahole python3 zstd"
 
-_kernver="7.3.0-lowlatency-sunlight-nf6"
+_kernver="7.3.0-lowlatency-sunlight-nf7"
 triggers="kernel-hooks"
 kernel_hooks_version="${_kernver}"
 
