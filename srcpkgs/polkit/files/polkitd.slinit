@@ -3,7 +3,10 @@
 type = process
 depends-on: dbus
 waits-for: logind
-command = /usr/lib/polkit-1/polkitd --no-debug
+# --replace: a client that asks polkit before this one owns the bus name
+# has the bus start its own polkitd; ours then lost the name, exited 1,
+# and after five restarts the service was left stopped.
+command = /usr/lib/polkit-1/polkitd --no-debug --replace
 restart = yes
 restart-delay = 2
 restart-limit-count = 5
