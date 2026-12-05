@@ -1,0 +1,54 @@
+# When one of the workflows listed below fails, ask Claude what broke and
+# put the answer in this run's summary and log.
+#
+# Why this exists: the syncs run unattended, twice a day, and a red one
+# means opening the job and scrolling a long git log to the line that
+# matters. This reads the tail of every failed job and writes a short
+# triage: which step, the probable cause, the log lines that show it,
+# and what to look at next.
+#
+# The work is done by slinit's reusable workflow, so there is one copy of
+# the prompt, the log collection and the API request for all the
+# sunlightlinux repositories; what is here is the trigger and a paragraph
+# telling the model what this repository and its workflows are. It is
+# advice, not a gate: nothing depends on it, and a missing key or a
+# failed request ends in a warning. See the comments in
+# sunlightlinux/slinit/.github/workflows/ci-triage.yml for the security
+# reasoning (no checkout, no tools, read-only token).
+#
+# Setup: repository secret ANTHROPIC_API_KEY.
+name: CI triage
+
+on:
+  workflow_run:
+    workflows:
+      - "Sync void-packages"
+      - "Sync next"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure'
+    uses: sunlightlinux/slinit/.github/workflows/ci-triage.yml@main
+    with:
+      about: >-
+        slpkgs, the package collection of Sunlight Linux: a fork of Void
+        Linux's void-packages (xbps-src templates under srcpkgs/). The
+        branch mainline-check mirrors void-packages; the branch next is
+        mainline-check plus Sunlight's package delta, rebased onto it and
+        force-pushed. "Sync void-packages" fetches void-packages into
+        mainline-check. "Sync next" rebases next onto mainline-check: a
+        conflict in a template's version=, revision= or checksum= is resolved
+        by a script (resolve-template-conflict.py); a conflict the script
+        refuses goes to Gemini (gemini-resolve.py), whose answer is checked
+        and put on a sync/next-* branch with a pull request, never pushed to
+        next; when neither resolves it the job fails and pushes nothing, and
+        the conflict is resolved by hand on next. The push needs the secret
+        SLPKGS_SYNC_TOKEN and uses a lease, so a push that lost a race with
+        another push to next fails on purpose. Name the template (package)
+        that conflicted when the log shows it.
+    secrets: inherit

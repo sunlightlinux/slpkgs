@@ -112,6 +112,19 @@ manual dispatch.
 | Checks | No conflict marker in a file Sunlight touches, and every changed template parses as shell, before the push |
 | Credentials | The same `SLPKGS_SYNC_TOKEN`, since the rebase brings in Void's edits under `.github/workflows/` |
 
+Two more workflows watch the result and change nothing:
+
+- [`packages-behind.yml`](.github/workflows/packages-behind.yml), weekly:
+  which Sunlight template does not package its project's newest tag, and
+  which packages the mirror serves older than their template on `next`.
+  A comparison of version strings
+  ([`packages-behind.py`](.github/scripts/packages-behind.py)); the report
+  is in the run summary.
+- [`ci-triage.yml`](.github/workflows/ci-triage.yml): when one of the two
+  syncs fails, Claude reads the end of the failed job's log and writes
+  the probable cause in the run summary (secret `ANTHROPIC_API_KEY`).
+  Advice only.
+
 ## Rebrand policy
 
 The branding delta is kept small and concentrated (base-files, bootloader

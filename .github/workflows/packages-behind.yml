@@ -1,0 +1,77 @@
+# Once a week, say where the packages lag: a Sunlight template that does
+# not package its project's newest tag, and what the mirror serves that
+# is older than the template on next.
+#
+# Why this exists: both gaps open without anything failing. A release is
+# tagged in slinit, slpam, slinstaller or slkernel and the template on
+# next keeps the old version until somebody bumps it; Void updates a
+# template, "Sync next" carries it to next, and the mirror goes on
+# serving the build of the version before until somebody rebuilds and
+# publishes. On 2026-12-05 the script, run by hand, found 43 packages
+# behind on the mirror, libcrypto3, curl and bind among them.
+#
+# No model is asked. Both halves compare two version strings, and a
+# comparison needs no judgement: .github/scripts/packages-behind.py reads
+# the templates of next, the tags of the four projects and the mirror's
+# index, and writes the report to the run summary.
+#
+# The mirror is closed to the public at times, on purpose. A run that
+# cannot fetch its index says so and reports the first half only; that
+# is not a failure.
+#
+# Lives on the default branch because scheduled workflows only run from
+# there; the templates it reads are next's, taken from the branch's
+# tarball (srcpkgs/ only), with no clone of the history.
+name: Packages behind
+
+on:
+  schedule:
+    - cron: '47 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  behind:
+    name: templates against tags, mirror against templates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MIRROR: https://repo-default.ionutnechita.ro/current
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+      - name: Fetch next's templates
+        run: |
+          mkdir next
+          curl -sSfL --retry 3 --max-time 600 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/next" |
+            tar -xz -C next --strip-components=1 --wildcards '*/srcpkgs/*'
+          echo "templates: $(ls next/srcpkgs | wc -l)"
+          test -f next/srcpkgs/slinit/template
+      - name: Fetch the mirror's index
+        id: mirror
+        run: |
+          code=$(curl -sS -o repodata.zst -w '%{http_code}' --retry 2 --max-time 120 \
+            "$MIRROR/x86_64-repodata") || code=000
+          if [ "$code" = 200 ] && zstd -dc repodata.zst > repodata.tar && tar -tf repodata.tar index.plist >/dev/null; then
+            echo "index=repodata.tar" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::the mirror's index was not fetched (HTTP $code); the mirror is closed to the public at times."
+            echo "note=The mirror's index was not fetched (HTTP $code); it is closed to the public at times, so only the templates were compared with the tags." >> "$GITHUB_OUTPUT"
+          fi
+      - name: Compare
+        env:
+          INDEX: ${{ steps.mirror.outputs.index }}
+          NOTE: ${{ steps.mirror.outputs.note }}
+        run: |
+          {
+            echo "## Packages behind"
+            echo
+            python3 .github/scripts/packages-behind.py next/srcpkgs $INDEX
+            [ -z "$NOTE" ] || echo "_${NOTE}_"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
