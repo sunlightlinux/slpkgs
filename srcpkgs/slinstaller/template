@@ -1,6 +1,6 @@
 # Template file for 'slinstaller'
 pkgname=slinstaller
-version=2.9.0
+version=2.10.0
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slinstaller"
@@ -18,7 +18,7 @@ license="Apache-2.0"
 homepage="https://github.com/sunlightlinux/slinstaller"
 changelog="https://raw.githubusercontent.com/sunlightlinux/slinstaller/main/CHANGELOG.md"
 distfiles="https://github.com/sunlightlinux/slinstaller/archive/refs/tags/v${version}.tar.gz"
-checksum=3f337cd0062834e443d3e7e7658b2dbd18b837fa060019eb08fb6e2d1bf528b0
+checksum=f73ee9672ea7047a38105867fcb68d7c713638159945ebfa11d62c8a9a453a9f
 
 # Static, as doc/packaging.md builds it: the binary runs on a live
 # medium and its only libc use (os/user) has a pure-Go fallback.
