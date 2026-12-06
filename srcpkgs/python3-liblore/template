@@ -1,0 +1,15 @@
+# Template file for 'python3-liblore'
+pkgname=python3-liblore
+version=0.8.1
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3-requests"
+short_desc="Library for working with public-inbox archives like lore.kernel.org"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://pypi.org/project/liblore/"
+distfiles="${PYPI_SITE}/l/liblore/liblore-${version}.tar.gz"
+checksum=0499dc2f29973d3612d8c49855d891d24f69ef1c8899ad514e730f59cd33c513
+# the sdist ships the tests without their conftest.py
+make_check=no
