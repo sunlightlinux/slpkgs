@@ -4707,3 +4707,9 @@ libsstp_api-0.so sstp-client-1.0.20_1
 libcreaterepo_c.so.1 createrepo_c-1.2.3_1
 libleancrypto.so.1 leancrypto-1.8.0_1
 libleancrypto-fips.so.1 leancrypto-1.8.0_1
+liblavfile-2.2.so.0 mjpegtools-2.2.1_1
+liblavjpeg-2.2.so.0 mjpegtools-2.2.1_1
+liblavplay-2.2.so.0 mjpegtools-2.2.1_1
+libmjpegutils-2.2.so.0 mjpegtools-2.2.1_1
+libmpeg2encpp-2.2.so.0 mjpegtools-2.2.1_1
+libmplex2-2.2.so.0 mjpegtools-2.2.1_1
