@@ -1,0 +1,22 @@
+# Template file for 'libudfread'
+pkgname=libudfread
+version=1.2.0
+revision=1
+build_style=meson
+hostmakedepends="pkg-config"
+short_desc="Library for reading UDF file systems (Blu-ray and DVD images)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://code.videolan.org/videolan/libudfread"
+distfiles="https://code.videolan.org/videolan/libudfread/-/archive/${version}/libudfread-${version}.tar.bz2"
+checksum=b7febc6c05af412d0dac20039a76438739986be9b22f8451a4babe69e06a2543
+
+libudfread-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
