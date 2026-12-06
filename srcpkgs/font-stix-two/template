@@ -1,0 +1,19 @@
+# Template file for 'font-stix-two'
+pkgname=font-stix-two
+version=2.13b171
+revision=1
+depends="font-util"
+short_desc="STIX Two fonts for scientific and technical text and mathematics"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="OFL-1.1"
+homepage="https://www.stixfonts.org/"
+# the 2.14 tag has no built fonts in it
+distfiles="https://github.com/stipub/stixfonts/archive/refs/tags/v${version}.tar.gz"
+checksum=1e76b9ab0bb08372ff73ad5b58d9116260e9058d1fce4b83fe1e213c3b9c947f
+font_dirs="/usr/share/fonts/OTF"
+
+do_install() {
+	vmkdir usr/share/fonts/OTF
+	vcopy "fonts/static_otf/*.otf" usr/share/fonts/OTF
+	vlicense OFL.txt
+}
