@@ -1,0 +1,28 @@
+# Template file for 'tix'
+pkgname=tix
+version=8.4.3
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib --with-tk=${XBPS_CROSS_BASE}/usr/lib"
+makedepends="tk-devel libX11-devel"
+depends="tk"
+short_desc="Tk Interface eXtension: extra widgets for Tk"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="TCL"
+homepage="https://tix.sourceforge.net/"
+distfiles="${SOURCEFORGE_SITE}/tix/tix/${version}/Tix${version}-src.tar.gz"
+checksum=562f040ff7657e10b5cffc2c41935f1a53c6402eb3d5f3189113d734fd6c03cb
+
+# written for Tcl 8.4: reads interp->result and uses pre-C99 C
+CFLAGS="-DUSE_INTERP_RESULT -std=gnu89 -Wno-error"
+
+pre_configure() {
+	# the private Tcl and Tk headers are in /usr/include, not in a source tree
+	vsed -i configure \
+		-e 's|"${TCL_SRC_DIR}/generic/tclInt.h"|"${XBPS_CROSS_BASE}/usr/include/tclInt.h"|' \
+		-e 's|"${TK_SRC_DIR}/generic/tkInt.h"|"${XBPS_CROSS_BASE}/usr/include/tkInt.h"|'
+}
+
+post_install() {
+	vlicense license.terms LICENSE
+}
