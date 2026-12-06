@@ -4717,3 +4717,10 @@ libmplex2-2.2.so.0 mjpegtools-2.2.1_1
 libsmputils1.so.1 smp_utils-0.99_1
 libaudiocdplugins.so.5 audiocd-kio-26.08.1_1
 libsieveeditor.so.6 pim-sieve-editor-26.08.1_1
+libQt6Protobuf.so.6 qt6-grpc-6.11.2_1
+libQt6ProtobufQtCoreTypes.so.6 qt6-grpc-6.11.2_1
+libQt6ProtobufQtGuiTypes.so.6 qt6-grpc-6.11.2_1
+libQt6ProtobufWellKnownTypes.so.6 qt6-grpc-6.11.2_1
+libQt6ProtobufQuick.so.6 qt6-grpc-6.11.2_1
+libQt6Grpc.so.6 qt6-grpc-6.11.2_1
+libQt6GrpcQuick.so.6 qt6-grpc-6.11.2_1
