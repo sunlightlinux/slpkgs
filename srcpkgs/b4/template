@@ -1,0 +1,25 @@
+# Template file for 'b4'
+pkgname=b4
+version=0.16.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel python3-docutils"
+depends="git git-filter-repo patatt python3-dkimpy python3-ezgb python3-liblore
+ python3-pygit2 python3-requests"
+short_desc="Tool to work with patches sent to public-inbox archives"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://b4.docs.kernel.org/"
+changelog="https://b4.docs.kernel.org/en/latest/releases.html"
+distfiles="${PYPI_SITE}/b/b4/b4-${version}.tar.gz"
+checksum=071823a1e904508a6fd9aaf8cc2f9a92697e1dfa270000b4d1130015b56f4137
+# the sdist ships no tests
+make_check=no
+
+post_build() {
+	rst2man src/b4/man/b4.1.rst b4.1
+}
+
+post_install() {
+	vman b4.1
+}
