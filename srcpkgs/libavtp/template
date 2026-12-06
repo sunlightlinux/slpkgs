@@ -1,0 +1,27 @@
+# Template file for 'libavtp'
+pkgname=libavtp
+version=0.2.0
+revision=1
+build_style=meson
+configure_args="-Dtests=disabled"
+hostmakedepends="pkg-config"
+short_desc="Audio Video Transport Protocol (IEEE 1722) packet library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-3-Clause"
+homepage="https://github.com/Avnu/libavtp"
+distfiles="https://github.com/Avnu/libavtp/archive/refs/tags/v${version}.tar.gz"
+checksum=631f5e704a1b7c8f953ca017a382ad945e75c2952c81813ff355e9ab8071b70e
+
+post_install() {
+	vlicense LICENSE
+}
+
+libavtp-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
