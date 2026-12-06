@@ -1,0 +1,24 @@
+# Template file for 'btrfsmaintenance'
+pkgname=btrfsmaintenance
+version=0.5.2
+revision=1
+depends="bash btrfs-progs util-linux"
+short_desc="Scripts for btrfs periodic maintenance: scrub, balance, trim, defrag"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-only"
+homepage="https://github.com/kdave/btrfsmaintenance"
+changelog="https://raw.githubusercontent.com/kdave/btrfsmaintenance/master/CHANGES.md"
+distfiles="https://github.com/kdave/btrfsmaintenance/archive/refs/tags/v${version}.tar.gz"
+checksum=f41f5c8a697420c282c603d96f70b25a6f4d3bf330fa0249625bce256e0cce2e
+conf_files="/etc/default/btrfsmaintenance"
+
+do_install() {
+	local f
+	for f in btrfs-balance.sh btrfs-defrag.sh btrfs-scrub.sh btrfs-trim.sh \
+		btrfsmaintenance-refresh-cron.sh; do
+		vinstall "$f" 755 usr/share/btrfsmaintenance
+	done
+	vinstall btrfsmaintenance-functions 644 usr/share/btrfsmaintenance
+	vinstall sysconfig.btrfsmaintenance 644 etc/default btrfsmaintenance
+	vdoc README.md
+}
