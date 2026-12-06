@@ -1,0 +1,21 @@
+# Template file for 'lerc'
+pkgname=lerc
+version=4.3.0
+revision=1
+build_style=cmake
+short_desc="Limited Error Raster Compression library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://github.com/Esri/lerc"
+distfiles="https://github.com/Esri/lerc/archive/refs/tags/v${version}.tar.gz"
+checksum=28d74992e0bc0f13ecdda1dd9ca3b40b1a87009369b9ec5a599853f6f311fee7
+
+lerc-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
