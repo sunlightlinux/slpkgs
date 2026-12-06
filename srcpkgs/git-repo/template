@@ -1,0 +1,20 @@
+# Template file for 'git-repo'
+pkgname=git-repo
+version=2.74
+revision=1
+depends="git python3"
+short_desc="Repository management tool built on top of git"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://gerrit.googlesource.com/git-repo"
+distfiles="https://github.com/GerritCodeReview/git-repo/archive/refs/tags/v${version}.tar.gz"
+checksum=e553352ed99fab0303133a56dfd271140146a16e865dbec17ae1c37f0ffcfb0d
+
+do_install() {
+	vbin repo
+	for f in man/*.1; do
+		vman "$f"
+	done
+	vcompletion completion.bash bash repo
+	vcompletion completion.zsh zsh repo
+}
