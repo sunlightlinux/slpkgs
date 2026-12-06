@@ -1,0 +1,20 @@
+# Template file for 'python3-eventlet'
+pkgname=python3-eventlet
+version=0.41.2
+revision=1
+build_style=python3-pep517
+hostmakedepends="hatchling hatch-vcs"
+depends="python3-dnspython python3-greenlet"
+short_desc="Concurrent networking library for Python built on greenlets"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://eventlet.readthedocs.io/"
+changelog="https://raw.githubusercontent.com/eventlet/eventlet/master/NEWS"
+distfiles="${PYPI_SITE}/e/eventlet/eventlet-${version}.tar.gz"
+checksum=721b86b77fca33a735598292022ac6feef99747bf48f52defdada6b572acd5af
+# the tests open sockets and resolve names
+make_check=no
+
+post_install() {
+	vlicense LICENSE
+}
