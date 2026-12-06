@@ -1,0 +1,48 @@
+# Template file for 'multipath-tools'
+pkgname=multipath-tools
+# kpartx is built from the same source by its own template: keep both
+# at one version
+version=0.9.6
+revision=1
+build_style=gnu-makefile
+# the makefiles add to CFLAGS and CPPFLAGS: do not override them
+make_use_env=yes
+make_build_args="prefix=/usr LIB=lib SYSTEMD= FORTIFY_OPT= bindir=/usr/bin
+ libudevdir=/usr/lib/udev plugindir=/usr/lib/multipath
+ modulesloaddir=/usr/lib/modules-load.d tmpfilesdir=/usr/lib/tmpfiles.d"
+make_install_args="${make_build_args}"
+hostmakedepends="pkg-config"
+makedepends="device-mapper-devel eudev-libudev-devel json-c-devel libaio-devel
+ liburcu-devel libmount-devel readline-devel"
+depends="kpartx>=${version}"
+short_desc="Device mapper multipath tools: multipath and multipathd"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later AND LGPL-2.1-or-later"
+homepage="https://github.com/opensvc/multipath-tools"
+distfiles="https://github.com/opensvc/multipath-tools/archive/refs/tags/${version}.tar.gz"
+checksum=401c6f6e8dc5d3feaaee76280716aee718579ac024ce4f2fae77c798dc7a0f9f
+make_dirs="/etc/multipath 0700 root root
+ /etc/multipath/conf.d 0755 root root"
+# the tests need cmocka and device-mapper access
+make_check=no
+
+post_install() {
+	# these belong to the kpartx package
+	rm -f "${DESTDIR}"/usr/bin/kpartx "${DESTDIR}"/usr/share/man/man8/kpartx.8*
+	rm -f "${DESTDIR}"/usr/lib/udev/kpartx_id
+	rm -f "${DESTDIR}"/usr/lib/udev/rules.d/*kpartx* \
+		"${DESTDIR}"/usr/lib/udev/rules.d/*dm-parts* \
+		"${DESTDIR}"/usr/lib/udev/rules.d/*del-part-nodes*
+	rm -rf "${DESTDIR}"/usr/lib/systemd "${DESTDIR}"/etc
+	vslinit multipathd
+}
+
+multipath-tools-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
