@@ -1,0 +1,20 @@
+# Template file for 'kmousetool'
+# group=kde-gear
+pkgname=kmousetool
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools"
+makedepends="qt6-base-devel qt6-multimedia-devel kf6-kconfig-devel kf6-kcoreaddons-devel
+ kf6-kdbusaddons-devel kf6-kdoctools-devel kf6-ki18n-devel kf6-kiconthemes-devel
+ kf6-kstatusnotifieritem-devel kf6-kwidgetsaddons-devel kf6-kwindowsystem-devel
+ kf6-kxmlgui-devel libX11-devel libXt-devel libXtst-devel"
+short_desc="Clicks the mouse for you, to reduce the effects of RSI"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later, GFDL-1.2-or-later"
+homepage="https://apps.kde.org/kmousetool/"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#kmousetool"
+distfiles="${KDE_SITE}/release-service/${version}/src/kmousetool-${version}.tar.xz"
+checksum=74968b9b7ac9ce47838e516a77402a1da7cf4bbe28f29c492e6316acf43667d0
