@@ -4726,3 +4726,9 @@ libQt6ProtobufWellKnownTypes.so.6 qt6-grpc-6.11.2_1
 libQt6ProtobufQuick.so.6 qt6-grpc-6.11.2_1
 libQt6Grpc.so.6 qt6-grpc-6.11.2_1
 libQt6GrpcQuick.so.6 qt6-grpc-6.11.2_1
+libmultipath.so.0 multipath-tools-0.9.6_1
+libmpathutil.so.0 multipath-tools-0.9.6_1
+libmpathcmd.so.0 multipath-tools-0.9.6_1
+libmpathpersist.so.0 multipath-tools-0.9.6_1
+libmpathvalid.so.0 multipath-tools-0.9.6_1
+libdmmp.so.0.2.0 multipath-tools-0.9.6_1
