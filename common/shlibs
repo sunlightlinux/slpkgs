@@ -4735,3 +4735,4 @@ libmpathcmd.so.0 multipath-tools-0.9.6_1
 libmpathpersist.so.0 multipath-tools-0.9.6_1
 libmpathvalid.so.0 multipath-tools-0.9.6_1
 libdmmp.so.0.2.0 multipath-tools-0.9.6_1
+libsimdutf.so.39 simdutf-9.5.1_1
