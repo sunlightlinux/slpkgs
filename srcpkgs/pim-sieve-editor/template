@@ -1,0 +1,21 @@
+# Template file for 'pim-sieve-editor'
+# group=kde-gear
+pkgname=pim-sieve-editor
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools"
+makedepends="qt6-base-private-devel kf6-kbookmarks-devel kf6-kcoreaddons-devel kf6-kcrash-devel
+ kf6-kdbusaddons-devel kf6-kdoctools-devel kf6-ki18n-devel kf6-kiconthemes-devel
+ kf6-kio-devel kf6-kwindowsystem-devel kf6-kxmlgui-devel kimap-devel
+ kmailtransport-devel ktextaddons-devel libksieve-devel pimcommon-devel
+ KDSingleApplication qtkeychain-qt6-devel kf6-kuserfeedback-devel"
+short_desc="Editor for Sieve mail filtering scripts"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://invent.kde.org/pim/pim-sieve-editor"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#pim-sieve-editor"
+distfiles="${KDE_SITE}/release-service/${version}/src/pim-sieve-editor-${version}.tar.xz"
+checksum=9415d474e5fc2dcd6817bf5ac97f62e416ca606af99762c7876d4add3d739e5c
