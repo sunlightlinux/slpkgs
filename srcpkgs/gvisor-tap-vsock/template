@@ -1,0 +1,23 @@
+# Template file for 'gvisor-tap-vsock'
+pkgname=gvisor-tap-vsock
+version=0.9.1
+revision=1
+build_style=go
+go_import_path="github.com/containers/gvisor-tap-vsock"
+go_package="${go_import_path}/cmd/gvproxy ${go_import_path}/cmd/vm"
+go_ldflags="-X ${go_import_path}/pkg/types.gitVersion=v${version}"
+short_desc="User-mode networking for virtual machines (gvproxy, gvforwarder)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://github.com/containers/gvisor-tap-vsock"
+distfiles="https://github.com/containers/gvisor-tap-vsock/archive/refs/tags/v${version}.tar.gz"
+checksum=ba0e775c4126c2a3bb00b1fd3c79eb85bb46ff11c2b39e5c6abafa08272bc6a7
+# the tests start virtual machines
+make_check=no
+
+post_install() {
+	# podman looks for its helpers in /usr/libexec/podman
+	vmkdir usr/libexec/podman
+	mv "${DESTDIR}/usr/bin/gvproxy" "${DESTDIR}/usr/libexec/podman/gvproxy"
+	mv "${DESTDIR}/usr/bin/vm" "${DESTDIR}/usr/libexec/podman/gvforwarder"
+}
