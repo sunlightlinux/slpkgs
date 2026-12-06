@@ -1,0 +1,25 @@
+# Template file for 'smp_utils'
+pkgname=smp_utils
+version=0.99
+revision=1
+build_style=gnu-configure
+short_desc="Utilities for the SAS Serial Management Protocol (SMP)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-2-Clause"
+homepage="http://sg.danny.cz/sg/smp_utils.html"
+distfiles="http://sg.danny.cz/sg/p/smp_utils-${version}.tar.xz"
+checksum=a1cd2e7adc6bd1abefe32a4cd2b1163695324613078eee8f21a3b82fb4cc557f
+
+post_install() {
+	vlicense COPYING
+}
+
+smp_utils-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove "usr/lib/*.a"
+	}
+}
