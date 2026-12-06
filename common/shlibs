@@ -2215,6 +2215,7 @@ libQt6QuickWidgets.so.6 qt6-declarative-6.11.1_1
 libQt6Quick.so.6 qt6-declarative-6.11.1_1
 libQt6QmlMeta.so.6 qt6-declarative-6.11.1_1
 libQt6QmlModels.so.6 qt6-declarative-6.11.1_1
+libQt6QmlNetwork.so.6 qt6-declarative-6.11.1_1
 libQt6QuickLayouts.so.6 qt6-declarative-6.11.1_1
 libQt6QuickParticles.so.6 qt6-declarative-6.11.1_1
 libQt6QmlCompiler.so.6 qt6-declarative-6.11.1_1
