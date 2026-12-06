@@ -1,0 +1,21 @@
+# Template file for 'kreversi'
+# group=kde-gear
+pkgname=kreversi
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools qt6-declarative-host-tools"
+makedepends="qt6-base-devel qt6-declarative-devel qt6-svg-devel kf6-kcolorscheme-devel
+ kf6-kconfig-devel kf6-kconfigwidgets-devel kf6-kcoreaddons-devel
+ kf6-kcrash-devel kf6-kdbusaddons-devel kf6-kdoctools-devel kf6-ki18n-devel
+ kf6-kiconthemes-devel kf6-kio-devel kf6-kjobwidgets-devel
+ kf6-kwidgetsaddons-devel kf6-kxmlgui-devel libkdegames-devel"
+short_desc="Reversi board game"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://apps.kde.org/kreversi/"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#kreversi"
+distfiles="${KDE_SITE}/release-service/${version}/src/kreversi-${version}.tar.xz"
+checksum=251810115e224275e2c2bd16fc21f2d92e7a28b9c6d968d16bc93eeed2305fca
