@@ -1,0 +1,35 @@
+# Template file for 'leancrypto'
+pkgname=leancrypto
+version=1.8.0
+revision=1
+build_style=meson
+hostmakedepends="pkg-config"
+short_desc="Cryptographic library with post-quantum algorithms"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-only OR BSD-3-Clause"
+homepage="https://leancrypto.org/"
+changelog="https://raw.githubusercontent.com/smuellerDD/leancrypto/master/CHANGES.md"
+distfiles="https://github.com/smuellerDD/leancrypto/archive/refs/tags/v${version}.tar.gz"
+checksum=9d7cb5e0584d3c60814df90c0a9e800e2e77d54ca0b74be3b6e02475803210de
+
+do_check() {
+	# only the regression suite: with the performance suite the tests
+	# took 18 minutes on 12 cores
+	meson test -C build --no-rebuild --suite regression
+}
+
+post_install() {
+	vlicense LICENSE
+	vlicense LICENSE.bsd
+}
+
+leancrypto-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove "usr/lib/*.a"
+		vmove usr/lib/pkgconfig
+	}
+}
