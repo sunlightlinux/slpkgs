@@ -1,0 +1,28 @@
+# Template file for 'vvenc'
+pkgname=vvenc
+version=1.14.0
+revision=1
+build_style=cmake
+# the install rules only exist for the named build types
+configure_args="-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DVVENC_INSTALL_FULLFEATURE_APP=ON"
+short_desc="Fraunhofer Versatile Video Encoder (H.266/VVC)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-3-Clause-Clear"
+homepage="https://github.com/fraunhoferhhi/vvenc"
+distfiles="https://github.com/fraunhoferhhi/vvenc/archive/refs/tags/v${version}.tar.gz"
+checksum=dd43d061d59dbc0d9b9ae5b99cb40672877dd811646228938f065798939ee174
+
+post_install() {
+	vlicense LICENSE.txt
+}
+
+vvenc-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+		vmove usr/lib/cmake
+	}
+}
