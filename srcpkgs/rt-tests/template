@@ -1,0 +1,15 @@
+# Template file for 'rt-tests'
+pkgname=rt-tests
+version=2.11
+revision=1
+build_style=gnu-makefile
+make_install_args="prefix=/usr PYLIB=/${py3_sitelib}"
+hostmakedepends="python3"
+makedepends="libnuma-devel libcpupower-devel"
+depends="python3"
+short_desc="Programs that test real-time features of the Linux kernel"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://wiki.linuxfoundation.org/realtime/documentation/howto/tools/rt-tests"
+distfiles="${KERNEL_SITE}/utils/rt-tests/rt-tests-${version}.tar.xz"
+checksum=c01ce99d4b86a99ef83fb75ddc97ddd7669eb85996a2c35bc9ad9e83ecad47bc
