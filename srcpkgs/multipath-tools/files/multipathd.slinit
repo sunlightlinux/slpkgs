@@ -1,0 +1,5 @@
+# multipathd - device-mapper multipath daemon
+type = process
+command = /usr/libexec/slinit/multipathd
+restart = true
+log-type = journal
