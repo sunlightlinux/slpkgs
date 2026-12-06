@@ -1,0 +1,20 @@
+# Template file for 'kdenetwork-filesharing'
+# group=kde-gear
+pkgname=kdenetwork-filesharing
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF -DUSE_SYSTEMD=OFF -DSAMBA_INSTALL=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools kf6-kauth-tools qt6-declarative-host-tools samba"
+makedepends="qt6-base-devel qt6-declarative-devel kf6-kauth-devel kf6-kcompletion-devel
+ kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kio-devel kf6-kwidgetsaddons-devel
+ qcoro-qt6-devel"
+depends="samba"
+short_desc="Samba file sharing page for the Dolphin properties dialog"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://invent.kde.org/network/kdenetwork-filesharing"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#kdenetwork-filesharing"
+distfiles="${KDE_SITE}/release-service/${version}/src/kdenetwork-filesharing-${version}.tar.xz"
+checksum=add2cf643074cd61fba999c6e2ca3638391c5d6084c539ab487068dce52a3247
