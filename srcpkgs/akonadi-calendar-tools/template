@@ -1,0 +1,18 @@
+# Template file for 'akonadi-calendar-tools'
+# group=kde-gear
+pkgname=akonadi-calendar-tools
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools"
+makedepends="qt6-base-devel kf6-kcalendarcore-devel kf6-kdoctools-devel kf6-ki18n-devel
+ kf6-akonadi-devel akonadi-calendar-devel calendarsupport-devel"
+short_desc="Console tools for Akonadi calendars (konsolekalendar, calendarjanitor)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://invent.kde.org/pim/akonadi-calendar-tools"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#akonadi-calendar-tools"
+distfiles="${KDE_SITE}/release-service/${version}/src/akonadi-calendar-tools-${version}.tar.xz"
+checksum=a4de75b7a08ea531122e22f11bc59b6ee2197ac2e97dd7be4e51acfbcf1af3c0
