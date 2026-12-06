@@ -1,0 +1,14 @@
+# Template file for 'tdom'
+pkgname=tdom
+version=0.9.6
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib --with-expat=${XBPS_CROSS_BASE}/usr"
+makedepends="tcl-devel expat-devel"
+depends="tcl"
+short_desc="XML, DOM, XPath and XSLT for Tcl"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MPL-2.0"
+homepage="http://tdom.org/"
+distfiles="http://tdom.org/downloads/tdom-${version}-src.tgz"
+checksum=6d24734aef46d1dc16f3476685414794d6a4e65f48079e1029374477104e8319
