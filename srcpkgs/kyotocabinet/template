@@ -1,0 +1,31 @@
+# Template file for 'kyotocabinet'
+pkgname=kyotocabinet
+version=1.2.80
+revision=1
+build_style=gnu-configure
+makedepends="zlib-devel"
+short_desc="Straightforward implementation of DBM (key-value database)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-3.0-or-later"
+homepage="https://dbmx.net/kyotocabinet/"
+distfiles="https://dbmx.net/kyotocabinet/pkg/kyotocabinet-${version}.tar.gz"
+checksum=4c85d736668d82920bfdbdb92ac3d66b7db1108f09581a769dd9160a02def349
+
+pre_configure() {
+	# the package must run on any x86_64 processor
+	vsed -i configure -e "s/-march=native//g"
+}
+
+post_install() {
+	rm -f "${DESTDIR}"/usr/lib/*.a
+}
+
+kyotocabinet-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} zlib-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
