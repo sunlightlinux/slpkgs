@@ -1,0 +1,22 @@
+# Template file for 'libosip2'
+pkgname=libosip2
+version=5.3.1
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static"
+short_desc="GNU oSIP: implementation of the SIP protocol (RFC 3261)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://www.gnu.org/software/osip/"
+distfiles="${GNU_SITE}/osip/libosip2-${version}.tar.gz"
+checksum=fe82fe841608266ac15a5c1118216da00c554d5006e2875a8ac3752b1e6adc79
+
+libosip2-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
