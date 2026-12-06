@@ -1,0 +1,18 @@
+# Template file for 'tclx'
+pkgname=tclx
+version=8.6.3
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib"
+makedepends="tcl-devel"
+depends="tcl"
+short_desc="Extended Tcl: system programming commands for Tcl"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="TCL"
+homepage="https://github.com/flightaware/tclx"
+distfiles="https://github.com/flightaware/tclx/archive/refs/tags/v${version}.tar.gz"
+checksum=4707d895fb213f9db02944fdd676acea3e8cb946f1c04b0cead5ea71a4893b10
+
+post_install() {
+	vlicense license.terms LICENSE
+}
