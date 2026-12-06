@@ -4714,3 +4714,5 @@ libmjpegutils-2.2.so.0 mjpegtools-2.2.1_1
 libmpeg2encpp-2.2.so.0 mjpegtools-2.2.1_1
 libmplex2-2.2.so.0 mjpegtools-2.2.1_1
 libsmputils1.so.1 smp_utils-0.99_1
+libaudiocdplugins.so.5 audiocd-kio-26.08.1_1
+libsieveeditor.so.6 pim-sieve-editor-26.08.1_1
