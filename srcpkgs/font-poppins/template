@@ -1,0 +1,20 @@
+# Template file for 'font-poppins'
+pkgname=font-poppins
+version=4.003
+revision=1
+hostmakedepends="unzip"
+depends="font-util"
+short_desc="Geometric sans serif typeface for Latin and Devanagari"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="OFL-1.1"
+homepage="https://github.com/itfoundry/Poppins"
+distfiles="https://github.com/itfoundry/Poppins/archive/refs/tags/v${version}.tar.gz"
+checksum=3c9a9ee74709583f89cdd61bc2f3aaa9c3abd9e59bdb3b5a09f48a1dc9b3d01c
+font_dirs="/usr/share/fonts/OTF"
+
+do_install() {
+	vmkdir usr/share/fonts/OTF
+	unzip -j "products/Poppins-${version}-GoogleFonts-OTF.zip" "*.otf" \
+		-d "${DESTDIR}/usr/share/fonts/OTF"
+	vlicense OFL.txt
+}
