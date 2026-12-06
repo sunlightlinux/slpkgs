@@ -1,0 +1,19 @@
+# Template file for 'audiocd-kio'
+# group=kde-gear
+pkgname=audiocd-kio
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools"
+makedepends="qt6-base-devel kf6-kcmutils-devel kf6-kconfig-devel kf6-kdoctools-devel
+ kf6-ki18n-devel kf6-kio-devel kf6-kwidgetsaddons-devel kf6-solid-devel
+ libcdparanoia-devel libflac-devel libkcddb6-devel libvorbis-devel"
+short_desc="KIO worker for browsing and ripping audio CDs"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://apps.kde.org/kio_audiocd/"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#audiocd-kio"
+distfiles="${KDE_SITE}/release-service/${version}/src/audiocd-kio-${version}.tar.xz"
+checksum=936f972b6cf6f06c05998f194afbbcf7d8144945305245ae7d5f1d3e598be521
