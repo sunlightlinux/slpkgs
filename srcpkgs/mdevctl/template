@@ -1,0 +1,31 @@
+# Template file for 'mdevctl'
+pkgname=mdevctl
+version=1.4.0
+revision=1
+build_style=cargo
+hostmakedepends="python3-docutils"
+# its helper script needs grep -P, which the build chroot's grep lacks
+make_check_args="-- --skip tests::modify::test_modify"
+short_desc="Mediated device management and persistence utility"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-only"
+homepage="https://github.com/mdevctl/mdevctl"
+# the crate, unlike the tag archive, ships Cargo.lock
+distfiles="https://static.crates.io/crates/mdevctl/mdevctl-${version}.crate"
+checksum=bb085f1e127ddd6219092fbcdfdfde5df223d57517999bf92e672d7404ff6776
+make_dirs="/etc/mdevctl.d 0755 root root
+ /usr/lib/mdevctl/scripts.d/callouts 0755 root root
+ /usr/lib/mdevctl/scripts.d/notifiers 0755 root root"
+
+post_install() {
+	# build.rs writes the man page and the completions to cargo's OUT_DIR
+	local out
+	out=$(find target -type f -name mdevctl.8 | head -n1)
+	out=${out%/*}
+	vman "${out}/mdevctl.8"
+	ln -s mdevctl.8 "${DESTDIR}/usr/share/man/man8/lsmdev.8"
+	vcompletion "${out}/mdevctl.bash" bash mdevctl
+	vcompletion "${out}/lsmdev.bash" bash lsmdev
+	ln -s mdevctl "${DESTDIR}/usr/bin/lsmdev"
+	vinstall 60-mdevctl.rules 644 usr/lib/udev/rules.d
+}
