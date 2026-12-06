@@ -1,0 +1,23 @@
+# Template file for 'itk'
+pkgname=itk
+version=4.1.0
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib --with-tk=${XBPS_CROSS_BASE}/usr/lib"
+makedepends="tk-devel libX11-devel"
+depends="tk"
+short_desc="[incr Tk]: mega-widget framework on top of [incr Tcl]"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="TCL"
+homepage="https://sourceforge.net/projects/incrtcl/"
+distfiles="${SOURCEFORGE_SITE}/incrtcl/%5Bincr%20Tcl_Tk%5D-4-source/itk%20${version}/itk${version}.tar.gz"
+checksum=da646199222efdc4d8c99593863c8d287442ea5a8687f95460d6e9e72431c9c7
+
+pre_configure() {
+	# [incr Tcl] comes with tcl, in a directory named after its version
+	configure_args+=" --with-itcl=$(echo ${XBPS_CROSS_BASE}/usr/lib/itcl4*)"
+}
+
+post_install() {
+	vlicense license.terms LICENSE
+}
