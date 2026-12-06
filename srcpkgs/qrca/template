@@ -1,0 +1,22 @@
+# Template file for 'qrca'
+# group=kde-gear
+pkgname=qrca
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools qt6-declarative-host-tools"
+makedepends="qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-svg-devel
+ kf6-kconfig-devel kf6-kcontacts-devel kf6-kcoreaddons-devel kf6-kcrash-devel
+ kf6-kdbusaddons-devel kf6-ki18n-devel kf6-kio-devel kf6-kirigami-devel
+ kf6-knotifications-devel kf6-kservice-devel kf6-networkmanager-qt-devel
+ kf6-prison-devel kirigami-addons-devel"
+depends="kf6-kirigami kirigami-addons qt6-multimedia"
+short_desc="QR code scanner and generator"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-3.0-or-later"
+homepage="https://apps.kde.org/qrca/"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#qrca"
+distfiles="${KDE_SITE}/release-service/${version}/src/qrca-${version}.tar.xz"
+checksum=cbb0758efcfa12c906cf3d9d2cb41614fc2817a7e837d0706161c9b0b642cc8e
