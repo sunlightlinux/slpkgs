@@ -1,0 +1,28 @@
+# Template file for 'openjph'
+pkgname=openjph
+version=0.33.0
+revision=1
+build_style=cmake
+hostmakedepends="pkg-config"
+makedepends="tiff-devel"
+short_desc="HTJ2K (High-Throughput JPEG 2000) codec library and tools"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-2-Clause"
+homepage="https://github.com/aous72/OpenJPH"
+distfiles="https://github.com/aous72/OpenJPH/archive/refs/tags/${version}.tar.gz"
+checksum=3437f296ff8531b35558650b0ed7fde45cad39394329eef4064a3d4900cf101f
+
+post_install() {
+	vlicense LICENSE
+}
+
+openjph-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+		vmove usr/lib/cmake
+	}
+}
