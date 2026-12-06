@@ -1,0 +1,26 @@
+# Template file for 'cpp-httplib'
+pkgname=cpp-httplib
+version=0.70.0
+revision=1
+build_style=cmake
+configure_args="-DHTTPLIB_COMPILE=ON -DBUILD_SHARED_LIBS=ON
+ -DHTTPLIB_REQUIRE_OPENSSL=ON -DHTTPLIB_REQUIRE_ZLIB=ON
+ -DHTTPLIB_REQUIRE_BROTLI=ON -DHTTPLIB_REQUIRE_ZSTD=ON"
+hostmakedepends="python3 pkg-config"
+makedepends="openssl-devel zlib-devel brotli-devel libzstd-devel"
+short_desc="C++ HTTP/HTTPS server and client library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://github.com/yhirose/cpp-httplib"
+distfiles="https://github.com/yhirose/cpp-httplib/archive/refs/tags/v${version}.tar.gz"
+checksum=8692d235059c79e96967688f172e9db0ae3a3aebceeeadbe8606f28418775a48
+
+cpp-httplib-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} openssl-devel zlib-devel brotli-devel libzstd-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/cmake
+	}
+}
