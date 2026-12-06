@@ -1,0 +1,17 @@
+# Template file for 'markdownpart'
+# group=kde-gear
+pkgname=markdownpart
+version=26.08.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ kf6-kconfig kf6-kcoreaddons kf6-kdoctools"
+makedepends="qt6-base-devel kf6-ki18n-devel kf6-kparts-devel"
+short_desc="KPart to display rendered Markdown files"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://apps.kde.org/markdownpart/"
+changelog="https://kde.org/announcements/changelogs/gear/${version}/#markdownpart"
+distfiles="${KDE_SITE}/release-service/${version}/src/markdownpart-${version}.tar.xz"
+checksum=2c3ff564fe78d0dae80ae45875cccb1afe8da56045b9a0c2c47d13b29a5a6827
