@@ -1,0 +1,25 @@
+# Template file for 'tkimg'
+pkgname=tkimg
+version=2.1.0
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib --with-tk=${XBPS_CROSS_BASE}/usr/lib"
+# dtplite, for the manual pages
+hostmakedepends="tcllib"
+makedepends="tk-devel libX11-devel"
+depends="tk"
+short_desc="Additional image formats for Tk (the Img package)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="TCL"
+homepage="https://sourceforge.net/projects/tkimg/"
+distfiles="${SOURCEFORGE_SITE}/tkimg/tkimg/${version%.*}/tkimg%20${version}/Img-${version}.tar.gz"
+checksum=98286b5f4ae57e1c73705ac5a08ede54444b610329241ecc13e99d60ce5c7095
+
+do_install() {
+	# the top Makefile knows INSTALL_ROOT, not DESTDIR
+	make INSTALL_ROOT="${DESTDIR}" libdir=/usr/lib install-libraries install-man
+}
+
+post_install() {
+	vlicense license.terms LICENSE
+}
