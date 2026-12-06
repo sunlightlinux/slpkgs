@@ -1,7 +1,7 @@
 # Template file for 'sunlight-base'
 pkgname=sunlight-base
 version=0.1
-revision=7
+revision=8
 metapackage=yes
 short_desc="Sunlight Linux base system meta package"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
@@ -35,12 +35,18 @@ case "$XBPS_TARGET_MACHINE" in
 	*-musl) depends+=" musl";;
 	*) depends+=" glibc-locales";;
 esac
-# Kernel: Sunlight's own linux-next (slkernel 7.3.x) on x86_64, the default
-# for the whole distro; i686/ppc (not built) stay on Void's generic linux.
-# linux-base pulls dracut + firmware: the modular linux-next needs an
-# initramfs to find root, and depending on linux-next alone would skip the
+# Kernel: Sunlight's own linux-next-full (slkernel 7.3.x, branch next-full)
+# on x86_64, the default for the whole distro since revision 8 (linux-next
+# before that); i686/ppc (not built) stay on Void's generic linux.
+# linux-base pulls dracut + firmware: the modular kernel needs an
+# initramfs to find root, and depending on the kernel alone would skip the
 # linux -> linux-base -> dracut chain the `linux` metapackage provides.
+#
+# A system upgraded from revision 7 keeps linux-next installed, now as an
+# orphan: `xbps-remove linux-next` (or -o) takes it away. To run another
+# kernel instead of the default, `ignorepkg=linux-next-full` in
+# /etc/xbps.d lets it be removed.
 case "$XBPS_TARGET_MACHINE" in
-	x86_64*) depends+=" linux-next linux-base";;
+	x86_64*) depends+=" linux-next-full linux-base";;
 	i686*|ppc*) depends+=" linux";;
 esac
