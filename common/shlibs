@@ -4744,3 +4744,5 @@ libvvenc.so.1.14 vvenc-1.14.0_1
 libavtp.so.0 libavtp-0.2.0_1
 libmetalink.so.3 libmetalink-0.1.3_1
 libkyotocabinet.so.16 kyotocabinet-1.2.80_1
+libosip2.so.15 libosip2-5.3.1_1
+libosipparser2.so.15 libosip2-5.3.1_1
