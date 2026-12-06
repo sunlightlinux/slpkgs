@@ -1,0 +1,27 @@
+# Template file for 'simdutf'
+pkgname=simdutf
+version=9.5.1
+revision=1
+build_style=cmake
+configure_args="-DBUILD_SHARED_LIBS=ON -DSIMDUTF_BENCHMARKS=OFF"
+short_desc="Unicode validation and transcoding at billions of characters per second"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0 OR MIT"
+homepage="https://simdutf.github.io/simdutf/"
+distfiles="https://github.com/simdutf/simdutf/archive/refs/tags/v${version}.tar.gz"
+checksum=c04207d091ad016f2b770f54b27987b9180e4dc303e758b990e7573d28eefa0d
+
+post_install() {
+	vlicense LICENSE-MIT
+}
+
+simdutf-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/cmake
+		vmove usr/lib/pkgconfig
+	}
+}
