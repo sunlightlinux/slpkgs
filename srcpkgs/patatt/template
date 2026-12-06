@@ -1,0 +1,20 @@
+# Template file for 'patatt'
+pkgname=patatt
+version=0.8.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3-pynacl"
+short_desc="Cryptographic attestation for patches sent by mail"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT-0"
+homepage="https://git.kernel.org/pub/scm/utils/patatt/patatt.git/about/"
+distfiles="${PYPI_SITE}/p/patatt/patatt-${version}.tar.gz"
+checksum=c226b5e7e449a4981b827c48e2586a928fa45b690af19a3892b9279b334f2551
+# the tests need gpg and a writable HOME with git set up
+make_check=no
+
+post_install() {
+	vman man/patatt.5
+	vlicense COPYING
+}
