@@ -1,0 +1,9 @@
+# tuned -- dynamic system tuning daemon (tuned). Not started by default;
+# enable with: slinitctl enable tuned. tuned-adm talks to it over the system
+# bus (com.redhat.tuned), so it needs dbus. Do not run it together with
+# another daemon that sets the same knobs (power-profiles-daemon, tlp).
+type = process
+command = /usr/libexec/slinit/tuned
+depends-on: dbus
+restart = true
+log-type = journal

@@ -1,0 +1,46 @@
+# Template file for 'tuned'
+pkgname=tuned
+version=2.28.0
+revision=1
+build_style=gnu-makefile
+make_install_args="PYTHON=python3 SBINDIR=/usr/bin SYSTEMD_SUPPORT=0
+ TMPFILESDIR=/usr/lib/tmpfiles.d BASH_COMPLETIONS=/usr/share/bash-completion/completions"
+hostmakedepends="python3 python3-packaging-bootstrap desktop-file-utils"
+depends="dbus ethtool gawk hdparm iproute2 kmod polkit python3-dbus
+ python3-gobject python3-inotify python3-linux-procfs python3-pyudev
+ util-linux virt-what"
+short_desc="Dynamic adaptive system tuning daemon"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://tuned-project.org/"
+changelog="https://github.com/redhat-performance/tuned/releases"
+distfiles="https://github.com/redhat-performance/tuned/archive/refs/tags/v${version}.tar.gz"
+checksum=e8fa0a3493dec60462a36082c9755c1f38ace89640dea816b0833d48d5df686b
+python_version=3
+conf_files="/etc/tuned/tuned-main.conf /etc/tuned/active_profile
+ /etc/tuned/profile_mode /etc/tuned/post_loaded_profile
+ /etc/tuned/ppd_base_profile /etc/tuned/bootcmdline
+ /etc/tuned/*-variables.conf"
+make_dirs="/var/log/tuned 0755 root root
+ /var/lib/tuned 0755 root root
+ /etc/tuned/profiles 0755 root root
+ /etc/tuned/recommend.d 0755 root root"
+
+do_build() {
+	:
+}
+
+post_install() {
+	# the GTK front end: not shipped, it would pull gtk into a server
+	rm -f "${DESTDIR}/usr/bin/tuned-gui" \
+		"${DESTDIR}/usr/share/man/man8/tuned-gui.8"
+	rm -rf "${DESTDIR}/usr/share/tuned/ui" "${DESTDIR}/usr/share/applications" \
+		"${DESTDIR}/usr/share/icons"
+	# a comment-only placeholder; the modules plug-in writes the real
+	# /etc/modprobe.d/tuned.conf at run time
+	rm -rf "${DESTDIR}/etc/modprobe.d"
+	# systemd's kernel-install hook
+	rm -rf "${DESTDIR}/usr/lib/kernel"
+	rm -rf "${DESTDIR}/run" "${DESTDIR}/var/log" "${DESTDIR}/var/lib"
+	vslinit tuned
+}
