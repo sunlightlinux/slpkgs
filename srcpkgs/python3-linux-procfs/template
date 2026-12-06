@@ -1,0 +1,13 @@
+# Template file for 'python3-linux-procfs'
+pkgname=python3-linux-procfs
+version=0.7.4
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3"
+short_desc="Linux /proc abstraction classes for Python"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-only"
+homepage="https://www.kernel.org/pub/software/libs/python/python-linux-procfs"
+distfiles="https://www.kernel.org/pub/software/libs/python/python-linux-procfs/python-linux-procfs-${version}.tar.xz"
+checksum=3a15e97b5e19279978e9aab5567416d76b8101f2cc82f95aca0f6f2dade4fbd7
