@@ -1,0 +1,4 @@
+#!/bin/sh
+# The upstream unit runs "tuned -l -P" and relies on tmpfiles for /run/tuned.
+mkdir -p /run/tuned
+exec /usr/bin/tuned -l -P
