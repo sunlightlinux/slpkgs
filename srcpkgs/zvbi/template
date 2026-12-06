@@ -1,0 +1,32 @@
+# Template file for 'zvbi'
+pkgname=zvbi
+version=0.2.44
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --without-doxygen --disable-examples"
+hostmakedepends="autoconf automake libtool gettext-devel pkg-config"
+makedepends="libpng-devel zlib-devel libX11-devel"
+short_desc="VBI decoding library: Teletext, Closed Caption, WSS, VPS"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-2-Clause"
+homepage="https://github.com/zapping-vbi/zvbi"
+distfiles="https://github.com/zapping-vbi/zvbi/archive/refs/tags/v${version}.tar.gz"
+checksum=bca620ab670328ad732d161e4ce8d9d9fc832533cb7440e98c50e112b805ac5e
+
+pre_configure() {
+	autoreconf -fi
+}
+
+post_install() {
+	vlicense COPYING.md
+}
+
+zvbi-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} libpng-devel zlib-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
