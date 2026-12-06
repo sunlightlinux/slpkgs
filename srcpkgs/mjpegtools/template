@@ -1,0 +1,26 @@
+# Template file for 'mjpegtools'
+pkgname=mjpegtools
+version=2.2.1
+revision=1
+build_style=gnu-configure
+configure_args="--without-libquicktime --without-libdv --without-gtk --without-dga
+ --enable-simd-accel"
+hostmakedepends="pkg-config"
+makedepends="libjpeg-turbo-devel libpng-devel SDL-devel"
+short_desc="Tools to record, edit, play back and encode MJPEG and MPEG video"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://mjpeg.sourceforge.io/"
+distfiles="${SOURCEFORGE_SITE}/mjpeg/mjpegtools/${version}/mjpegtools-${version}.tar.gz"
+checksum=b180536d7d9960b05e0023a197b00dcb100929a49aab71d19d55f4a1b210f49a
+
+mjpegtools-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove "usr/lib/*.a"
+		vmove usr/lib/pkgconfig
+	}
+}
