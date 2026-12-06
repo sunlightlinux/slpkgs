@@ -1,0 +1,14 @@
+# Template file for 'python3-ezgb'
+pkgname=python3-ezgb
+version=0.2.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3-pygit2"
+checkdepends="python3-pytest git $depends"
+short_desc="Git-backed storage library used by b4"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://pypi.org/project/ezgb/"
+distfiles="${PYPI_SITE}/e/ezgb/ezgb-${version}.tar.gz"
+checksum=f758d883ad63efead5afe5a1b311d6adc9ddc22eb67c901d474cced32d66e2f5
