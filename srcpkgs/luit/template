@@ -1,0 +1,16 @@
+# Template file for 'luit'
+pkgname=luit
+version=20240910
+revision=1
+build_style=gnu-configure
+makedepends="libfontenc-devel zlib-devel"
+short_desc="Locale and ISO 2022 filter for UTF-8 terminals"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://invisible-island.net/luit/"
+distfiles="https://invisible-island.net/archives/luit/luit-${version}.tgz"
+checksum=a15d7fcbfc25ae1453d61aec23ff6ba04145d6e7b7b3b0071eb5cfda3a3a49d5
+
+post_install() {
+	vlicense COPYING
+}
