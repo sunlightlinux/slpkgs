@@ -4748,3 +4748,4 @@ libosip2.so.15 libosip2-5.3.1_1
 libosipparser2.so.15 libosip2-5.3.1_1
 libmpdec.so.4 mpdecimal-4.0.1_1
 libmpdec++.so.4 mpdecimal-4.0.1_1
+libvo-amrwbenc.so.0 vo-amrwbenc-0.1.3_1
