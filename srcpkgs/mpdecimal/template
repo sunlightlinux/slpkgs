@@ -1,0 +1,28 @@
+# Template file for 'mpdecimal'
+pkgname=mpdecimal
+version=4.0.1
+revision=1
+build_style=gnu-configure
+short_desc="Arbitrary precision decimal floating point arithmetic (libmpdec)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-2-Clause"
+homepage="https://www.bytereef.org/mpdecimal/"
+distfiles="https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-${version}.tar.gz"
+checksum=96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8
+# the tests download their data with wget
+make_check=no
+
+post_install() {
+	rm -f "${DESTDIR}"/usr/lib/*.a
+	vlicense COPYRIGHT.txt
+}
+
+mpdecimal-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
