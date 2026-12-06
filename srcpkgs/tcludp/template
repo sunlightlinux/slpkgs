@@ -1,0 +1,18 @@
+# Template file for 'tcludp'
+pkgname=tcludp
+version=1.0.11
+revision=1
+build_style=gnu-configure
+configure_args="--with-tcl=${XBPS_CROSS_BASE}/usr/lib"
+makedepends="tcl-devel"
+depends="tcl"
+short_desc="UDP sockets for Tcl"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://sourceforge.net/projects/tcludp/"
+distfiles="${SOURCEFORGE_SITE}/tcludp/tcludp/${version}/tcludp-${version}.tar.gz"
+checksum=a8a29d55a718eb90aada643841b3e0715216d27cea2e2df243e184edb780aa9d
+
+post_install() {
+	vlicense license.terms LICENSE
+}
