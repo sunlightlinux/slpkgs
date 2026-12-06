@@ -1,0 +1,32 @@
+# Template file for 'createrepo_c'
+pkgname=createrepo_c
+version=1.2.3
+revision=1
+build_style=cmake
+configure_args="-DENABLE_DRPM=OFF -DWITH_LIBMODULEMD=OFF -DENABLE_PYTHON=OFF
+ -DWITH_ZCHUNK=ON -DENABLE_THREADED_XZ_ENCODER=ON"
+hostmakedepends="pkg-config doxygen"
+# librpm librpmio: librpm-devel does not pull in the libraries its .so links
+# point to (its depends are overwritten in the rpm template)
+makedepends="bash-completion bzip2-devel file-devel glib-devel libcurl-devel
+ liblzma-devel librpm librpmio librpm-devel libxml2-devel libzstd-devel openssl-devel
+ sqlite-devel zchunk-devel zlib-devel"
+short_desc="Create and maintain RPM repository metadata, in C"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://github.com/rpm-software-management/createrepo_c"
+distfiles="https://github.com/rpm-software-management/createrepo_c/archive/refs/tags/${version}.tar.gz"
+checksum=9ddd1a220fa03e3bfc7d66919de8216c9b6b32bbafb56e96068c2a3de6af2e0d
+# the test suite needs check-devel and a separate "tests" target
+make_check=no
+
+createrepo_c-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} glib-devel librpm-devel libxml2-devel
+	 zchunk-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
