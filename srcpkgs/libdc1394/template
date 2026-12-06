@@ -1,0 +1,24 @@
+# Template file for 'libdc1394'
+pkgname=libdc1394
+version=2.2.7
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --disable-examples"
+hostmakedepends="pkg-config"
+makedepends="libraw1394-devel libusb-devel"
+short_desc="Library to control IEEE 1394 (FireWire) IIDC cameras"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://damien.douxchamps.net/ieee1394/libdc1394/"
+distfiles="${SOURCEFORGE_SITE}/libdc1394/libdc1394-2/${version}/libdc1394-${version}.tar.gz"
+checksum=537ceb78dd3cef271a183f4a176191d1cecf85f025520e6bd3758b0e19e6609f
+
+libdc1394-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} libraw1394-devel libusb-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+		vmove usr/lib/pkgconfig
+	}
+}
