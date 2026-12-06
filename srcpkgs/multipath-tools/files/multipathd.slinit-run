@@ -1,0 +1,3 @@
+#!/bin/sh
+modprobe -q dm-multipath
+exec /usr/bin/multipathd -d
