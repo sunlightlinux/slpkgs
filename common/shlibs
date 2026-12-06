@@ -4724,6 +4724,7 @@ libQt6ProtobufWellKnownTypes.so.6 qt6-grpc-6.11.2_1
 libQt6ProtobufQuick.so.6 qt6-grpc-6.11.2_1
 libQt6Grpc.so.6 qt6-grpc-6.11.2_1
 libQt6GrpcQuick.so.6 qt6-grpc-6.11.2_1
+libudfread.so.3 libudfread-1.2.0_1
 libzvbi.so.0 zvbi-0.2.44_1
 libzvbi-chains.so.0 zvbi-0.2.44_1
 libmultipath.so.0 multipath-tools-0.9.6_1
