@@ -1,0 +1,26 @@
+# Template file for 'font-efont-unicode-bdf'
+pkgname=font-efont-unicode-bdf
+version=0.4.2
+revision=1
+hostmakedepends="bdftopcf"
+depends="font-util"
+short_desc="Electronic Font Open Laboratory Unicode bitmap fonts"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-3-Clause"
+homepage="http://openlab.ring.gr.jp/efont/unicode/"
+distfiles="http://openlab.ring.gr.jp/efont/dist/unicode-bdf/efont-unicode-bdf-${version}.tar.bz2"
+checksum=7d3ed2b18955ddd090adfd0865f88d23582b8f79e00e0afc22459d83e7fd9b73
+font_dirs="/usr/share/fonts/efont-unicode"
+
+do_build() {
+	local f
+	for f in *.bdf; do
+		bdftopcf "$f" | gzip -9n > "${f%.bdf}.pcf.gz"
+	done
+}
+
+do_install() {
+	vmkdir usr/share/fonts/efont-unicode
+	vcopy "*.pcf.gz" usr/share/fonts/efont-unicode
+	vlicense COPYRIGHT
+}
