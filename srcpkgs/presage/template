@@ -1,0 +1,26 @@
+# Template file for 'presage'
+pkgname=presage
+version=0.9.1
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --disable-gprompter --disable-gpresagemate
+ --disable-python-binding --disable-documentation"
+hostmakedepends="pkg-config help2man"
+makedepends="sqlite-devel ncurses-devel"
+short_desc="Intelligent predictive text entry system"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://presage.sourceforge.io/"
+distfiles="${SOURCEFORGE_SITE}/presage/presage/${version}/presage-${version}.tar.gz"
+checksum=5ed567e350402a1d72c9053c78ecec3be710b7e72153a0223c6d19a7fe58a366
+# pre-C++11 code: narrowing conversions and dynamic exception specifications
+CXXFLAGS="-std=gnu++98"
+
+presage-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+	}
+}
