@@ -4758,3 +4758,4 @@ libmediacheck.so.7 checkmedia-7.1_1
 libxdp.so.1 xdp-tools-1.6.3_1
 libqat.so.4 qatlib-26.08.0_1
 libusdm.so.0 qatlib-26.08.0_1
+libqatzip.so.3 qatzip-2.0.0_1
