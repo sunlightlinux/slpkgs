@@ -1,0 +1,22 @@
+# Template file for 'xwaylandvideobridge'
+pkgname=xwaylandvideobridge
+version=0.5.3
+revision=1
+build_style=cmake
+configure_args="-DBUILD_TESTING=OFF"
+hostmakedepends="extra-cmake-modules pkg-config gettext qt6-base qt6-tools
+ qt6-declarative-host-tools kf6-kconfig kf6-kcoreaddons"
+makedepends="qt6-base-private-devel qt6-declarative-devel kf6-kcoreaddons-devel
+ kf6-kcrash-devel kf6-kdbusaddons-devel kf6-ki18n-devel
+ kf6-kstatusnotifieritem-devel kf6-kwindowsystem-devel kpipewire-devel
+ libxcb-devel xcb-util-devel"
+short_desc="Lets X11 applications share Wayland windows and screens"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later, LGPL-2.1-or-later, BSD-3-Clause"
+homepage="https://invent.kde.org/system/xwaylandvideobridge"
+distfiles="${KDE_SITE}/xwaylandvideobridge/src/xwaylandvideobridge-${version}.tar.xz"
+checksum=b96194c68ef67ac3127cf353f026b5b69d35c7d5e204bd89d1155c74f2fe073a
+
+post_install() {
+	vlicense LICENSES/BSD-3-Clause.txt
+}
