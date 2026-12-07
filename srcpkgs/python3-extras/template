@@ -1,0 +1,19 @@
+# Template file for 'python3-extras'
+pkgname=python3-extras
+version=1.0.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-setuptools python3-wheel"
+depends="python3"
+short_desc="Useful extra bits for Python that should be in the standard library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://github.com/testing-cabal/extras"
+distfiles="${PYPI_SITE}/e/extras/extras-${version}.tar.gz"
+checksum=132e36de10b9c91d5d4cc620160a476e0468a88f16c9431817a6729611a81b4e
+# the tests need testtools, which itself needs extras
+make_check=no
+
+post_install() {
+	vlicense LICENSE
+}
