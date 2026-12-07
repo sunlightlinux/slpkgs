@@ -1,0 +1,5 @@
+# lircd - LIRC infrared remote control daemon
+type = process
+command = /usr/libexec/slinit/lircd
+restart = true
+log-type = journal
