@@ -1,0 +1,29 @@
+# Template file for 'schroedinger'
+pkgname=schroedinger
+version=1.0.11
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --disable-gtk-doc"
+hostmakedepends="pkg-config orc"
+makedepends="orc-devel"
+short_desc="Dirac video codec library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MPL-1.1, LGPL-2.0-or-later, GPL-2.0-or-later, MIT"
+homepage="https://sourceforge.net/projects/schrodinger/"
+distfiles="https://download.videolan.org/contrib/schroedinger/schroedinger-${version}.tar.gz"
+checksum=1e572a0735b92aca5746c4528f9bebd35aa0ccf8619b22fa2756137a8cc9f912
+
+post_install() {
+	vlicense COPYING.MIT
+}
+
+schroedinger-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} orc-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+		vmove usr/share/gtk-doc
+	}
+}
