@@ -4758,3 +4758,5 @@ libschroedinger-1.0.so.0 schroedinger-1.0.11_1
 libdovi.so.3 libdovi-3.4.0_1
 libmediacheck.so.7 checkmedia-7.1_1
 libxdp.so.1 xdp-tools-1.6.3_1
+libqat.so.4 qatlib-26.08.0_1
+libusdm.so.0 qatlib-26.08.0_1
