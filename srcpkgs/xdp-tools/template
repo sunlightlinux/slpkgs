@@ -1,0 +1,39 @@
+# Template file for 'xdp-tools'
+pkgname=xdp-tools
+version=1.6.3
+revision=1
+build_style=gnu-makefile
+make_use_env=yes
+make_build_args="V=1"
+make_install_args="PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib V=1"
+hostmakedepends="pkg-config clang llvm m4 bpftool"
+makedepends="libbpf-devel elfutils-devel zlib-devel libpcap-devel"
+short_desc="Utilities and library (libxdp) for XDP programs"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-only, LGPL-2.1-only, BSD-2-Clause"
+homepage="https://github.com/xdp-project/xdp-tools"
+distfiles="https://github.com/xdp-project/xdp-tools/releases/download/v${version}/xdp-tools-${version}.tar.gz"
+checksum=b4c30d10147e71059c118aea17f415fd986b709c4600201f85fef0b6f4c8cb47
+nocross="builds BPF objects and runs configure probes with the host toolchain"
+# the tests load BPF programs into the kernel
+make_check=no
+
+pre_build() {
+	PRODUCTION=1 DYNAMIC_LIBXDP=1 FORCE_SYSTEM_LIBBPF=1 ./configure
+}
+
+post_install() {
+	rm -f "${DESTDIR}"/usr/lib/*.a
+	rm -rf "${DESTDIR}"/usr/share/xdp-tools
+	vlicense LICENSES/BSD-2-Clause
+}
+
+xdp-tools-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} libbpf-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
