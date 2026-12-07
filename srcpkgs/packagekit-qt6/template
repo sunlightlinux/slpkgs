@@ -1,0 +1,29 @@
+# Template file for 'packagekit-qt6'
+pkgname=packagekit-qt6
+version=1.1.4
+revision=1
+build_style=cmake
+hostmakedepends="pkg-config qt6-base"
+makedepends="qt6-base-devel PackageKit-devel"
+short_desc="Qt 6 bindings for PackageKit"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://github.com/PackageKit/PackageKit-Qt"
+distfiles="https://github.com/PackageKit/PackageKit-Qt/archive/refs/tags/v${version}.tar.gz"
+checksum=bbb8398d0f98c46e2ed7fd3ce526d4f7fc8476f5a449e89269f01b1bc751c4ad
+
+pre_configure() {
+	# the .pc names a library that is not installed
+	vsed -i src/packagekitqt.pc.in -e "s/-lpackagekitqt$/-lpackagekitqt6/"
+}
+
+packagekit-qt6-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} qt6-base-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/cmake
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
