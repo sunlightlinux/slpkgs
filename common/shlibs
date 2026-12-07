@@ -4760,3 +4760,4 @@ libqat.so.4 qatlib-26.08.0_1
 libusdm.so.0 qatlib-26.08.0_1
 libqatzip.so.3 qatzip-2.0.0_1
 libpathrs.so.0 libpathrs-0.2.7_1
+libetebase.so.0 libetebase-0.5.8_1
