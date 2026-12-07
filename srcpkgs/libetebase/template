@@ -1,0 +1,37 @@
+# Template file for 'libetebase'
+pkgname=libetebase
+version=0.5.8
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+makedepends="openssl-devel libsodium-devel"
+short_desc="C library for the Etebase end-to-end encrypted backend"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-3-Clause"
+homepage="https://github.com/etesync/libetebase"
+changelog="https://raw.githubusercontent.com/etesync/libetebase/master/ChangeLog.md"
+distfiles="https://github.com/etesync/libetebase/archive/refs/tags/v${version}.tar.gz"
+checksum=4f2623a6e194aa3df69307d13ad00c42ec853a1af02ca329e35cd829ff472145
+# the tests talk to an Etebase server
+make_check=no
+
+do_install() {
+	vinstall target/${RUST_TARGET}/release/libetebase.so 755 usr/lib libetebase.so.0
+	ln -s libetebase.so.0 "${DESTDIR}/usr/lib/libetebase.so"
+	vinstall target/etebase.h 644 usr/include/etebase
+	sed "s#@prefix@#/usr#g" etebase.pc.in > etebase.pc
+	vinstall etebase.pc 644 usr/lib/pkgconfig
+	vinstall EtebaseConfig.cmake 644 usr/lib/cmake/Etebase
+	vlicense LICENSE
+}
+
+libetebase-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove usr/lib/cmake
+		vmove "usr/lib/*.so"
+	}
+}
