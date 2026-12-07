@@ -1,0 +1,21 @@
+# Template file for 'intlfonts'
+pkgname=intlfonts
+version=1.4.2
+revision=1
+build_style=gnu-configure
+configure_args="--with-fontdir=/usr/share/fonts/intlfonts --with-bdf=no --enable-compress=gzip"
+hostmakedepends="bdftopcf mkfontscale"
+depends="font-util"
+short_desc="GNU international bitmap fonts (European, Asian, Ethiopic)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-3.0-or-later WITH Font-exception-2.0, custom:fonts"
+homepage="https://www.gnu.org/software/intlfonts/"
+distfiles="${GNU_SITE}/intlfonts/intlfonts-${version}.tar.gz"
+checksum=cd3b3f186a1468de04593ca61a85d6f07782dcde87e1fd3ac1e31b4ce6f32b9d
+font_dirs="/usr/share/fonts/intlfonts"
+
+do_install() {
+	make install fontdir="${DESTDIR}/usr/share/fonts/intlfonts"
+	rm -f "${DESTDIR}"/usr/share/fonts/intlfonts/fonts.*
+	vlicense README
+}
