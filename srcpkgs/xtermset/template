@@ -1,0 +1,13 @@
+# Template file for 'xtermset'
+pkgname=xtermset
+version=0.5.2
+revision=1
+build_style=gnu-configure
+short_desc="Change the title, font, colours and size of an xterm from the shell"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://sourceforge.net/projects/clts/"
+distfiles="${SOURCEFORGE_SITE}/clts/xtermset/${version}/xtermset-${version}.tar.gz"
+checksum=3f1e086e34980ffa4a26d9a5a68ecb50abe774bedb3789e964e83c7b5c255b9c
+# configure is from autoconf 2.13: its test programs are not valid C99
+CFLAGS="-std=gnu89"
