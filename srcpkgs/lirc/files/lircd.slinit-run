@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /run/lirc
+exec /usr/bin/lircd --nodaemon
