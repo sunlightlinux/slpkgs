@@ -1,0 +1,29 @@
+# Template file for 'openpgm'
+pkgname=openpgm
+version=5.3.128
+revision=1
+build_wrksrc="openpgm/pgm"
+build_style=gnu-configure
+configure_args="--disable-static"
+hostmakedepends="automake libtool perl python3"
+short_desc="Implementation of the PGM reliable multicast protocol"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="LGPL-2.1-or-later"
+homepage="https://github.com/steve-o/openpgm"
+distfiles="https://github.com/steve-o/openpgm/archive/refs/tags/release-${version//./-}.tar.gz"
+checksum=8d707ef8dda45f4a7bc91016d7f2fed6a418637185d76c7ab30b306499c6d393
+
+pre_configure() {
+	cp openpgm-5.2.pc.in openpgm-5.3.pc.in
+	autoreconf -fi
+}
+
+openpgm-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
