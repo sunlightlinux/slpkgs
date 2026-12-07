@@ -4764,3 +4764,6 @@ libqatzip.so.3 qatzip-2.0.0_1
 libpathrs.so.0 libpathrs-0.2.7_1
 libetebase.so.0 libetebase-0.5.8_1
 libpgm-5.3.so.0 openpgm-5.3.128_1
+libverto.so.1 libverto-0.3.2_1
+libverto-glib.so.1 libverto-0.3.2_1
+libverto-libevent.so.1 libverto-0.3.2_1
