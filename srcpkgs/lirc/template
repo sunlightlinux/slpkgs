@@ -1,0 +1,35 @@
+# Template file for 'lirc'
+pkgname=lirc
+version=0.10.2
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --localstatedir=/var --with-lockdir=/run/lock"
+hostmakedepends="pkg-config python3 python3-yaml python3-setuptools libxslt"
+makedepends="alsa-lib-devel libusb-compat-devel libftdi1-devel
+ eudev-libudev-devel libX11-devel python3-devel"
+depends="python3-yaml"
+short_desc="Linux Infrared Remote Control daemons and tools"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-2.0-or-later"
+homepage="https://www.lirc.org/"
+distfiles="${SOURCEFORGE_SITE}/lirc/LIRC/${version}/lirc-${version}.tar.bz2"
+checksum=3d44ec8274881cf262f160805641f0827ffcc20ade0d85e7e6f3b90e0d3d222a
+conf_files="/etc/lirc/lirc_options.conf /etc/lirc/lircd.conf
+ /etc/lirc/lircmd.conf /etc/lirc/irexec.lircrc"
+make_check=no
+
+post_install() {
+	rm -rf "${DESTDIR}"/usr/lib/systemd "${DESTDIR}"/usr/lib/tmpfiles.d
+	rm -rf "${DESTDIR}"/var/run "${DESTDIR}"/run
+	vslinit lircd
+}
+
+lirc-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
