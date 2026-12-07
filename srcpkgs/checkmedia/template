@@ -2,7 +2,8 @@
 pkgname=checkmedia
 version=7.1
 revision=1
-checkdepends="perl gnupg"
+hostmakedepends="perl"
+checkdepends="gnupg"
 makedepends="openssl-devel"
 depends="perl"
 short_desc="Check and tag the digest embedded in installation media"
