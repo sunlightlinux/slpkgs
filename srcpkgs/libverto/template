@@ -1,0 +1,28 @@
+# Template file for 'libverto'
+pkgname=libverto
+version=0.3.2
+revision=1
+build_style=gnu-configure
+configure_args="--disable-static --with-glib --with-libevent --without-libev"
+hostmakedepends="pkg-config"
+makedepends="glib-devel libevent-devel"
+short_desc="Main loop abstraction library (glib and libevent backends)"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://github.com/latchset/libverto"
+distfiles="https://github.com/latchset/libverto/releases/download/${version}/libverto-${version}.tar.gz"
+checksum=8d1756fd704f147549f606cd987050fb94b0b1ff621ea6aa4d6bf0b74450468a
+
+post_install() {
+	vlicense COPYING
+}
+
+libverto-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision} glib-devel libevent-devel"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
