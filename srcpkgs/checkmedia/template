@@ -1,0 +1,38 @@
+# Template file for 'checkmedia'
+pkgname=checkmedia
+version=7.1
+revision=1
+checkdepends="perl gnupg"
+makedepends="openssl-devel"
+depends="perl"
+short_desc="Check and tag the digest embedded in installation media"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/openSUSE/checkmedia"
+distfiles="https://github.com/openSUSE/checkmedia/archive/refs/tags/${version}.tar.gz"
+checksum=3046838f1069a5e67a15bf1b95bd2d60c0de515162376b36549bf975305461c9
+
+do_build() {
+	echo "${version}" > VERSION
+	make ${makejobs} CC="${CC}" RPM_OPT_FLAGS="${CFLAGS} ${LDFLAGS}" \
+		GIT2LOG=true all
+}
+
+do_check() {
+	LD_LIBRARY_PATH=. make GIT2LOG=true test
+}
+
+do_install() {
+	make GIT2LOG=true LIBDIR=/usr/lib DESTDIR="${DESTDIR}" install
+	vman checkmedia.1
+	vman tagmedia.1
+}
+
+checkmedia-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove "usr/lib/*.so"
+	}
+}
