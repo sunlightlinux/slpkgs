@@ -1,0 +1,33 @@
+# Template file for 'qatlib'
+pkgname=qatlib
+version=26.08.0
+revision=1
+archs="x86_64*"
+build_style=gnu-configure
+configure_args="--disable-systemd --disable-static"
+hostmakedepends="automake autoconf-archive libtool pkg-config nasm"
+makedepends="openssl-devel zlib-devel libnuma-devel"
+short_desc="Intel QuickAssist Technology user space library"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="BSD-3-Clause"
+homepage="https://github.com/intel/qatlib"
+distfiles="https://github.com/intel/qatlib/archive/refs/tags/${version}.tar.gz"
+checksum=05597a124b54aeaae69d556d000975b698bd64c73acd3ba398d8a7b4da3f377c
+
+pre_configure() {
+	autoreconf -fi
+}
+
+post_install() {
+	vlicense LICENSE
+}
+
+qatlib-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
