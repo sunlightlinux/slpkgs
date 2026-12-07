@@ -4752,3 +4752,4 @@ libvo-amrwbenc.so.0 vo-amrwbenc-0.1.3_1
 libsha1detectcoll.so.1 sha1collisiondetection-1.0.3_1
 libpackagekitqt6.so.2 packagekit-qt6-1.1.4_1
 libcomposefs.so.1 composefs-1.0.8_1
+libschroedinger-1.0.so.0 schroedinger-1.0.11_1
