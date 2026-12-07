@@ -1,0 +1,36 @@
+# Template file for 'libpathrs'
+pkgname=libpathrs
+version=0.2.7
+revision=1
+build_style=cargo
+hostmakedepends="lld"
+short_desc="Library for safe path resolution on Linux"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MPL-2.0, LGPL-3.0-or-later"
+homepage="https://github.com/cyphar/libpathrs"
+changelog="https://raw.githubusercontent.com/cyphar/libpathrs/main/CHANGELOG.md"
+distfiles="https://github.com/cyphar/libpathrs/archive/refs/tags/v${version}.tar.gz"
+checksum=c5afd804bb347f9ba7489601c12191f24b485c94182086350419baec4ee257e3
+# the tests want root, user namespaces and a mounted procfs
+make_check=no
+
+do_build() {
+	LIBPATHRS_CAPI_BUILDMODE=cdylib hack/with-crate-type.sh --crate-type=cdylib \
+		env RUSTFLAGS="${RUSTFLAGS} -C panic=abort" \
+		cargo build --features=capi --release --locked --target ${RUST_TARGET}
+}
+
+do_install() {
+	DESTDIR="${DESTDIR}" ./install.sh --prefix=/usr --libdir=/usr/lib \
+		--disable-static --rust-target=${RUST_TARGET}
+}
+
+libpathrs-devel_package() {
+	short_desc+=" - development files"
+	depends="${sourcepkg}>=${version}_${revision}"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
