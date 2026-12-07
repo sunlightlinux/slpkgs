@@ -1,0 +1,20 @@
+# Template file for 'python3-backports.tarfile'
+pkgname=python3-backports.tarfile
+version=1.2.0
+revision=1
+build_style=python3-pep517
+hostmakedepends="python3-wheel python3-setuptools_scm"
+depends="python3"
+short_desc="Backport of CPython tarfile module"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://github.com/jaraco/backports.tarfile"
+changelog="https://raw.githubusercontent.com/jaraco/backports.tarfile/main/NEWS.rst"
+distfiles="${PYPI_SITE}/b/backports_tarfile/backports_tarfile-${version}.tar.gz"
+checksum=d75e02c268746e1b8144c278978b6e98e85de6ad16f8e4b0844a154557eca991
+# the tests need jaraco.test, which is not packaged
+make_check=no
+
+post_install() {
+	vlicense LICENSE
+}
