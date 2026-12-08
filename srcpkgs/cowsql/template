@@ -14,6 +14,9 @@ distfiles="https://github.com/cowsql/cowsql/archive/refs/tags/v${version}.tar.gz
 checksum=723f7f8ede3bcb19c10a6c85c18a23ee34c6874cb4cf104c434bd69d6a916882
 
 pre_configure() {
+	# libuv's uv.h now includes math.h, which has a float_t of its own
+	vsed -i src/lib/serialize.h \
+		-e 's|^typedef double float_t;|#define float_t cowsql_float_t\n&|'
 	autoreconf -fi
 }
 
