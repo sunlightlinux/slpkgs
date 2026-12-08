@@ -2,7 +2,6 @@
 pkgname=lua51-luasocket
 version=3.1.0
 revision=3
-metapackage=yes
 hostmakedepends="luarocks-lua54"
 depends="lua51"
 _desc="Network support for the Lua language"
