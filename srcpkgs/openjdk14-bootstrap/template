@@ -109,6 +109,8 @@ do_configure() {
 
 	# compatibility with GCC 10.x
 	CFLAGS+=" -fcommon -fno-lifetime-dse"
+	# autoconf 2.73 selects C23, where calls through () pointers fail
+	CFLAGS+=" -std=gnu11"
 	CXXFLAGS+=" -fcommon -fno-lifetime-dse"
 
 	configure_args=${configure_args/--with-libtool-sysroot=\/usr\/[a-z0-9]*-linux-[a-z]*/}
