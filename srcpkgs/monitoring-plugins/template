@@ -4,6 +4,7 @@ version=2.3.2
 revision=3
 build_style=gnu-configure
 configure_args="--libexecdir=/usr/lib/monitoring-plugins"
+CFLAGS="-Wno-error=implicit-function-declaration"
 hostmakedepends="fping openssh postfix procps-ng smbclient net-snmp bind-utils sudo"
 makedepends="libldap-devel libmariadbclient-devel postgresql-libs-devel
  zlib-devel libcurl-devel uriparser-devel"
