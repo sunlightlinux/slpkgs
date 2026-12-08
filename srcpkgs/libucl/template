@@ -4,6 +4,7 @@ version=0.9.4
 revision=1
 build_style=gnu-configure
 configure_args="--enable-urls --enable-signatures"
+CFLAGS="-std=gnu17"
 hostmakedepends="automake libtool pkg-config"
 makedepends="libcurl-devel"
 checkdepends="xz"
