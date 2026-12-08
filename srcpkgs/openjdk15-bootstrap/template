@@ -94,6 +94,8 @@ do_configure() {
 	CXXFLAGS=${CXXFLAGS/-D_FORTIFY_SOURCE=2/}
 
 	CFLAGS+=" -D_LARGE_FILE_SOURCE=1 -D_FILE_OFFSET_BITS=64"
+	# autoconf 2.73 selects C23, where calls through () pointers fail
+	CFLAGS+=" -std=gnu11"
 	CXXFLAGS+=" -D_LARGE_FILE_SOURCE=1 -D_FILE_OFFSET_BITS=64"
 
 	# force ELFv2 for ppc64 just in case
