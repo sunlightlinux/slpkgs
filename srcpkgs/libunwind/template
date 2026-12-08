@@ -14,6 +14,9 @@ checksum=be30d910e67f58d82e753231f1357f326a1a088acf126b21ff77e60aab19b90b
 # many test failures
 make_check=no
 
+# autoconf 2.73 selects C23, where the K&R declarations of the tests fail
+CFLAGS="-std=gnu17"
+
 # Enable C++ exception handling (doesn't work too well on x86)
 case "$XBPS_TARGET_MACHINE" in
 	x86_64*|i686*) ;;
