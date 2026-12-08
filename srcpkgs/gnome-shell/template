@@ -13,7 +13,8 @@ makedepends="gnome-control-center-devel at-spi2-atk-devel
  evolution-data-server-devel mutter-devel gsettings-desktop-schemas-devel
  polkit-devel startup-notification-devel ibus-devel gnome-desktop-devel
  NetworkManager-devel pulseaudio-devel gtk4-devel gnome-autoar-devel gjs-devel
- gnome-bluetooth-devel pipewire-devel gstreamer1-devel gcr4-devel"
+ gnome-bluetooth-devel pipewire-devel gstreamer1-devel gcr4-devel
+ elogind-devel"
 depends="slpam gnome-control-center gsettings-desktop-schemas gnome-menus
  upower gstreamer1-pipewire gst-plugins-good1 ibus-gtk4"
 checkdepends="xvfb-run mesa-dri $depends"
