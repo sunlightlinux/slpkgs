@@ -30,6 +30,9 @@ build_options="gir vala"
 build_options_default="gir vala"
 
 pre_configure() {
+	# fontconfig 2.18 no longer pulls in fcfreetype.h (FcFreeTypeQuery)
+	vsed -i compose/asc-font.c \
+		-e 's|^#include <fontconfig/fontconfig.h>|&\n#include <fontconfig/fcfreetype.h>|'
 	# Meson uses paths from pkg-config which is /usr/lib32/qt6 when cross compiling 32-bit
 	# Work around this for now
 	export PATH="/usr/lib/qt6/libexec/:$PATH"
