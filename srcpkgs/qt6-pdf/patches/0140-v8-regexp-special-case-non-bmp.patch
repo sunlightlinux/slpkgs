@@ -1,0 +1,31 @@
+gen-regexp-special-case aborts with "Check failed: ch <= 0xffff" when it is
+built against an ICU whose case-insensitive closure of a BMP character
+contains a character outside the BMP (seen with ICU 79).
+RegExpCaseFolding::Canonicalize() is defined for the BMP only. Such a
+character can never have the canonical value of a BMP character under the
+ECMAScript rules, so count it as a non-matching member of the class, and
+leave it out of the consistency check.
+
+--- a/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
++++ b/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
+@@ -76,6 +76,10 @@
+         if (c == i) {
+           continue;
+         }
++        if (c >= static_cast<UChar32>(kNonBmpStart)) {
++          class_has_non_matching_canonical_char = true;
++          continue;
++        }
+         UChar32 other_canonical = RegExpCaseFolding::Canonicalize(c);
+         if (canonical == other_canonical) {
+           class_has_matching_canonical_char = true;
+@@ -116,6 +120,9 @@
+       for (int32_t j = 0; j < current.getRangeCount(); j++) {
+         for (UChar32 c2 = current.getRangeStart(j);
+              c2 <= current.getRangeEnd(j); c2++) {
++          if (c2 >= static_cast<UChar32>(kNonBmpStart)) {
++            continue;
++          }
+           CHECK_EQ(canonical, RegExpCaseFolding::Canonicalize(c2));
+         }
+       }
