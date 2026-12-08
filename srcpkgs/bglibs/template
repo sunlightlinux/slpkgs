@@ -12,11 +12,14 @@ checksum=e4ae34a4c43f72ff0c5f100b3ac432460e7d736a7f0708d5e429c97dd5c52474
 nocross=yes
 
 do_build() {
+	# this self test needs a PTR record on the Internet and crashes without
+	sed -i '/^#ifdef SELFTEST_MAIN/,$d' net/resolve_ipv4addr.c
 	echo "/usr/include" > conf-include
 	echo "/usr/lib" > conf-lib
 	echo "/usr/bin" > conf-bin
 	echo "/usr/share/man" > conf-man
-	echo "$CC $CFLAGS" > conf-cc
+	# K&R C in the system probes: errors since gcc 14, warnings before
+	echo "$CC $CFLAGS -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types" > conf-cc
 	echo "$CC $LDFLAGS" > conf-ld
 	make ${makejobs}
 }
