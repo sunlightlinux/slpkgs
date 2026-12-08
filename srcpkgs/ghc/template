@@ -93,6 +93,9 @@ do_configure() {
 	# ld.gold works but was removed from binutils in 2.44
 	# So we set LD to CC and the configure script will set -fuse-ld to lld
 	export LD="$CC"
+	# autoconf 2.73 would make CC "cc -std=gnu23"; ghc records CC as the
+	# name of a program and its configure tests run it quoted, as one word
+	export ac_cv_prog_cc_c23=no
 	./configure ${_configure_args}
 }
 
@@ -102,6 +105,8 @@ do_build() {
 
 do_install() {
 	local arch targ
+	# for the configure script of the bindist, see do_configure
+	export ac_cv_prog_cc_c23=no
 	if [ "$CROSS_BUILD" ]; then
 		arch=${XBPS_CROSS_TRIPLET%%-*}
 		targ=ghc-${version}-${XBPS_CROSS_TRIPLET}
