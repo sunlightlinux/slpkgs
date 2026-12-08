@@ -1,0 +1,322 @@
+Backport of upstream commit fe4701458b4004ac5ae592023ec0d02692a102c6
+("pcap: Use libpcap 1.11's USB pseudo-header definition", in 0.19.9),
+without the meson.build hunk: the template passes
+-DHAVE_PCAP_ALIGNED_USB_HEADER in CFLAGS instead.
+
+diff --git a/src/libpcap.vapi b/src/libpcap.vapi
+index f1f6dae5..89214923 100644
+--- a/src/libpcap.vapi
++++ b/src/libpcap.vapi
+@@ -25,10 +25,19 @@ public struct pkthdr {
+     uint32 len;
+ }
+ 
+-/* Representing the of ; not a direct copy from the usb.h header */
+-[CCode (cname="pcap_usb_header_mmapped", cheader_filename = "pcap/usb.h")]
++/* These come from our own pcap_usb.h rather than from <pcap/usb.h>; see there
++ * for which definition of the USB pseudo-header it picks, and why.
++ */
++[CCode (cname="pcap_4_byte_aligned_uint64", cheader_filename = "pcap_usb.h", has_type_id = false)]
++public struct aligned_uint64 {
++    /* libpcap only grew pcap_4_byte_aligned_uint64_val() in 1.11 */
++    [CCode (cname="umockdev_pcap_uint64_val")]
++    public uint64 val();
++}
++
++[CCode (cname="pcap_usb_header_mmapped", cheader_filename = "pcap_usb.h", has_type_id = false)]
+ public struct usb_header_mmapped {
+-    uint64 id;
++    aligned_uint64 id;
+ 
+     uint8 event_type;
+     uint8 transfer_type;
+@@ -38,7 +47,7 @@ public struct usb_header_mmapped {
+     uint8 setup_flag;
+     uint8 data_flag;
+ 
+-    uint64 ts_sec;
++    aligned_uint64 ts_sec;
+ 
+     uint32 ts_usec;
+     int32 status;
+@@ -46,12 +55,12 @@ public struct usb_header_mmapped {
+     uint32 urb_len;
+     uint32 data_len;
+ 
+-    uint64 s; /* Really a union of setup/iso information */
++    aligned_uint64 s; /* Really a union of setup/iso information */
+ 
+     uint32 interval;
+     uint32 start_frame;
+-    uint32 transfer_flags;
+-    uint32 iso_numdesc;
++    uint32 xfer_flags;
++    uint32 ndesc;
+ }
+ 
+ }
+diff --git a/src/pcap-usb-1.11.h b/src/pcap-usb-1.11.h
+new file mode 100644
+index 00000000..55090d72
+--- /dev/null
++++ b/src/pcap-usb-1.11.h
+@@ -0,0 +1,164 @@
++/*
++ * Copyright (c) 2006 Paolo Abeni (Italy)
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ *
++ * 1. Redistributions of source code must retain the above copyright
++ * notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ * notice, this list of conditions and the following disclaimer in the
++ * documentation and/or other materials provided with the distribution.
++ * 3. The name of the author may not be used to endorse or promote
++ * products derived from this software without specific prior written
++ * permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
++ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
++ * OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
++ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
++ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
++ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
++ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ *
++ * Basic USB data struct
++ * By Paolo Abeni <paolo.abeni@email.it>
++ */
++
++#ifndef lib_pcap_usb_h
++#define lib_pcap_usb_h
++
++#include <pcap/pcap-inttypes.h>
++
++/*
++ * umockdev: the two typedefs below are the only things this header needs from
++ * libpcap 1.11's pcap/pcap-inttypes.h, copied verbatim from it. We cannot ship
++ * that header as a whole, as it uses the same include guard as the installed
++ * one, so the two would silently shadow each other depending on include order.
++ * Everything else in this file is pcap/usb.h from the libpcap-1.11.0 tag.
++ */
++typedef struct {
++	uint32_t halves[2];
++} pcap_4_byte_aligned_uint64;
++
++typedef struct {
++	uint32_t halves[2];
++} pcap_4_byte_aligned_int64;
++
++/*
++ * possible transfer mode
++ */
++#define URB_TRANSFER_IN   0x80
++#define URB_ISOCHRONOUS   0x0
++#define URB_INTERRUPT     0x1
++#define URB_CONTROL       0x2
++#define URB_BULK          0x3
++
++/*
++ * possible event type
++ */
++#define URB_SUBMIT        'S'
++#define URB_COMPLETE      'C'
++#define URB_ERROR         'E'
++
++/*
++ * USB setup header as defined in USB specification.
++ * Appears at the front of each Control S-type packet in DLT_USB captures.
++ */
++typedef struct _usb_setup {
++	uint8_t bmRequestType;
++	uint8_t bRequest;
++	uint16_t wValue;
++	uint16_t wIndex;
++	uint16_t wLength;
++} pcap_usb_setup;
++
++/*
++ * Information from the URB for Isochronous transfers.
++ */
++typedef struct _iso_rec {
++	int32_t	error_count;
++	int32_t	numdesc;
++} iso_rec;
++
++/*
++ * Header prepended by linux kernel to each event.
++ * Appears at the front of each packet in DLT_USB_LINUX captures.
++ */
++typedef struct _usb_header {
++	pcap_4_byte_aligned_uint64 id;
++	uint8_t event_type;
++	uint8_t transfer_type;
++	uint8_t endpoint_number;
++	uint8_t device_address;
++	uint16_t bus_id;
++	char setup_flag;/*if !=0 the urb setup header is not present*/
++	char data_flag; /*if !=0 no urb data is present*/
++	pcap_4_byte_aligned_int64 ts_sec;
++	int32_t ts_usec;
++	int32_t status;
++	uint32_t urb_len;
++	uint32_t data_len; /* amount of urb data really present in this event*/
++	pcap_usb_setup setup;
++} pcap_usb_header;
++
++/*
++ * Header prepended by linux kernel to each event for the 2.6.31
++ * and later kernels; for the 2.6.21 through 2.6.30 kernels, the
++ * "iso_rec" information, and the fields starting with "interval"
++ * are zeroed-out padding fields.
++ *
++ * Appears at the front of each packet in DLT_USB_LINUX_MMAPPED captures.
++ */
++typedef struct _usb_header_mmapped {
++	pcap_4_byte_aligned_uint64 id;
++	uint8_t event_type;
++	uint8_t transfer_type;
++	uint8_t endpoint_number;
++	uint8_t device_address;
++	uint16_t bus_id;
++	char setup_flag;/*if !=0 the urb setup header is not present*/
++	char data_flag; /*if !=0 no urb data is present*/
++	pcap_4_byte_aligned_int64 ts_sec;
++	int32_t ts_usec;
++	int32_t status;
++	uint32_t urb_len;
++	uint32_t data_len; /* amount of urb data really present in this event*/
++	union {
++		pcap_usb_setup setup;
++		iso_rec iso;
++	} s;
++	int32_t	interval;	/* for Interrupt and Isochronous events */
++	int32_t start_frame;	/* for Isochronous events */
++	uint32_t xfer_flags;	/* copy of URB's transfer flags */
++	uint32_t ndesc;	/* number of isochronous descriptors */
++} pcap_usb_header_mmapped;
++
++/*
++ * Maximum number of descriptors supported.
++ * It's currently 128 in the Linux binary USB monitoring code.
++ */
++#define USB_MAXDESC	128
++
++/*
++ * Isochronous descriptors; for isochronous transfers there might be
++ * one or more of these at the beginning of the packet data.  The
++ * number of descriptors is given by the "ndesc" field in the header;
++ * as indicated, in older kernels that don't put the descriptors at
++ * the beginning of the packet, that field is zeroed out, so that field
++ * can be trusted even in captures from older kernels.
++ */
++typedef struct _usb_isodesc {
++	int32_t		status;
++	uint32_t	offset;
++	uint32_t	len;
++	uint8_t	pad[4];
++} usb_isodesc;
++
++#endif
+diff --git a/src/pcap_usb.h b/src/pcap_usb.h
+new file mode 100644
+index 00000000..01f73508
+--- /dev/null
++++ b/src/pcap_usb.h
+@@ -0,0 +1,34 @@
++/* SPDX-License-Identifier: LGPL-2.1-or-later */
++/*
++ * pcap_usb.h - Reading the 64 bit members of a DLT_USB_LINUX_MMAPPED record
++ *
++ * pcap_next() only aligns the records it hands out to 4 bytes, so the 64 bit
++ * members of the USB pseudo-header must not be read as uint64_t: that asks for
++ * an 8 byte aligned load, which is a SIGBUS on architectures like sparc64.
++ *
++ * libpcap 1.11 declares them as a pair of 32 bit halves for that reason. Older
++ * versions still declare them as uint64_t, so for those we use the header from
++ * 1.11 instead of the installed one. Drop src/pcap-usb-1.11.h and this switch
++ * once we can require libpcap >= 1.11.
++ */
++
++#pragma once
++
++#include <stdint.h>
++#include <string.h>
++
++#ifdef HAVE_PCAP_ALIGNED_USB_HEADER
++#include <pcap/usb.h>
++#else
++#include "pcap-usb-1.11.h"
++#endif
++
++/* libpcap only grew pcap_4_byte_aligned_uint64_val() in 1.11 */
++static inline uint64_t
++umockdev_pcap_uint64_val(const pcap_4_byte_aligned_uint64 *value)
++{
++    uint64_t result;
++
++    memcpy(&result, value, sizeof(result));
++    return result;
++}
+diff --git a/src/umockdev-pcap.vala b/src/umockdev-pcap.vala
+index 9f9cdd4c..3c15d2bc 100644
+--- a/src/umockdev-pcap.vala
++++ b/src/umockdev-pcap.vala
+@@ -207,16 +207,16 @@ internal class IoctlUsbPcapHandler : IoctlBase {
+             usb_header_mmapped *urb_hdr = (void*) cur_buf;
+ 
+             cur_waiting_since = now;
+-            last_pkt_time_ms = urb_hdr.ts_sec * 1000 + urb_hdr.ts_usec / 1000;
++            last_pkt_time_ms = urb_hdr.ts_sec.val() * 1000 + urb_hdr.ts_usec / 1000;
+             start_time_ms = last_pkt_time_ms;
+         }
+ 
+         for (; cur_buf != null; cur_buf = rec.next(ref cur_hdr), cur_waiting_since = now) {
+-            assert(cur_hdr.caplen >= 64);
++            assert(cur_hdr.caplen >= sizeof(usb_header_mmapped));
+ 
+             usb_header_mmapped *urb_hdr = (void*) cur_buf;
+ 
+-            uint64 cur_pkt_time_ms = urb_hdr.ts_sec * 1000 + urb_hdr.ts_usec / 1000;
++            uint64 cur_pkt_time_ms = urb_hdr.ts_sec.val() * 1000 + urb_hdr.ts_usec / 1000;
+ 
+             /* Discard anything from a different bus/device */
+             if (urb_hdr.bus_id != bus || urb_hdr.device_address != device)
+@@ -317,10 +317,10 @@ internal class IoctlUsbPcapHandler : IoctlBase {
+                     }
+ 
+                     /* Everything matches, mark as submitted */
+-                    urb_data.pcap_id = urb_hdr.id;
++                    urb_data.pcap_id = urb_hdr.id.val();
+ 
+                     /* Packet was handled. */
+-                    last_pkt_time_ms = urb_hdr.ts_sec * 1000 + urb_hdr.ts_usec / 1000;
++                    last_pkt_time_ms = urb_hdr.ts_sec.val() * 1000 + urb_hdr.ts_usec / 1000;
+                     break;
+                 }
+ 
+@@ -337,7 +337,7 @@ internal class IoctlUsbPcapHandler : IoctlBase {
+                 for (int i = 0; i < urbs.length; i++) {
+                     urb_info = urbs.index(i);
+ 
+-                    if (urb_info.pcap_id == urb_hdr.id) {
++                    if (urb_info.pcap_id == urb_hdr.id.val()) {
+                         urb = (Ioctl.usbdevfs_urb*) urb_info.urb_data.data;
+                         urbs.remove_index(i);
+                         break;
+@@ -375,7 +375,7 @@ internal class IoctlUsbPcapHandler : IoctlBase {
+                 assert(urb_hdr.start_frame == 0);
+                 urb.start_frame = (int) urb_hdr.start_frame;
+ 
+-                last_pkt_time_ms = urb_hdr.ts_sec * 1000 + urb_hdr.ts_usec / 1000;
++                last_pkt_time_ms = urb_hdr.ts_sec.val() * 1000 + urb_hdr.ts_usec / 1000;
+ 
+                 return urb_info;
+             }
