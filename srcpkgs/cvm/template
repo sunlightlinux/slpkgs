@@ -3,6 +3,8 @@ pkgname=cvm
 version=0.97
 revision=4
 build_style=gnu-makefile
+# two rules compile sql-query.c, parallel builds race on sql-query.lo
+disable_parallel_build=yes
 hostmakedepends="libtool"
 makedepends="bglibs-devel"
 short_desc="Credential Validation Modules"
@@ -20,7 +22,8 @@ pre_build() {
 	echo '/usr/bin' > conf-bin
 	echo '/usr/include' > conf-include
 	echo '/usr/lib' > conf-lib
-	echo "${CC} ${CFLAGS} -g" > conf-cc
+	# the -lcrypt probe has no prototypes, gcc 14 rejects it
+	echo "${CC} ${CFLAGS} -g -Wno-error=implicit-function-declaration -Wno-error=implicit-int" > conf-cc
 	echo "${CC} ${LDFLAGS}" > conf-ld
 }
 
