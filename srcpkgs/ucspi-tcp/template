@@ -3,6 +3,8 @@ pkgname=ucspi-tcp
 version=0.88
 revision=4
 build_style=gnu-makefile
+# K&R C: implicit int and implicit declarations
+CFLAGS="-std=gnu89"
 short_desc="Command-line tools for building TCP client-server applications"
 maintainer="Nikolay Hristov <geroy@horizon9.org>"
 license="Public Domain"
