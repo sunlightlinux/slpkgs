@@ -14,6 +14,8 @@ maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-3-Clause"
 homepage="http://www.libsdl.org/projects/SDL_mixer/"
 distfiles="http://www.libsdl.org/projects/$pkgname/release/$pkgname-$version.tar.gz"
+# mixer.c calls Mix_InitFluidSynth() without a declaration
+CFLAGS="-Wno-error=implicit-function-declaration"
 checksum=1644308279a975799049e4826af2cfc787cad2abb11aa14562e402521f86992a
 
 pre_configure() {
