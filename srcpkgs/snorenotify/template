@@ -14,6 +14,12 @@ maintainer="Christian Buschau <christian.buschau@mailbox.org>"
 license="LGPL-3.0-or-later"
 homepage="https://techbase.kde.org/Projects/Snorenotify"
 distfiles="${KDE_SITE}/snorenotify/${version}/src/snorenotify-${version}.tar.xz"
+
+pre_configure() {
+	# extra-cmake-modules now wants the version from project()
+	vsed -i CMakeLists.txt \
+		-e "s|^project( SnoreNotify )|project( SnoreNotify VERSION ${version} )|"
+}
 checksum=6d411ba6e31a73db56d298195f8336f66f8fe4fffd64d5fde3f14090e68ee64b
 
 snorenotify-devel_package() {
