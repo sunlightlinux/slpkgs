@@ -3,7 +3,8 @@ pkgname=libdbi-drivers
 version=0.9.0
 revision=2
 build_style=gnu-configure
-configure_args="--with-mysql --with-pgsql --with-sqlite3"
+# --disable-docs: openjade fails on the current docbook-dsssl stylesheets
+configure_args="--with-mysql --with-pgsql --with-sqlite3 --disable-docs"
 hostmakedepends="automake docbook docbook-dsssl libtool openjade
  postgresql-libs-devel"
 makedepends="libdbi-devel libmariadbclient-devel postgresql-libs-devel
@@ -17,6 +18,10 @@ changelog="https://sourceforge.net/p/libdbi-drivers/libdbi-drivers/ci/master/tre
 distfiles="${SOURCEFORGE_SITE}/libdbi-drivers/libdbi-drivers-${version}.tar.gz"
 checksum=43d2eacd573a4faff296fa925dd97fbf2aedbf1ae35c6263478210c61004c854
 make_check=no  # tests require full DB environments and hang
+# the bundled cgreen is old C: not valid C23 (the autoconf 2.73 default),
+# and errors since gcc 14 that were warnings before
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration"
+CFLAGS+=" -Wno-error=int-conversion -Wno-error=incompatible-pointer-types"
 
 if [ "${CROSS_BUILD}" ]; then
 	configure_args+=" --with-dbi-libdir=${XBPS_CROSS_BASE}/usr/lib"
@@ -24,6 +29,11 @@ fi
 
 pre_configure() {
 	autoreconf -fi
+}
+
+post_install() {
+	# the driver manuals are not built (--disable-docs)
+	vdoc README
 }
 
 libdbdmysql_package() {
