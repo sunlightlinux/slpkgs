@@ -13,6 +13,9 @@ distfiles="https://github.com/canonical/dqlite/archive/v${version}.tar.gz"
 checksum=f5bb8bf2de732fe188bfcbb09c3c4fd02707d267734043dbb27d1215da68af4e
 
 pre_configure() {
+	# libuv's uv.h now includes math.h, which has a float_t of its own
+	vsed -i src/lib/serialize.h \
+		-e 's|^typedef double float_t;|#define float_t dqlite_float_t\n&|'
 	autoreconf -i
 }
 
