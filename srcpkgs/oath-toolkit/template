@@ -5,6 +5,8 @@ revision=2
 build_style=gnu-configure
 hostmakedepends="pkg-config libxml2"
 makedepends="pam-devel libxml2-devel"
+# calls malloc()/free() without <stdlib.h>, an error since gcc 14
+CFLAGS="-Wno-error=implicit-function-declaration"
 short_desc="OATH one-time password toolkit"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-3.0-or-later"
