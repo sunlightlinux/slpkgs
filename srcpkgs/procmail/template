@@ -1,7 +1,7 @@
 # Template file for 'procmail'
 pkgname=procmail
 version=3.24
-revision=1
+revision=2
 hostmakedepends="opensmtpd"
 depends="virtual?smtp-server"
 short_desc="Autonomous mail processor"

@@ -2,7 +2,7 @@
 # keep in sync with libsasl
 pkgname=cyrus-sasl
 version=2.1.28
-revision=4
+revision=5
 build_style=gnu-configure
 # autoconf 2.73 selects C23, where md5.c's () declarations take no arguments
 CFLAGS="-std=gnu17"
