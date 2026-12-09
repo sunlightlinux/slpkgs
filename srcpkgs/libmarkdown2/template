@@ -13,6 +13,9 @@ homepage="http://www.pell.portland.or.us/~orc/Code/discount"
 distfiles="https://github.com/Orc/discount/archive/v${version}.tar.gz"
 checksum=eb9f6629dadddb44c3111267b82e51d5fb8364e228cc3533fe937d8a99e0155b
 disable_parallel_build=yes
+# main.c passes a callback whose prototype differs from mkd_callback_t,
+# an error since gcc 14
+CFLAGS="-Wno-error=incompatible-pointer-types"
 
 do_install() {
 	make DESTDIR=${DESTDIR} install
