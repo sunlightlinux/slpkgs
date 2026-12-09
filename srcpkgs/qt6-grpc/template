@@ -1,7 +1,7 @@
 # Template file for 'qt6-grpc'
 pkgname=qt6-grpc
 version=6.11.2
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DQT_BUILD_TESTS=OFF -DQT_BUILD_EXAMPLES=OFF"
 hostmakedepends="perl qt6-base qt6-declarative-host-tools protobuf grpc"
