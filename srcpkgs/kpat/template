@@ -2,12 +2,12 @@
 # group=kde-gear
 pkgname=kpat
 version=26.08.1
-revision=1
+revision=2
 build_style=cmake
-configure_args="-DWITH_BH_SOLVER=OFF -DBUILD_TESTING=OFF"
+configure_args="-DBUILD_TESTING=OFF"
 hostmakedepends="extra-cmake-modules gettext kf6-kconfig kf6-kcoreaddons kf6-kdoctools
  pkg-config qt6-base qt6-tools"
-makedepends="libfreecell-solver-devel libkdegames-devel
+makedepends="libfreecell-solver-devel libblack-hole-solver-devel libkdegames-devel
  kf6-kcompletion-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-kdoctools-devel
  kf6-kconfigwidgets-devel kf6-kcrash-devel kf6-kdbusaddons-devel kf6-ki18n-devel
  kf6-kguiaddons-devel kf6-kio-devel kf6-kwidgetsaddons-devel kf6-kxmlgui-devel
