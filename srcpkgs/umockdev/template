@@ -1,7 +1,7 @@
 # Template file for 'umockdev'
 pkgname=umockdev
 version=0.17.13
-revision=1
+revision=2
 build_style=meson
 build_helper="gir"
 # for patches/libpcap-1.11.patch: use the installed <pcap/usb.h>
