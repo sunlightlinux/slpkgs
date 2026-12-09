@@ -1,7 +1,7 @@
 # Template file for 'lua51-luasocket'
 pkgname=lua51-luasocket
 version=3.1.0
-revision=3
+revision=4
 hostmakedepends="luarocks-lua54"
 depends="lua51"
 _desc="Network support for the Lua language"
