@@ -7,6 +7,9 @@ configure_args="expect_cv_wnohang_value=1"
 make_check_target="test"
 hostmakedepends="automake libtool tcl-devel"
 makedepends="tcl-devel"
+# autoconf 2.73 selects C23, where () declarations take no arguments;
+# exp_chan.c and exp_clib.c also trip gcc 14's new default errors
+CFLAGS="-std=gnu17 -Wno-error=incompatible-pointer-types -Wno-error=implicit-function-declaration"
 short_desc="Programmed dialogue with interactive programs"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="Public Domain"
