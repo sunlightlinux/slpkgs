@@ -1,0 +1,37 @@
+# Template file for 'black-hole-solver'
+pkgname=black-hole-solver
+version=1.14.0
+revision=1
+build_style=cmake
+configure_args="-DFCS_WITH_TEST_SUITE=OFF -DFCS_AVOID_TCMALLOC=ON
+ -DUSE_SYSTEM_XXHASH=ON -DDISABLE_APPLYING_RPATH=ON"
+hostmakedepends="perl perl-Path-Tiny python3"
+makedepends="rinutils xxHash-devel"
+short_desc="Solver for Black Hole and All in a Row solitaire"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="MIT"
+homepage="https://www.shlomifish.org/open-source/projects/black-hole-solitaire-solver/"
+changelog="https://raw.githubusercontent.com/shlomif/black-hole-solitaire/master/c-solver/NEWS.asciidoc"
+distfiles="https://fc-solve.shlomifish.org/downloads/fc-solve/black-hole-solver-${version}.tar.xz"
+checksum=5c47bd093dbb160f4b090fd670ab7c12b4371d39b17b3bbd8c6c4a12975557c0
+
+post_install() {
+	vlicense COPYING
+}
+
+libblack-hole-solver_package() {
+	short_desc+=" - library"
+	pkg_install() {
+		vmove "usr/lib/*.so.*"
+	}
+}
+
+libblack-hole-solver-devel_package() {
+	depends="libblack-hole-solver>=${version}_${revision}"
+	short_desc+=" - development files"
+	pkg_install() {
+		vmove usr/include
+		vmove usr/lib/pkgconfig
+		vmove "usr/lib/*.so"
+	}
+}
