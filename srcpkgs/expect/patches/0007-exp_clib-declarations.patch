@@ -1,0 +1,16 @@
+exp_clib.c calls pipe(), fork(), read(), write(), setpgrp() and
+exp_init_tty() without declarations, an error since gcc 14.
+
+--- a/exp_clib.c
++++ b/exp_clib.c
+@@ -114,8 +114,10 @@
+ #include <stdlib.h>		/* for malloc */
+ #endif
+ 
++#include <unistd.h>		/* pipe, fork, read, write, setpgrp */
+ #include <tcl.h>
+ #include "expect.h"
++void exp_init_tty(void);	/* exp_tty.c */
+ #define TclRegError exp_TclRegError
+ 
+ /*
