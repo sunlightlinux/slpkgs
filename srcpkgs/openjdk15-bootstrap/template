@@ -1,7 +1,7 @@
 # Template file for 'openjdk15-bootstrap'
 pkgname=openjdk15-bootstrap
 version=15.0.3+3
-revision=2
+revision=3
 _java_ver="${version%%.*}"
 _jdk_update="${version#*+}"
 _base_version="${version%+*}"
