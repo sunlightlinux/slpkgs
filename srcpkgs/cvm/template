@@ -1,7 +1,7 @@
 # Template file for 'cvm'
 pkgname=cvm
 version=0.97
-revision=4
+revision=5
 build_style=gnu-makefile
 # two rules compile sql-query.c, parallel builds race on sql-query.lo
 disable_parallel_build=yes
