@@ -5,6 +5,8 @@ revision=4
 build_style=gnu-configure
 configure_args="jm_cv_func_working_malloc=yes"
 hostmakedepends="perl"
+# old gnulib calls exit() without <stdlib.h>, an error since gcc 14
+CFLAGS="-Wno-error=implicit-function-declaration"
 short_desc="Wakes up hardware that is Magic Packet compliant"
 maintainer="Duncaen <duncaen@voidlinux.org>"
 license="GPL-2.0-or-later"
