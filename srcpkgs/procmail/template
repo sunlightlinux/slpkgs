@@ -11,6 +11,8 @@ homepage="http://www.procmail.org"
 distfiles="https://github.com/BuGlessRB/procmail/archive/refs/tags/v${version}.tar.gz"
 checksum=514ea433339783e95df9321e794771e4887b9823ac55fdb2469702cf69bd3989
 nocross="./autoconf: line 1396: ./_autotst: No such file or directory"
+# its own autoconf probes are K&R C, which gcc 14 rejects by default
+CFLAGS="-std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration"
 
 do_build() {
 	make ${makejobs} CC="$CC" CFLAGS0="${CFLAGS} ${LDFLAGS}" LOCKINGTEST=100
