@@ -1,7 +1,7 @@
 # Template file for 'slxbps'
 pkgname=slxbps
 version=1.52.0
-revision=1
+revision=2
 build_style=go
 go_import_path="github.com/sunlightlinux/slxbps"
 go_package="
@@ -78,6 +78,8 @@ post_install() {
 	vinstall completions/xbps.zsh 644 usr/share/zsh/site-functions _xbps
 	vinstall completions/slxbps.bash 644 usr/share/bash-completion/completions slxbps
 	vinstall completions/slxbps.zsh 644 usr/share/zsh/site-functions _slxbps
+	# Sourced by those who want it, from ~/.bashrc or ~/.zshrc.
+	vinstall shell/command-not-found.sh 644 usr/share/slxbps
 
 	vdoc README.md
 	vdoc doc/slxbps.md
