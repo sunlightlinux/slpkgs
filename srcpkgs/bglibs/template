@@ -1,7 +1,7 @@
 # Template file for 'bglibs'
 pkgname=bglibs
 version=2.04
-revision=1
+revision=2
 hostmakedepends="libtool perl which"
 short_desc="Collection of libraries by Bruce Guenter"
 maintainer="Orphaned <orphan@voidlinux.org>"
