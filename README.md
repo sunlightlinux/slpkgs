@@ -24,8 +24,9 @@ Sunlight Linux is a Void-based distribution that runs
 [slinit](https://github.com/sunlightlinux/slinit) as PID 1. slpkgs is where
 its packages are defined: Void's templates, plus the Sunlight delta:
 Sunlight's own packages (the init system, the kernel, the installer),
-a slinit service for every Void package that ships a daemon, and a
-smaller set of rebranded or fixed Void templates.
+a slinit service for every Void package that ships a daemon, a
+smaller set of rebranded or fixed Void templates, and packages Void
+does not carry.
 
 **Deliberately out of scope:** a wide rename of `void` to `sunlight`
 (package names, paths and mirrors that must match upstream stay as they
@@ -52,8 +53,10 @@ package delta on void-packages", which adds Sunlight's own packages (slinit,
 slinit-services, slpam, linux-next, linux-next-full, slinstaller,
 sunlight-base), the per-package slinit services (`vslinit`, with the rule
 book in `common/slinit/README.md`), and the Void templates Sunlight
-changes. Measured on 2026-12-01, the delta adds 7 templates and changes
-486 of Void's: 434 of those only to add a slinit service, the rest for
+changes. Measured on 2026-12-09, the delta adds 86 templates (Sunlight's
+own eight, slxbps among them since it joined as a package of its own,
+and 78 packages Void does not carry) and changes 522 of Void's: 434 of
+those add a slinit service (372 change nothing else), the rest are for
 rebranding (base-files, efibootmgr, grub), build fixes, sd-bus from basu
 and the login stack (pam-base, sddm, dbus, polkit and others); `git diff
 --stat origin/mainline-check origin/next -- srcpkgs` shows the current
@@ -79,8 +82,9 @@ xlint srcpkgs/<package>/template   # template lint (xlint is in xtools)
 Run these as a regular user: `xbps-src` refuses to run as root.
 
 Clone `mainline-check` instead to build Void's packages unchanged.
-Sunlight's binary packages are served from a signed package mirror.
-[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.9.0/cmd/slinstaller/main.go)
+Sunlight's binary packages are signed and served from the Sunlight
+package mirror, <https://repo-default.ionutnechita.ro/current>.
+[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.10.3/cmd/slinstaller/main.go)
 layers it ahead of Void's repository on installed systems
 (`defaultExtraRepo`, overridable with `--extra-repo`).
 
