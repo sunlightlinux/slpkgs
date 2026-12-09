@@ -13,7 +13,8 @@ license="GPL-2"
 distfiles="https://github.com/dkogan/ltrace/archive/${_githash}.tar.gz"
 checksum=4aecf69e4a33331aed1e50ce4907e73a98cbccc4835febc3473863474304d547
 
-CFLAGS="-Wno-error -D_GNU_SOURCE"
+# C23 makes false a bool, no longer a null pointer constant
+CFLAGS="-Wno-error -D_GNU_SOURCE -std=gnu17"
 
 pre_configure() {
 	if [ "$XBPS_TARGET_LIBC" = "musl" ]; then
