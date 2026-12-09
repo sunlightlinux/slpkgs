@@ -1,7 +1,7 @@
 # Template file for 'openjdk14-bootstrap'
 pkgname=openjdk14-bootstrap
 version=14.0.2+12
-revision=3
+revision=4
 _java_ver="${version%%.*}"
 _jdk_update="${version#*+}"
 _base_version="${version%+*}"
@@ -107,11 +107,13 @@ do_configure() {
 			;;
 	esac
 
-	# compatibility with GCC 10.x
-	CFLAGS+=" -fcommon -fno-lifetime-dse"
+	# compatibility with GCC 10.x: configure misreads two-digit GCC versions
+	# and skips its own GCC >= 6 flags; without them HotSpot crashes calling
+	# methods on NULL (JNIHandleBlock::oops_do in the GC threads)
+	CFLAGS+=" -fcommon -fno-lifetime-dse -fno-delete-null-pointer-checks"
 	# autoconf 2.73 selects C23, where calls through () pointers fail
 	CFLAGS+=" -std=gnu11"
-	CXXFLAGS+=" -fcommon -fno-lifetime-dse"
+	CXXFLAGS+=" -fcommon -fno-lifetime-dse -fno-delete-null-pointer-checks"
 
 	configure_args=${configure_args/--with-libtool-sysroot=\/usr\/[a-z0-9]*-linux-[a-z]*/}
 	if [ "$XBPS_CCACHE" ]; then
