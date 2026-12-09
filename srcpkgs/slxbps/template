@@ -1,0 +1,87 @@
+# Template file for 'slxbps'
+pkgname=slxbps
+version=1.51.0
+revision=1
+build_style=go
+go_import_path="github.com/sunlightlinux/slxbps"
+go_package="
+ ${go_import_path}/cmd/slxbps
+ ${go_import_path}/cmd/xbps-alternatives
+ ${go_import_path}/cmd/xbps-checkvers
+ ${go_import_path}/cmd/xbps-create
+ ${go_import_path}/cmd/xbps-dgraph
+ ${go_import_path}/cmd/xbps-digest
+ ${go_import_path}/cmd/xbps-fbulk
+ ${go_import_path}/cmd/xbps-fetch
+ ${go_import_path}/cmd/xbps-install
+ ${go_import_path}/cmd/xbps-pkgdb
+ ${go_import_path}/cmd/xbps-query
+ ${go_import_path}/cmd/xbps-reconfigure
+ ${go_import_path}/cmd/xbps-remove
+ ${go_import_path}/cmd/xbps-rindex
+ ${go_import_path}/cmd/xbps-uchroot
+ ${go_import_path}/cmd/xbps-uhelper
+ ${go_import_path}/cmd/xbps-uunshare"
+# What xbps-uhelper -V prints after GIT:.
+go_ldflags="-X ${go_import_path}/pkg/xbps.Revision=slxbps-${version}"
+# The tools are static, as upstream's are meant to be usable from a
+# broken system: no cgo.
+CGO_ENABLED=0
+depends="ca-certificates xbps-triggers"
+short_desc="XBPS package system utilities, in Go, and the slxbps front end"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC"
+homepage="https://github.com/sunlightlinux/slxbps"
+changelog="https://raw.githubusercontent.com/sunlightlinux/slxbps/main/CHANGELOG.md"
+distfiles="https://github.com/sunlightlinux/slxbps/archive/refs/tags/v${version}.tar.gz"
+checksum=a5f42afe6c03377fec4dd89309ce434b3bbee1991df2c32d7ced8061f1fd7c1f
+
+# The xbps-* tools of XBPS 0.60.7, at the same paths and with the same
+# files, in place of the xbps package: what depends on xbps, the base
+# meta packages included, is satisfied by this one. libxbps stays for
+# the programs built against it.
+replaces="xbps>=0"
+provides="xbps-0.60.7_1"
+
+make_dirs="/etc/xbps.d 0755 root root"
+
+post_install() {
+	local repo="https://repo-default.voidlinux.org/current" suffix= f
+	case "$XBPS_TARGET_MACHINE" in
+		aarch64*)     suffix="/aarch64";;
+		*-musl)       suffix="/musl";;
+	esac
+
+	# As the xbps package has them.
+	vmkdir usr/share/xbps.d
+	echo "repository=${repo}${suffix}" > \
+		${DESTDIR}/usr/share/xbps.d/00-repository-main.conf
+	echo "architecture=${XBPS_TARGET_MACHINE}" > \
+		${DESTDIR}/usr/share/xbps.d/xbps-arch.conf
+	echo "" > ${DESTDIR}/usr/share/xbps.d/void-virtualpkgs.conf
+	vinstall data/xbps.conf 644 usr/share/xbps.d
+	for f in data/*.plist; do
+		vinstall "$f" 644 var/db/xbps/keys
+	done
+
+	for f in doc/man/*.1 doc/slxbps.1; do
+		vman "$f"
+	done
+	vman doc/man/xbps.d.5
+	vman doc/man/xbps.7
+
+	vinstall completions/xbps.bash 644 usr/share/bash-completion/completions xbps
+	for f in xbps-checkvers xbps-create xbps-dgraph xbps-install xbps-pkgdb \
+		xbps-query xbps-reconfigure xbps-remove xbps-rindex; do
+		ln -s xbps ${DESTDIR}/usr/share/bash-completion/completions/$f
+	done
+	vinstall completions/xbps.zsh 644 usr/share/zsh/site-functions _xbps
+	vinstall completions/slxbps.bash 644 usr/share/bash-completion/completions slxbps
+	vinstall completions/slxbps.zsh 644 usr/share/zsh/site-functions _slxbps
+
+	vdoc README.md
+	vdoc doc/slxbps.md
+	vlicense LICENSE
+	vlicense LICENSE.xbps
+	vlicense NOTICE
+}
