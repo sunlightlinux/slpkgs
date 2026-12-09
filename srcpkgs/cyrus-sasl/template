@@ -4,6 +4,8 @@ pkgname=cyrus-sasl
 version=2.1.28
 revision=4
 build_style=gnu-configure
+# autoconf 2.73 selects C23, where md5.c's () declarations take no arguments
+CFLAGS="-std=gnu17"
 configure_args="--disable-static --enable-shared --enable-checkapop
  --enable-cram --enable-digest --disable-otp --disable-srp
  --disable-srp-setpass --disable-krb4 --enable-gssapi --enable-auth-sasldb
