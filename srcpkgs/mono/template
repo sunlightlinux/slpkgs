@@ -16,6 +16,9 @@ checksum=6dd64b3900f5e5d5f55016d89ccf7635c8739cbb33cdb81c1c3b61622e91d510
 lib32disabled=yes
 python_version="3"
 
+# the bundled btls CMakeLists.txt asks for CMake < 3.5, which CMake 4 refuses
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+
 case "$XBPS_TARGET_MACHINE" in
 	*-musl) configure_args+=" --disable-boehm --without-sigaltstack" ;;
 	arm*)	configure_args+=" --disable-boehm" ;;
