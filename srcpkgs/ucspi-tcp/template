@@ -1,7 +1,7 @@
 # Template file for 'ucspi-tcp'
 pkgname=ucspi-tcp
 version=0.88
-revision=4
+revision=5
 build_style=gnu-makefile
 # K&R C: implicit int and implicit declarations
 CFLAGS="-std=gnu89"
