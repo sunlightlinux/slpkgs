@@ -6,7 +6,7 @@ build_style=cargo
 make_install_args="--path ./cargo-crev"
 make_check_args="-- --skip creates_new_id_implicitly"
 hostmakedepends="pkg-config"
-makedepends="openssl-devel nghttp2-devel"
+makedepends="openssl-devel nghttp2-devel libgit2-devel"
 short_desc="Cryptographically verifiable code review system for cargo"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MPL-2.0, MIT, Apache-2.0"
@@ -21,4 +21,9 @@ post_install() {
 	vlicense LICENSE-MPL2
 	vdoc README.md
 	vdoc cargo-crev/src/doc/getting_started.md
+}
+
+# time 0.3.30 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.30 --precise 0.3.36
 }
