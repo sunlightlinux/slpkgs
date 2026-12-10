@@ -20,3 +20,8 @@ checksum=e204969d056e147a97cb8d1b2a0c16b7e4d06c5895ef9bb939884ddc0ecdb3c2
 post_install() {
 	vlicense LICENSE
 }
+
+# time 0.3.21 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.21 --precise 0.3.36
+}
