@@ -1,7 +1,7 @@
 # Template file for 'bitlbee-steam'
 pkgname=bitlbee-steam
 version=1.4.2
-revision=3
+revision=4
 build_style=gnu-configure
 hostmakedepends="pkg-config automake libtool"
 makedepends="bitlbee-devel"
