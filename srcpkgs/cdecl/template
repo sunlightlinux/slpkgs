@@ -1,7 +1,7 @@
 # Template file for 'cdecl'
 pkgname=cdecl
 version=2.5
-revision=6
+revision=7
 build_style=gnu-makefile
 make_build_args="-e"
 hostmakedepends="flex"
