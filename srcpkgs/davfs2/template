@@ -17,6 +17,9 @@ checksum=ce3eb948ece582a51c934ccb0cc70e659839172717caff173f69a5e2af90c5c0
 CFLAGS="-fcommon"
 
 pre_configure() {
+	mkdir -p m4
+	# accept neon 0.33-0.37 too
+	vsed -i configure.ac -e 's/27 28 29 30 31 32/27 28 29 30 31 32 33 34 35 36 37/'
 	autoreconf -fi
 }
 
