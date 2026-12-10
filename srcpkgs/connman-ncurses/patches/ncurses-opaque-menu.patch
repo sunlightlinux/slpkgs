@@ -1,0 +1,13 @@
+--- a/renderers.c
++++ b/renderers.c
+@@ -286,8 +286,8 @@
+ 	unpost_menu(main_menu);
+ 
+ 	for (i = 0; i < nb_items; i++) {
+-		free((void *) main_items[i]->description.str);
+-		free((void *) main_items[i]->name.str);
++		free((void *) item_description(main_items[i]));
++		free((void *) item_name(main_items[i]));
+ 
+ 		data = item_userptr(main_items[i]);
+ 		free((void *) data->dbus_name);
