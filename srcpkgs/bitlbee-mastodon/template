@@ -1,7 +1,7 @@
 # Template file for 'bitlbee-mastodon'
 pkgname=bitlbee-mastodon
 version=1.4.4
-revision=1
+revision=2
 build_style=gnu-configure
 hostmakedepends="libtool automake pkg-config"
 makedepends="bitlbee-devel"
