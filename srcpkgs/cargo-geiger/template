@@ -5,7 +5,7 @@ revision=1
 build_wrksrc="${pkgname}"
 build_style=cargo
 hostmakedepends="pkg-config"
-makedepends="openssl-devel"
+makedepends="openssl-devel libgit2-devel"
 short_desc="Detects usage of unsafe Rust in a Rust crate and its dependencies"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT, Apache-2.0"
@@ -18,4 +18,19 @@ post_install() {
 	vlicense LICENSE-MIT
 	vlicense LICENSE-APACHE
 	vdoc README.md
+}
+
+# time 0.3.30 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.30 --precise 0.3.36
+}
+
+# the crate denies warnings and current Rust adds dead_code lints;
+# cargo install compiles again, so cap them in both phases
+pre_build() {
+	export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--cap-lints warn"
+}
+
+pre_install() {
+	export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--cap-lints warn"
 }
