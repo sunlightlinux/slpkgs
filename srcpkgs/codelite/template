@@ -23,3 +23,9 @@ desc_option_hunspell="Enable SpellCheck plugin"
 desc_option_sftp="Enable Workspace Mirroring plugin"
 
 CXXFLAGS="-D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64"
+
+# gcc 14 checks the body of this const member template, which writes a member
+pre_configure() {
+	vsed -i Plugin/dtl/Diff.hpp \
+		-e "s/void enableTrivial() const {/void enableTrivial() {/"
+}
