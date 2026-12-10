@@ -5,6 +5,8 @@ revision=1
 build_style=gnu-configure
 hostmakedepends="pkg-config"
 makedepends="libX11-devel libXext-devel libXft-devel libXt-devel"
+# uint64_t: gcc 14 headers no longer pull in <cstdint>
+CXXFLAGS="-include cstdint"
 short_desc="Stacking window manager for X11"
 maintainer="Andrew Benson <abenson+void@gmail.com>"
 license="MIT"
