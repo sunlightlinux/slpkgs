@@ -17,7 +17,7 @@ checksum=b315509470c25db88595bd0e9478428dea54d7836fe2ba9d07279ae9496366fb
 conflicts="plan9port"
 provides="plan9port-20160418_4"
 
-CFLAGS="-fcommon"
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
 pre_build() {
 	# These are platform specific, but aarch64 and mips have their
