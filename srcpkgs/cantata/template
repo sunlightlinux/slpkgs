@@ -1,7 +1,7 @@
 # Template file for 'cantata'
 pkgname=cantata
 version=3.3.1
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DENABLE_HTTP_STREAM_PLAYBACK=ON -DENABLE_LIBVLC=OFF
  -DENABLE_SIMPLE_MPD_SUPPORT=ON"
