@@ -11,7 +11,8 @@ hostmakedepends="kf6-kcoreaddons-devel extra-cmake-modules gettext
 makedepends="kf6-kcmutils-devel libXrandr-devel lcms2-devel
  kf6-kdbusaddons-devel kf6-kconfig-devel kf6-kpackage-devel
  kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwidgetsaddons-devel
- kf6-kwindowsystem-devel libplasma-devel kf6-kitemmodels-devel"
+ kf6-kwindowsystem-devel libplasma-devel kf6-kitemmodels-devel
+ qt6-declarative-devel"
 depends="colord"
 short_desc="KDE colord integration"
 maintainer="Danila Kryukov <danila.kryukov.dev@yandex.ru>"
@@ -19,3 +20,9 @@ license="GPL-2.0-or-later"
 homepage="https://invent.kde.org/graphics/colord-kde"
 distfiles="${KDE_SITE}/release-service/${version}/src/${pkgname}-${version}.tar.xz"
 checksum=ff41e51ed655e52bfad85fe74ea17248b1b398ea3c46c0977ab9d26d52551867
+
+# kcm_colord uses QtQml directly; KCMUtilsQuick no longer links it in
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/^    Widgets$/a\\    Qml"
+	vsed -i colord-kcm/CMakeLists.txt -e "/^    KF6::KCMUtilsQuick$/a\\    Qt::Qml"
+}
