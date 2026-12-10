@@ -11,3 +11,8 @@ homepage="https://github.com/Qucs/ADMS"
 distfiles="https://github.com/Qucs/ADMS/archive/release-${version}.tar.gz"
 checksum=0d24f645d7ce0daa447af1b0cff1123047f3b73cc41cf403650f469721f95173
 disable_parallel_build="yes" # Suspected race condition involving bison
+
+# CMake 4 no longer accepts cmake_policy(SET CMP0048 OLD)
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0048 *OLD *)/d"
+}
