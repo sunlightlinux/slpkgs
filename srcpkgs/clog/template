@@ -3,6 +3,8 @@ pkgname=clog
 version=1.3.0
 revision=1
 build_style=cmake
+# uint64_t: gcc 14 headers no longer pull in <cstdint>
+CXXFLAGS="-include cstdint"
 short_desc="Colorize your logfiles based on custom rulesets"
 maintainer="Piraty <mail@piraty.dev>"
 license="MIT"
