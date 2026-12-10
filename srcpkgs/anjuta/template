@@ -16,6 +16,8 @@ makedepends="gtksourceview-devel libxml2-devel vte3-devel gjs-devel
  libgda-devel devhelp-devel sqlite-devel apr-util-devel
  neon-devel subversion-devel python3-devel gdl-devel libwebkit2gtk41-devel"
 depends="autogen"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="GNOME Integrated Development Environment"
 maintainer="Enno Boland <gottox@voidlinux.org>"
 license="GPL-2.0-or-later"
