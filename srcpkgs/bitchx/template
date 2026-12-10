@@ -18,7 +18,7 @@ fi
 
 disable_parallel_build=yes
 
-CFLAGS="-fcommon"
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
 post_install() {
 	vlicense COPYRIGHT
