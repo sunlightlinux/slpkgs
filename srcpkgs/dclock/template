@@ -4,6 +4,8 @@ version=2.2.2
 revision=3
 hostmakedepends="pkg-config"
 makedepends="libXft-devel libXt-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Digital clock for X"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="GPL-2.0-or-later"
