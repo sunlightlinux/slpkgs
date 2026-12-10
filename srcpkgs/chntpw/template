@@ -1,7 +1,7 @@
 # Template file for 'chntpw'
 pkgname=chntpw
 version=140201
-revision=2
+revision=3
 build_style=gnu-makefile
 hostmakedepends="unzip"
 # gcc 14 and C23 (autoconf 2.73) reject this old code
