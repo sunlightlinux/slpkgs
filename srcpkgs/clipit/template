@@ -7,6 +7,8 @@ configure_args="--with-gtk3"
 hostmakedepends="automake gettext-devel glib-devel intltool pkg-config tar"
 makedepends="gtk+3-devel librsvg-devel"
 depends="xdotool"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Lightweight GTK+ clipboard manager"
 maintainer="Enno Boland <gottox@voidlinux.org>"
 license="GPL-3.0-or-later"
