@@ -15,7 +15,7 @@ homepage="https://github.com/nullobsi/cantata"
 distfiles="https://github.com/nullobsi/cantata/archive/refs/tags/v${version}.tar.gz"
 checksum=e811201adfedca26d8c6a86078213de9e26411db77082f739a225a531ca38bbf
 
-CXXFLAGS="-Wno-error=sign-compare"
+CXXFLAGS="-Wno-error=sign-compare -Wno-error=unused-result -Wno-error=deprecated-declarations"
 
 case "$XBPS_TARGET_MACHINE" in
 	aarch64*)
