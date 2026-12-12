@@ -11,3 +11,8 @@ license="GPL-3.0-only"
 homepage="https://github.com/Nitrokey/nitrokey-app"
 distfiles="https://github.com/Nitrokey/nitrokey-app/releases/download/v${version}/nitrokey-app-v${version}.tar.gz"
 checksum=965c05409c0fb534b8092eb66a54bafd4cb1a2e50f15cf197f6527ae14747634
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0043
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0043 *OLD *)/Id"
+}
