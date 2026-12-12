@@ -1,28 +1,35 @@
 # Template file for 'ffmpeg-plugin-browser'
 pkgname=ffmpeg-plugin-browser
-# version is the Chromium release the library is built for; it must
+# <Chromium major>.<date of the Chromium FFmpeg snapshot>; the library must
 # match the Chromium major of the browser that loads it
-version=154.0.8037.58
-revision=2
-# NW.js release built on the same Chromium
-_nwjs_version=0.117.0
+version=154.20260825
+revision=1
+# revision of Canonical's chromium-ffmpeg snap that yandex-browser's
+# codecs_snap.json names for this Chromium major, and its directory
+_snap_rev=123
+_snap_dir=chromium-ffmpeg-git-2026-08-25
 archs="x86_64"
 create_wrksrc=yes
+hostmakedepends="squashfs-tools"
 short_desc="FFmpeg with proprietary codecs for Chromium-based browsers"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="LGPL-2.1-or-later"
-homepage="https://github.com/nwjs-ffmpeg-prebuilt/nwjs-ffmpeg-prebuilt"
-distfiles="https://github.com/nwjs-ffmpeg-prebuilt/nwjs-ffmpeg-prebuilt/releases/download/${_nwjs_version}/${_nwjs_version}-linux-x64.zip"
-checksum=5f29ea825be2692b97279d9ab7c75e5a97b13c8d965e20340d7a1c39b11ee86a
+homepage="https://snapcraft.io/chromium-ffmpeg"
+distfiles="https://api.snapcraft.io/api/v1/snaps/download/XXzVIXswXKHqlUATPqGCj2w2l7BxosS8_${_snap_rev}.snap>chromium-ffmpeg-${_snap_rev}.snap"
+checksum=e7796799f4e6c99882a5452488291186d49a974d197c1791aaa171f36ae84075
+skip_extraction="chromium-ffmpeg-${_snap_rev}.snap"
 repository=nonfree
 # patent-encumbered codecs (H.264, AAC)
 restricted=yes
-conf_files="/etc/yandex-browser/default"
+
+do_extract() {
+	unsquashfs -q -d snap \
+		"${XBPS_SRCDISTDIR}/${pkgname}-${version}/chromium-ffmpeg-${_snap_rev}.snap" \
+		"${_snap_dir}/chromium-ffmpeg/libffmpeg.so"
+}
 
 do_install() {
 	# yandex-browser's find_ffmpeg looks here first (the ALT/Astra path)
-	vinstall libffmpeg.so 755 usr/lib/ffmpeg-plugin-browser
-	# its version check fails on this library (no avcodec_version), so
-	# point the yandex-browser launcher at it directly
-	vinstall ${FILESDIR}/default 644 etc/yandex-browser
+	vinstall snap/${_snap_dir}/chromium-ffmpeg/libffmpeg.so 755 \
+		usr/lib/ffmpeg-plugin-browser
 }
