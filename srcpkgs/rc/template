@@ -9,6 +9,8 @@ configure_args="ac_cv_sys_restartable_syscalls=no
 hostmakedepends="automake"
 makedepends="$(vopt_if readline readline-devel)
  $(vopt_if libedit libedit-devel)"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Alternative implementation of the plan 9 rc shell"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="Zlib"
