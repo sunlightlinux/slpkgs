@@ -1,7 +1,7 @@
 # Template file for 'freerdp'
 pkgname=freerdp
 version=3.35.0
-revision=1
+revision=2
 build_style=cmake
 build_helper=qemu
 configure_args="-Wno-dev -DCMAKE_BUILD_TYPE=Release
@@ -148,4 +148,11 @@ freerdp-server_package() {
 		vmove usr/share/man/man1/freerdp-proxy3.1
 		vmove usr/share/man/man1/freerdp-shadow-cli3.1
 	}
+}
+
+# sdl_utils.cpp names four SDL events, for its debug output only, when SDL is
+# at least 3.4.22; SDL 3.4.22 does not have them, they are newer.
+post_patch() {
+	vsed -i client/SDL/SDL3/sdl_utils.cpp \
+		-e 's/SDL_VERSION_ATLEAST(3, 4, 22)/SDL_VERSION_ATLEAST(3, 5, 0)/'
 }
