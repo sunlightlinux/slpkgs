@@ -1,7 +1,7 @@
 # Template file for 'eww'
 pkgname=eww
 version=0.6.0
-revision=1
+revision=2
 build_style=cargo
 build_helper="qemu"
 make_install_args="--path=crates/eww"
