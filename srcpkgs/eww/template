@@ -23,3 +23,8 @@ post_install() {
 		vcompletion "eww.$sh" "$sh"
 	done
 }
+
+# time 0.3.34 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.34 --precise 0.3.36
+}
