@@ -3,6 +3,8 @@ pkgname=unclutter
 version=8
 revision=5
 makedepends="libX11-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Small program for hiding the mouse cursor"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="Public Domain"
