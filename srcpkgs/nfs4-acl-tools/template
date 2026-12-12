@@ -1,7 +1,7 @@
 # Template file for 'nfs4-acl-tools'
 pkgname=nfs4-acl-tools
 version=0.3.7
-revision=1
+revision=2
 build_style=gnu-configure
 hostmakedepends="automake autoconf libtool"
 makedepends="attr-devel"

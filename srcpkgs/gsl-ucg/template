@@ -1,7 +1,7 @@
 # Template file for 'gsl-ucg'
 pkgname=gsl-ucg
 version=4.1.5
-revision=2
+revision=3
 build_wrksrc="src"
 build_style=gnu-makefile
 makedepends="pcre-devel libxcrypt-devel"

@@ -1,7 +1,7 @@
 # Template file for 'libdom'
 pkgname=libdom
 version=0.4.2
-revision=1
+revision=2
 hostmakedepends="pkg-config perl netsurf-buildsystem"
 makedepends="expat-devel libparserutils-devel libwapcaplet-devel libhubbub-devel"
 # gcc 14 turns calloc-transposed-args into an error under -Werror
