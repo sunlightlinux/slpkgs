@@ -1,7 +1,7 @@
 # Template file for 'opensmtpd-extras'
 pkgname=opensmtpd-extras
 version=6.7.1
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--with-table-passwd --with-table-ldap --with-table-mysql
  --with-table-postgres --with-table-socketmap --with-table-sqlite"
