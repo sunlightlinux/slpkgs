@@ -1,6 +1,9 @@
 #!/bin/sh
-# Void's runit run script, with its conf moved to /etc/conf.d.
+# Void's runit run script, with its conf moved to /etc/conf.d, and without
+# its -n: bluetoothd stays in the foreground either way, and all -n adds is a
+# copy of every syslog message on stderr (LOG_PERROR), which put each line in
+# the journal twice. BlueZ's own systemd unit runs it without.
 set -u
 OPTS=
 [ -r /etc/conf.d/bluetoothd ] && . /etc/conf.d/bluetoothd
-exec /usr/libexec/bluetooth/bluetoothd -n ${OPTS}
+exec /usr/libexec/bluetooth/bluetoothd ${OPTS}
