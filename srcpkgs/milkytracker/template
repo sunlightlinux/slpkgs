@@ -1,7 +1,7 @@
 # Template file for 'milkytracker'
 pkgname=milkytracker
 version=1.05.01
-revision=1
+revision=2
 build_style=cmake
 hostmakedepends="pkg-config"
 makedepends="SDL2-devel zlib-devel jack-devel alsa-lib-devel rtmidi-devel"
