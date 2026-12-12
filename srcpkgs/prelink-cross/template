@@ -9,6 +9,8 @@ makedepends="elfutils-devel binutils-devel"
 case $XBPS_TARGET_MACHINE in
 	*-musl) makedepends+=" argp-standalone"; LDFLAGS+=" -largp" ;;
 esac
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Prelink from the yocto project"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
