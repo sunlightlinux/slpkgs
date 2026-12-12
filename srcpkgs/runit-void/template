@@ -1,7 +1,7 @@
 # Template file for 'runit-void'
 pkgname=runit-void
 version=20250212
-revision=4
+revision=5
 build_style=gnu-makefile
 depends="virtual?awk procps-ng runit"
 short_desc="Void Linux runit scripts"
@@ -27,9 +27,22 @@ make_dirs="
  /etc/zzz.d/suspend 0755 root root
  /etc/zzz.d/resume 0755 root root"
 
+# Sunlight: /usr/bin/init and the shutdown family are the "init" group
+# of xbps-alternatives, which slinit-services provides too. slinit is
+# Sunlight's init; installed after it, runit-void does not take the
+# group (see INSTALL.msg).
 alternatives="
  logger:logger:/usr/bin/vlogger
- logger:/usr/share/man/man1/logger.1:/usr/share/man/man8/vlogger.8"
+ logger:/usr/share/man/man1/logger.1:/usr/share/man/man8/vlogger.8
+ init:init:/usr/bin/runit-init
+ init:/usr/bin/halt:/usr/libexec/runit-void/halt
+ init:/usr/bin/poweroff:/usr/libexec/runit-void/halt
+ init:/usr/bin/reboot:/usr/libexec/runit-void/halt
+ init:/usr/bin/shutdown:/usr/libexec/runit-void/shutdown
+ init:/usr/share/man/man8/halt.8:/usr/share/man/man8/runit-void-halt.8
+ init:/usr/share/man/man8/poweroff.8:/usr/share/man/man8/runit-void-halt.8
+ init:/usr/share/man/man8/reboot.8:/usr/share/man/man8/runit-void-halt.8
+ init:/usr/share/man/man8/shutdown.8:/usr/share/man/man8/runit-void-shutdown.8"
 
 post_install() {
 	vmkdir usr/bin
@@ -42,7 +55,17 @@ post_install() {
 	rm -f ${DESTDIR}/etc/runit/runsvdir/current
 	rm -rf ${DESTDIR}/etc/runit/runsvdir/default
 	rm -rf ${DESTDIR}/etc/runit/runsvdir/single
-	ln -s runit-init ${DESTDIR}/usr/bin/init
+	# Sunlight: under their own names, for the "init" alternatives group
+	vmkdir usr/libexec/runit-void
+	mv ${DESTDIR}/usr/bin/halt ${DESTDIR}/usr/bin/shutdown \
+		${DESTDIR}/usr/libexec/runit-void
+	rm -f ${DESTDIR}/usr/bin/poweroff ${DESTDIR}/usr/bin/reboot
+	mv ${DESTDIR}/usr/share/man/man8/halt.8 \
+		${DESTDIR}/usr/share/man/man8/runit-void-halt.8
+	mv ${DESTDIR}/usr/share/man/man8/shutdown.8 \
+		${DESTDIR}/usr/share/man/man8/runit-void-shutdown.8
+	rm -f ${DESTDIR}/usr/share/man/man8/poweroff.8 \
+		${DESTDIR}/usr/share/man/man8/reboot.8
 }
 
 runit-void-apparmor_package() {
