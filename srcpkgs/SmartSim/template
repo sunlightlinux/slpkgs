@@ -5,6 +5,10 @@ revision=1
 build_style=gnu-configure
 hostmakedepends="pkg-config tar"
 makedepends="libglib-devel gtk+3-devel librsvg-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code; it also uses
+# libm without linking it
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
+LDFLAGS="-Wl,--no-as-needed -lm"
 short_desc="Digital logic circuit design and simulation"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-3.0-or-later"
