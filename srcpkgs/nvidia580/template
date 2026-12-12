@@ -4,7 +4,7 @@ _desc="NVIDIA drivers for linux"
 
 pkgname=nvidia580
 version=580.196.11
-revision=2
+revision=3
 maintainer="Andrew Benson <abenson+void@gmail.com>"
 license="custom:NVIDIA Proprietary"
 homepage="https://www.nvidia.com/en-us/drivers/unix/"
@@ -276,6 +276,13 @@ do_install() {
 		blacklist nova_drm
 	END
 	chmod 644 ${DESTDIR}/usr/lib/modprobe.d/nvidia.conf
+	# Sunlight: blacklisted, nouveau is still put in a host-only initramfs
+	# by dracut, which matches it to the card, with all its GSP firmware:
+	# ~100 MB of a 220 MB image on an RTX 3060 laptop, never loaded.
+	vmkdir usr/lib/dracut/dracut.conf.d
+	echo 'omit_drivers+=" nouveau nova_core nova_drm "' \
+		> ${DESTDIR}/usr/lib/dracut/dracut.conf.d/90-nvidia.conf
+	chmod 644 ${DESTDIR}/usr/lib/dracut/dracut.conf.d/90-nvidia.conf
 
 	# License and documentation
 	vlicense LICENSE
@@ -339,6 +346,7 @@ nvidia580-dkms_package() {
 	pkg_install() {
 		vmove usr/src
 		vmove usr/lib/modprobe.d
+		vmove usr/lib/dracut
 	}
 }
 
