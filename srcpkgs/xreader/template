@@ -6,7 +6,7 @@ build_style=meson
 build_helper="gir"
 configure_args="-Dintrospection=$(vopt_if gir true false) -Dthumbnailer=false
  -Dpixbuf=true -Dcomics=true -Ddjvu=true"
-hostmakedepends="mathjax2 pkg-config gettext itstool glib-devel"
+hostmakedepends="mathjax2 pkg-config gettext itstool glib-devel intltool"
 makedepends="djvulibre-devel libSM-devel libgxps-devel libsecret-devel
  libspectre-devel poppler-glib-devel libwebkit2gtk41-devel xapps-devel
  gdk-pixbuf-devel cairo-devel atk-devel libglib-devel gtk+3-devel
