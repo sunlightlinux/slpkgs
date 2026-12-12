@@ -18,3 +18,8 @@ checksum=e08da881721cafa00ecd772eaef6b99fd37d068cb703eeb532de0ed1ea0136d9
 post_install() {
 	vlicense LICENSE
 }
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0043
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0043 *OLD *)/Id"
+}
