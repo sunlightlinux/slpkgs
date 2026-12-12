@@ -1,4 +1,4 @@
-# bluetoothd -- the Bluetooth daemon (bluez), in the foreground (-n).
+# bluetoothd -- the Bluetooth daemon (bluez), in the foreground.
 # Not started by default; enable with: slinitctl enable bluetoothd
 # Options: OPTS in /etc/conf.d/bluetoothd.
 type = process
