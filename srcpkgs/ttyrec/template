@@ -2,6 +2,8 @@
 pkgname=ttyrec
 version=1.0.8
 revision=6
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Record and playback activity on a tty"
 maintainer="Enno Boland <gottox@voidlinux.org>"
 license="BSD-4-Clause-UC"
