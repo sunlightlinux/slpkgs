@@ -7,6 +7,8 @@ hostmakedepends="qt5-qmake qt5-host-tools"
 makedepends="qt5-devel liblz4-devel liblzma-devel lzo-devel libzstd-devel
  libgcrypt-devel e2fsprogs-devel attr-devel"
 depends="fsarchiver"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Program to save/restore partitions, folders and MBR/GPT"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-only"
