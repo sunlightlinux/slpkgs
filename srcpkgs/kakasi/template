@@ -4,6 +4,8 @@ version=2.3.6
 revision=2
 build_style=gnu-configure
 hostmakedepends="automake libtool gettext-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="Tool to convert Kanji characters to Hiragana, Katakana or Romaji"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
