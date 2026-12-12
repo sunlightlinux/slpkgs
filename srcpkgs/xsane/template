@@ -1,7 +1,7 @@
 # Template file for 'xsane'
 pkgname=xsane
 version=0.999
-revision=7
+revision=8
 build_style="gnu-configure"
 configure_args="--disable-gimp"
 hostmakedepends="automake autoconf-archive pkg-config gettext"

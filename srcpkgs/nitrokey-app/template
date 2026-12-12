@@ -1,7 +1,7 @@
 # Template file for 'nitrokey-app'
 pkgname=nitrokey-app
 version=1.4.2
-revision=1
+revision=2
 build_style=cmake
 hostmakedepends="pkg-config qt5-host-tools qt5-qmake"
 makedepends="bash-completion cppcodec libnitrokey-devel qt5-devel qt5-tools-devel qt5-svg-devel"
