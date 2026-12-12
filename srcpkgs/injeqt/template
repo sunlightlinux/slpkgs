@@ -24,3 +24,8 @@ injeqt-devel_package() {
 		vmove "usr/lib/*.so"
 	}
 }
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0020
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0020 *OLD *)/Id"
+}
