@@ -1,6 +1,9 @@
 #!/bin/sh
-# Void's runit run script, with its conf moved to /etc/conf.d.
+# Void's runit run script, with its conf moved to /etc/conf.d, and without
+# its default -l (log every event): that was six lines in the journal for each
+# press of a volume key and each headphone plug, on a desktop that acts on
+# them itself. To see the events again, OPTS=-l in /etc/conf.d/acpid.
 set -u
 OPTS=
 [ -r /etc/conf.d/acpid ] && . /etc/conf.d/acpid
-exec /usr/bin/acpid -f ${OPTS:=-l}
+exec /usr/bin/acpid -f ${OPTS}
