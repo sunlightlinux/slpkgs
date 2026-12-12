@@ -1,0 +1,7 @@
+# Read by the yandex-browser launcher before it starts the browser.
+#
+# The libffmpeg.so of ffmpeg-plugin-browser lacks avcodec_version, so the
+# version check of yandex-browser's find_ffmpeg rejects it; name it here
+# instead. The launcher keeps these when find_ffmpeg fails.
+export FOUND_FFMPEG=1
+export THE_BEST_FFMPEG_LIBRARY=/usr/lib/ffmpeg-plugin-browser/libffmpeg.so
