@@ -14,7 +14,8 @@ distfiles="${SOURCEFORGE_SITE}/trn/trn${version%%.*}/trn-${version/test/-test}.t
 checksum=9ab0430244903ad86ed74fcc2fdc39dc043d23968888e071313050a967b8a6ff
 nocross="sh: ./try: cannot execute binary file: Exec format error"
 
-CFLAGS="-Wno-implicit-int -fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-Wno-implicit-int -fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
 post_extract() {
 	sed -i 's/pipe2/pipetwo/g' filter.c
