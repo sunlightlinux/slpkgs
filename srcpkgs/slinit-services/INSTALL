@@ -1,0 +1,15 @@
+# The "init" alternatives group (see the template). Updated from a
+# version before it, in the same transaction as slinit: when this
+# package is unpacked first, its group makes halt, poweroff, reboot
+# and shutdown, and slinit, unpacked after it, removes them as files
+# it no longer has. Configuring comes after every package is unpacked:
+# what is missing then is made again. A link that is there, slinit's
+# or runit-void's, is left alone.
+case "${ACTION}" in
+post)
+	[ -e usr/bin/init ] || [ -L usr/bin/init ] || ln -s slinit usr/bin/init
+	for f in halt poweroff reboot shutdown; do
+		[ -e usr/bin/$f ] || [ -L usr/bin/$f ] || ln -s slinit-shutdown usr/bin/$f
+	done
+	;;
+esac
