@@ -6,6 +6,8 @@ build_style=gnu-makefile
 make_build_target="compile"
 hostmakedepends="unzip pkg-config asciidoc dos2unix gettext rsync which"
 makedepends="gtkmm-devel freealut-devel"
+# gcc 14 no longer pulls in <cstdint> implicitly
+CXXFLAGS="-include cstdint"
 short_desc="Free implementation of the card game Doppelkopf"
 maintainer="Michael Straube <straubem@gmx.de>"
 homepage="http://free-doko.sourceforge.net/en/FreeDoko.html"
