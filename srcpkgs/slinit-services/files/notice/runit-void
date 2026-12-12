@@ -1,0 +1,12 @@
+Sunlight Linux boots with slinit, its default init, optimized for this
+system. runit-void is an optional alternative.
+
+Installing it does NOT change the init: slinit-services keeps the
+"init" alternatives group (/usr/bin/init, halt, poweroff, reboot,
+shutdown). To boot with runit instead, on purpose:
+
+    xbps-alternatives -s runit-void -g init
+
+and back to slinit with:
+
+    xbps-alternatives -s slinit-services -g init
