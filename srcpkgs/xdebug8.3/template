@@ -6,6 +6,8 @@ build_style=gnu-configure
 configure_args="--with-php-config=/usr/bin/php-config8.3"
 hostmakedepends="autoconf php8.3-devel"
 makedepends="php8.3-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="PHP debugging extension"
 maintainer="Joel Beckmeyer <joel@beckmeyer.us>"
 license="PHP-3.0"
