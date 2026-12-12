@@ -13,7 +13,8 @@ distfiles="http://ibiblio.org/pub/linux/apps/financial/spreadsheet/sc-${version}
  https://launchpadlibrarian.net/1281150/sc_${version}-2.diff.gz"
 checksum="1997a00b6d82d189b65f6fd2a856a34992abc99e50d9ec463bbf1afb750d1765
  37116b9619790564650c4090b4a6264c08aa59fa1e24c63ca073011cd70507cb"
-CFLAGS='-DSYSV3'
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-DSYSV3 -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 skip_extraction="sc_${version}-2.diff.gz"
 
 post_extract() {
