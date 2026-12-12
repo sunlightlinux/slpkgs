@@ -5,6 +5,8 @@ revision=3
 build_style=gnu-configure
 hostmakedepends="gwenhywfar-devel pkg-config"
 makedepends="gwenhywfar-devel pcsclite-devel zlib-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="Library for easy access to chip cards via chipcard readers"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="LGPL-2.1-only"
