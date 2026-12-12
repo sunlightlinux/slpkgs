@@ -10,3 +10,7 @@ shutdown). To boot with runit instead, on purpose:
 and back to slinit with:
 
     xbps-alternatives -s slinit-services -g init
+
+After a switch, reboot and halt are already the other init's: restart
+with the init that runs, "slinit-shutdown -r" under slinit, "runit-init 6"
+under runit.
