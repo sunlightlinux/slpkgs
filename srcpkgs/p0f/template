@@ -3,6 +3,8 @@ pkgname=p0f
 version=3.09b
 revision=4
 makedepends="libpcap-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Passive OS fingerprinting tool"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="LGPL-2.1-only"
