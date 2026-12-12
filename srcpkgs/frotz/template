@@ -13,7 +13,8 @@ homepage="http://frotz.sourceforge.net/"
 distfiles="https://github.com/DavidGriffith/frotz/archive/${version}.tar.gz"
 checksum=dbb5eb3bc95275dcb984c4bdbaea58bc1f1b085b20092ce6e86d9f0bf3ba858f
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 pre_build() {
 	sed -i Makefile \
