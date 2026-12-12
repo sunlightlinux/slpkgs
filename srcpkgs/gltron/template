@@ -1,7 +1,7 @@
 # Template file for 'gltron'
 pkgname=gltron
 version=0.70
-revision=2
+revision=3
 build_style=gnu-configure
 configure_args="--enable-warn=off"
 makedepends="glu-devel SDL_sound-devel smpeg-devel libpng-devel libogg-devel
