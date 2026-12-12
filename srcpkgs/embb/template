@@ -35,3 +35,9 @@ embb-doc_package() {
 		vmove usr/share/doc
 	}
 }
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0053 CMP0054
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0053 *OLD *)/Id"
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0054 *OLD *)/Id"
+}
