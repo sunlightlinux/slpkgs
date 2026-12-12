@@ -6,6 +6,8 @@ build_style=cmake
 configure_args="-DUSE_XCB=ON"
 hostmakedepends="pkg-config"
 makedepends="xcb-util-wm-devel xcb-util-keysyms-devel"
+# gcc 14 no longer pulls in <cstdint> implicitly
+CXXFLAGS="-include cstdint"
 short_desc="X11 application launcher with tab-completion, history, and bookmarks"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-2-Clause"
