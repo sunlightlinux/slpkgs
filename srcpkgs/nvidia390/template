@@ -4,7 +4,7 @@ _desc="NVIDIA drivers (GeForce 400, 500 series)"
 
 pkgname=nvidia390
 version=390.157
-revision=7
+revision=8
 maintainer="Andrew Benson <abenson+void@gmail.com>"
 license="custom:NVIDIA Proprietary"
 homepage="https://www.nvidia.com/en-us/drivers/unix/"
@@ -216,6 +216,13 @@ do_install() {
 	vmkdir usr/lib/modprobe.d
 	echo "blacklist nouveau" > ${DESTDIR}/usr/lib/modprobe.d/nvidia.conf
 	chmod 644 ${DESTDIR}/usr/lib/modprobe.d/nvidia.conf
+	# Sunlight: blacklisted, nouveau is still put in a host-only initramfs
+	# by dracut, which matches it to the card, with all its GSP firmware:
+	# ~100 MB of a 220 MB image on an RTX 3060 laptop, never loaded.
+	vmkdir usr/lib/dracut/dracut.conf.d
+	echo 'omit_drivers+=" nouveau nova_core nova_drm "' \
+		> ${DESTDIR}/usr/lib/dracut/dracut.conf.d/90-nvidia.conf
+	chmod 644 ${DESTDIR}/usr/lib/dracut/dracut.conf.d/90-nvidia.conf
 
 	vmkdir /usr/share/X11/xorg.conf.d/
 	vinstall ${XBPS_SRCPKGDIR}/nvidia/files/nvidia-drm-outputclass.conf \
@@ -246,6 +253,7 @@ nvidia390-dkms_package() {
 	pkg_install() {
 		vmove usr/src
 		vmove usr/lib/modprobe.d
+		vmove usr/lib/dracut
 	}
 }
 nvidia390-opencl_package() {
