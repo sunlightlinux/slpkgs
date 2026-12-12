@@ -1,7 +1,7 @@
 # Template file for 'fsv'
 pkgname=fsv
 version=0.9.1
-revision=2
+revision=3
 _distver="${version%.*}-${version##*.}"
 build_style=gnu-configure
 hostmakedepends="automake gettext-devel libtool pkg-config"

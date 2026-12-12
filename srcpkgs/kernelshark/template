@@ -3,7 +3,7 @@ pkgname=kernelshark
 reverts="2.9.1_1 2.9_1 2.8.3_2 2.8.3_1 2.8.2_1 2.8.1_1 2.7_2 2.7_1 2.6.2_1 2.6.1_1
  2.6_1 2.5.3_3 2.5.3_2 2.5.3_1 2.5.1_1 2.5_1 2.4_1"
 version=2.1.1
-revision=1
+revision=2
 build_style=cmake
 # It's PKG_CONGIG_DIR not PKG_CONFIG_DIR
 configure_args="-D_INSTALL_PREFIX=/usr -D_LIBDIR=/usr/lib$XBPS_TARGET_WORDSIZE
