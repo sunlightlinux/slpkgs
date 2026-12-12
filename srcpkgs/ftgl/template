@@ -8,6 +8,8 @@ build_style=gnu-configure
 configure_args="--disable-static FT2_CONFIG=${XBPS_CROSS_BASE}/usr/bin/freetype-config"
 hostmakedepends="pkg-config"
 makedepends="freetype-devel zlib-devel glu-devel"
+# gcc 14 rejects the unsigned char* to char* conversion
+CXXFLAGS="-fpermissive"
 short_desc="OpenGL library to use arbitrary fonts"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT-advertising"
