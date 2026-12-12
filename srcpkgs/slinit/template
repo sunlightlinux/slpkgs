@@ -1,7 +1,7 @@
 # Template file for 'slinit'
 pkgname=slinit
 version=4.17.0
-revision=1
+revision=2
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
 go_package="
@@ -195,16 +195,10 @@ post_install() {
 	# when slinit-services' misc applies sysctl.d.
 	vinstall "${FILESDIR}/50-coredump.conf" 644 usr/lib/sysctl.d
 
-	# Shutdown-family entry points: `halt`, `reboot`, `poweroff`,
-	# `shutdown`. slinit-shutdown dispatches by basename(argv[0])
-	# so one binary + N symlinks covers the whole surface. Only
-	# install into /usr/bin — Void's usrmerge policy has /sbin
-	# as a real symlink to usr/bin at rootfs level (verified on
-	# sunlight-os), so both PATH entries resolve to the same
-	# inode. pkglint enforces the "no /sbin in packages" rule.
-	for _sd in halt reboot poweroff shutdown; do
-		ln -sf slinit-shutdown "${DESTDIR}/usr/bin/${_sd}"
-	done
+	# halt, reboot, poweroff and shutdown are slinit-shutdown under those
+	# names (it dispatches on basename(argv[0])). The links are not made
+	# here: slinit-services provides them, with /usr/bin/init, as the
+	# "init" group of xbps-alternatives, which runit-void provides too.
 }
 
 slinit-loginctl_package() {
