@@ -1,7 +1,7 @@
 # Template file for 'cnijfilter2'
 pkgname=cnijfilter2
 version=6.81
-revision=1
+revision=2
 _uprevision=-1
 archs="i686 x86_64 aarch64"
 build_style=gnu-configure
@@ -16,7 +16,8 @@ distfiles="https://gdlp01.c-wss.com/gds/4/0100012534/01/${pkgname}-source-${vers
 checksum=a75716fc9b2823ed61bda09bd720e188f0cb309c012e975a89815738ae71bb1b
 repository=nonfree
 
-CFLAGS="-fcommon"
+# gcc 14 defaults to C23, where bool is a keyword: the sources typedef it
+CFLAGS="-fcommon -std=gnu17"
 
 do_configure() {
 	local _libs="-L../../com/libs_bin_${XBPS_TARGET_MACHINE}"
