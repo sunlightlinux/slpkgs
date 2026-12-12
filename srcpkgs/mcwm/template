@@ -1,7 +1,7 @@
 # Template file for 'mcwm'
 pkgname=mcwm
 version=20130209.2
-revision=7
+revision=8
 build_style=gnu-makefile
 makedepends="libxcb-devel xcb-proto xcb-util-devel xcb-util-keysyms-devel xcb-util-wm-devel"
 # gcc 14 and C23 (autoconf 2.73) reject this old code
