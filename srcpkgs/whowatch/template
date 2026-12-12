@@ -1,7 +1,7 @@
 # Template file for 'whowatch'
 pkgname=whowatch
 version=1.8.6
-revision=1
+revision=2
 build_style=gnu-configure
 hostmakedepends="automake"
 makedepends="ncurses-devel"
