@@ -20,7 +20,8 @@ conf_files="/etc/*.conf"
 conflicts="tigervnc>=0"
 
 # Need this to make <sys/socket.h> define struct ucred with musl
-CFLAGS="-D_GNU_SOURCE"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-D_GNU_SOURCE -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
 if [ "$CROSS_BUILD" ]; then
 	makedepends+=" openjdk17"
