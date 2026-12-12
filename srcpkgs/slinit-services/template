@@ -1,24 +1,39 @@
 # Template file for 'slinit-services'
 pkgname=slinit-services
 version=20261108
-revision=17
+revision=18
 short_desc="Core boot services for slinit as PID 1"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="Apache-2.0, CC0-1.0"
 homepage="https://github.com/sunlightlinux/slinit"
-depends="slinit>=4.8.0 eudev kmod util-linux coreutils kbd iproute2 dhcpcd>=10.5.2_2 virtual?awk dbus"
-conflicts="runit-void sunlight-slinit-services"
+depends="slinit>=4.17.0_2 eudev kmod util-linux coreutils kbd iproute2 dhcpcd>=10.5.2_2 virtual?awk dbus"
+conflicts="sunlight-slinit-services"
 conf_files="/etc/slinit/shutdown-hook /etc/conf.d/getty"
 make_dirs="/etc/slinit.d/boot.d 0755 root root"
+alternatives="
+ init:init:/usr/bin/slinit
+ init:halt:/usr/bin/slinit-shutdown
+ init:poweroff:/usr/bin/slinit-shutdown
+ init:reboot:/usr/bin/slinit-shutdown
+ init:shutdown:/usr/bin/slinit-shutdown"
 
 # The equivalent of runit-void for slinit: the services that take a
-# machine from kernel to login prompt. It replaces runit-void rather
-# than sitting beside it. Both would own /usr/bin/init and the shutdown
-# family (halt, poweroff, reboot, shutdown), and xbps only notices that
-# when both arrive in one transaction -- installed one after the other,
-# the later one silently overwrites the earlier, and the next update of
-# either flips them back. conflicts= makes the clash an error instead.
+# machine from kernel to login prompt. /usr/bin/init and the shutdown
+# family (halt, poweroff, reboot, shutdown) are the "init" group of
+# xbps-alternatives, which runit-void provides as well, so the two can
+# be installed together. The first package installed that provides a
+# group keeps it: on Sunlight that is this one, and installing
+# runit-void later does not change what boots. Switching is a choice
+# made on purpose: xbps-alternatives -s runit-void -g init (and back
+# with -s slinit-services). slinit stays the default init of Sunlight.
 # A Sunlight base without runit is sunlight-base.
+#
+# INSTALL makes again the links of the group that slinit's update
+# removed, on the update from a version before the group.
+#
+# notice/runit-void is what "slxbps install" prints before a
+# transaction that brings runit-void, so that nobody installs it
+# thinking it replaces slinit.
 #
 # It also conflicts with sunlight-slinit-services, the older package
 # this one replaced, now gone from the tree. That package shipped boot,
@@ -68,6 +83,5 @@ do_install() {
 	vinstall ${FILESDIR}/getty.conf 644 etc/conf.d getty
 	vinstall ${FILESDIR}/dracut.conf 644 usr/lib/dracut/dracut.conf.d \
 		10-slinit-services.conf
-	vmkdir usr/bin
-	ln -s slinit ${DESTDIR}/usr/bin/init
+	vinstall ${FILESDIR}/notice/runit-void 644 usr/share/slxbps/notices
 }
