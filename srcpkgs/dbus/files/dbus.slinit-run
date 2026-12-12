@@ -6,4 +6,16 @@ install -m755 -o dbus -g dbus -d /run/dbus
 [ -s /etc/machine-id ] || dbus-uuidgen --ensure=/etc/machine-id
 mkdir -p /var/lib/dbus
 [ -e /var/lib/dbus/machine-id ] || ln -sf /etc/machine-id /var/lib/dbus/machine-id
-exec dbus-daemon --system --nofork --nopidfile --print-address=3
+# The services the bus activates inherit its environment, and slinit gives a
+# service no locale: every Qt helper the bus started (powerdevil, kded) warned
+# that locale "C" is not UTF-8.
+if [ -r /etc/locale.conf ]; then
+	set -a
+	. /etc/locale.conf
+	set +a
+fi
+# --syslog-only, as in dbus's own systemd unit: in the foreground the daemon
+# writes each message to stderr as well as to syslog, and both reach the
+# journal, so every line was there twice ("dbus-daemon[N]: ..." and
+# "dbus[N]: dbus-daemon[N]: ...").
+exec dbus-daemon --system --nofork --nopidfile --syslog-only --print-address=3
