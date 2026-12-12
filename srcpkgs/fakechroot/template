@@ -6,6 +6,8 @@ archs="~*-musl"
 build_style=gnu-configure
 configure_args="--disable-static --sbindir=/usr/bin"
 conf_files="/etc/$pkgname/*"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="Gives a fake chroot environment"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="LGPL-2.1"
