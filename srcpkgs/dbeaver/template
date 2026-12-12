@@ -1,7 +1,7 @@
 # Template file for 'dbeaver'
 pkgname=dbeaver
 version=26.3.0
-revision=1
+revision=2
 # the build downloads binaries linked to glibc
 archs="x86_64 aarch64"
 build_wrksrc="dbeaver"
@@ -16,7 +16,7 @@ distfiles="https://github.com/dbeaver/dbeaver/archive/refs/tags/${version}.tar.g
  https://github.com/dbeaver/dbeaver-common/archive/refs/tags/${version}.tar.gz>dbeaver-common-${version}.tar.gz
  https://github.com/dbeaver/dbeaver-jdbc-libsql/archive/refs/tags/${version}.tar.gz>dbeaver-jdbc-libsql-${version}.tar.gz
  https://github.com/dbeaver/datadam-api/archive/refs/tags/${version}.tar.gz>datadam-api-${version}.tar.gz"
-checksum="08c5a246294d179ec13671652ea9affb2b04dcfe58ad2ad99b15cf576830262e
+checksum="15ca2e3421a884f8d5efafd6aef25b8bd49f285735ef3f6926231d2289548b92
  916a235477681f58c02e8c0da18bd92119b5dc03b53d946a29e15d79cf7df638
  b3633a6dc60b427fc11c36613bd4589e448b82e7696e5fe080bddda12edcbee3
  77da9df792fd0303e77921966d20174e691ea450504e866901208d422987c350"
