@@ -1,7 +1,7 @@
 # Template file for 'php8.5-mongodb'
 pkgname=php8.5-mongodb
 version=2.3.1
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--with-php-config=/usr/bin/php-config8.5"
 hostmakedepends="php8.5-devel autoconf pkg-config"

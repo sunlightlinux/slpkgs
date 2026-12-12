@@ -1,7 +1,7 @@
 # Template file for 'embb'
 pkgname=embb
 version=1.0.0
-revision=3
+revision=4
 build_style=cmake
 configure_args="-DUSE_C11_AND_CXX11=ON -DBUILD_SHARED_LIBS=ON
  -DBUILD_TESTS=OFF -DINSTALL_PREFIX=/usr"
