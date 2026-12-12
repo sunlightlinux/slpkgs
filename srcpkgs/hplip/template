@@ -2,7 +2,7 @@
 # When possible, keep this package in sync with hplip-plugin
 pkgname=hplip
 version=3.26.10
-revision=1
+revision=2
 build_style=gnu-configure
 pycompile_dirs="usr/share/hplip"
 configure_args="
@@ -37,7 +37,9 @@ distfiles="${SOURCEFORGE_SITE}/hplip/hplip/${version}/hplip-${version}.tar.gz"
 checksum=55ddf24e22d3050bbbfd95ffd797c20f83d6e962bb40157b3e07a35d9e5eec45
 
 CFLAGS="-I${XBPS_CROSS_BASE}/${py3_inc} \
- -I${XBPS_CROSS_BASE}/usr/include/libusb-1.0 -fpermissive"
+ -I${XBPS_CROSS_BASE}/usr/include/libusb-1.0 -fpermissive -std=gnu17"
+# -std=gnu17: the sources declare functions with an empty parameter list
+# and call them with arguments, which C23 rejects.
 
 pre_configure() {
 	export AUTOMAKE='automake --foreign'
