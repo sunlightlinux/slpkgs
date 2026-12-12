@@ -4,6 +4,8 @@ version=1.20.0
 revision=1
 build_style=gnu-configure
 hostmakedepends="automake"
+# gcc 14 no longer pulls in <cstdint> implicitly
+CXXFLAGS="-include cstdint"
 short_desc="Drive Trust Alliance Self Encrypting Drive Utility"
 maintainer="Jack Culhane <jackculhane@gmail.com>"
 license="GPL-3.0-or-later"
