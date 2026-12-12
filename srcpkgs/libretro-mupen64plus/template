@@ -23,7 +23,8 @@ case "$XBPS_TARGET_MACHINE" in
 	aarch64*) build_options_default="gles";;
 esac
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 do_build() {
 	local _args
