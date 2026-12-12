@@ -7,6 +7,8 @@ hostmakedepends="automake intltool pkg-config glib-devel gtk+3-devel gettext-dev
 makedepends="gtksourceview-devel glib-devel gtk+3-devel poppler-glib-devel
  gtkspell3-devel gettext-devel texlive-devel"
 depends="virtual?tex"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="Simple LaTeX editor"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
