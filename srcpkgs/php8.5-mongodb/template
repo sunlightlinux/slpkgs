@@ -7,6 +7,8 @@ configure_args="--with-php-config=/usr/bin/php-config8.5"
 hostmakedepends="php8.5-devel autoconf pkg-config"
 makedepends="php8.5-devel pcre2-devel openssl-devel"
 depends="php8.5"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Official MongoDB PHP driver"
 maintainer="Joel Beckmeyer <joel@beckmeyer.us>"
 license="Apache-2.0"
