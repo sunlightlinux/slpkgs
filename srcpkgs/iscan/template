@@ -1,13 +1,14 @@
 # Template file for 'iscan'
 pkgname=iscan
 version=2.30.4
-revision=1
+revision=2
 _srcrev=2
 archs="i686 x86_64"
 build_style=gnu-configure
-configure_args="--enable-frontend --enable-jpeg --enable-tiff --enable-png --enable-gimp"
+# The GIMP plug-in is for GIMP 2 (gimp-2.0); GIMP 3 has another API.
+configure_args="--enable-frontend --enable-jpeg --enable-tiff --enable-png --disable-gimp"
 hostmakedepends="pkg-config"
-makedepends="gtk+-devel gimp-devel libxml2-devel libjpeg-turbo-devel tiff-devel libltdl-devel libpng-devel sane-devel libusb-devel"
+makedepends="gtk+-devel libxml2-devel libjpeg-turbo-devel tiff-devel libltdl-devel libpng-devel sane-devel libusb-devel"
 depends="sane-epkowa"
 short_desc="EPSON Image Scan! front-end"
 maintainer="Orphaned <orphan@voidlinux.org>"
@@ -25,8 +26,6 @@ post_configure() {
 
 post_install() {
 	vlicense non-free/COPYING.EPSON.en.txt
-	vmkdir usr/lib/gimp/2.0/plug-ins
-	ln -s /usr/bin/iscan ${DESTDIR}/usr/lib/gimp/2.0/plug-ins
 	vinstall iscan.desktop 644 usr/share/applications
 	vdoc "${FILESDIR}/README.voidlinux"
 }
