@@ -6,6 +6,8 @@ _githash=514c6c70e97a296d5d79ce5e8cb3cc34ae833851
 build_style=gnu-configure
 hostmakedepends="automake pkg-config"
 makedepends="libX11-devel libXext-devel libXtst-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Use mouse and keyboard from X display on another"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="custom:x2x"
