@@ -13,6 +13,8 @@ makedepends="pam-devel elogind-devel upower-devel ibus-devel polkit-devel
  gsettings-desktop-schemas-devel libXxf86vm-devel"
 depends="gnome-bluetooth gnome-session gnome-settings-daemon
  gnome-panel gnome-themes-extra metacity"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="GNOME session with similar user experience to the GNOME 2.x series"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-3.0-or-later"
