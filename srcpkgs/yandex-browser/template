@@ -1,0 +1,41 @@
+# Template file for 'yandex-browser'
+pkgname=yandex-browser
+version=26.11.1.1112
+revision=1
+_channel=stable
+archs="x86_64"
+depends="gtk+3 xdg-utils"
+short_desc="Web browser from Yandex based on Chromium"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="custom:yandex-browser"
+homepage="https://browser.yandex.com/"
+distfiles="https://repo.yandex.ru/yandex-browser/rpm/${_channel}/x86_64/yandex-browser-${_channel}-${version}-1.x86_64.rpm"
+checksum=f9787cc4f5b60f13b739f3a3fc304912339bb6e5854ce2802532b0a34ed699e3
+skiprdeps="/opt/yandex/browser/libqt5_shim.so /opt/yandex/browser/libqt6_shim.so"
+repository=nonfree
+restricted=yes
+nostrip=yes
+
+do_install() {
+	vcopy etc /
+	vcopy opt /
+	vcopy usr /
+
+	# Install the icons
+	for size in 16 24 32 48 64 128 256; do
+		vinstall ${DESTDIR}/opt/yandex/browser/product_logo_${size}.png 644 \
+			usr/share/icons/hicolor/${size}x${size}/apps yandex-browser.png
+		rm ${DESTDIR}/opt/yandex/browser/product_logo_${size}.png
+	done
+
+	# The daily cron job adds yum/zypper repositories and keys
+	rm -rf ${DESTDIR}/etc/cron.daily
+
+	# A hard link in the rpm, lost on extraction
+	ln -s /opt/yandex/browser/yandex-browser ${DESTDIR}/usr/bin/yandex-browser
+
+	# The setuid sandbox, as in the rpm (used where user namespaces are off)
+	chmod 4755 ${DESTDIR}/opt/yandex/browser/yandex_browser-sandbox
+
+	vlicense ${FILESDIR}/LICENSE
+}
