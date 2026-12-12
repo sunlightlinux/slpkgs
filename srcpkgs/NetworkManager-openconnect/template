@@ -1,7 +1,7 @@
 # Template file for 'NetworkManager-openconnect'
 pkgname=NetworkManager-openconnect
 version=1.2.10
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--disable-static --with-gtk4
  ac_cv_path_INTLTOOL_UPDATE=/usr/bin/false
@@ -20,8 +20,19 @@ homepage="https://wiki.gnome.org/Projects/NetworkManager"
 distfiles="${GNOME_SITE}/${pkgname}/${version%.*}/${pkgname}-${version}.tar.xz"
 checksum=844b6bf64ecadb97b4a68c776db89aa5e6ee7e59bd24b0180228406863136464
 lib32disabled=yes
+system_accounts="_nm_openconnect"
+_nm_openconnect_homedir="/var/empty"
 
 post_patch() {
+	# The plugin runs openconnect as a user of its own, "nm-openconnect",
+	# which nothing created: dbus-daemon warned 'Unknown username
+	# "nm-openconnect"' at every start, and openconnect ran as root. The
+	# account is made here, under the name Void gives such accounts (and
+	# xbps-src cannot make one with a dash in it).
+	vsed -i src/nm-openconnect-service.h \
+		-e '/define NM_OPENCONNECT_USER/s/"nm-openconnect"/"_nm_openconnect"/'
+	vsed -i nm-openconnect-service.conf \
+		-e 's/policy user="nm-openconnect"/policy user="_nm_openconnect"/'
 	vsed -i configure -e '
 		/DATADIRNAME=/s/=.*/=share/
 		/INTLTOOL_APPLIED_VERSION=/s/=.*/=0.35/
