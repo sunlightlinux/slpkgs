@@ -3,6 +3,8 @@ pkgname=pmars
 version=0.9.4
 revision=1
 makedepends="libX11-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Reference implementation of Corewar game"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
@@ -11,7 +13,7 @@ distfiles="http://www.koth.org/pmars/pmars-${version}.zip"
 checksum=26c2860ee5906b5e90262ce18d511c8cc395ee6f6796e99631b1910bd0a84c4c
 
 do_build() {
-	make -C src CC="${CC}"
+	make -C src CC="${CC} ${CFLAGS}"
 }
 
 do_install() {
