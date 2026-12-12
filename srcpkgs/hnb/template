@@ -1,7 +1,7 @@
 # Template file for 'hnb'
 pkgname=hnb
 version=1.9.17
-revision=3
+revision=4
 makedepends="ncurses-devel"
 short_desc="Curses program to structure many kinds of data in one place"
 maintainer="Orphaned <orphan@voidlinux.org>"
