@@ -3,6 +3,8 @@ pkgname=libcli
 version=1.10.7
 revision=1
 build_style=gnu-makefile
+# gcc 14 turns calloc-transposed-args into an error under -Werror
+CFLAGS="-Wno-error=calloc-transposed-args"
 short_desc="Library for cisco style telnet interfaces"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
