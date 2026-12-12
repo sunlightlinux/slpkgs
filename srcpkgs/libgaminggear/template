@@ -28,3 +28,8 @@ libgaminggear-devel_package() {
 		vmove usr/include
 	}
 }
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0022
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0022 *OLD *)/Id"
+}
