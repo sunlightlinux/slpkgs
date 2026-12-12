@@ -14,7 +14,8 @@ homepage="https://bb.osmocom.org/trac/wiki/libosmocore"
 distfiles="https://github.com/osmocom/libosmocore/archive/${version}.tar.gz"
 checksum=74b8e0edb2a97eb3665f4004ed7b5c6a42c2e3f5fe29dcd5d474e7c4d1d11888
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 pre_configure() {
 	autoreconf -i
