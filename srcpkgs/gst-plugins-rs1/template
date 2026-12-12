@@ -1,7 +1,7 @@
 # Template file for 'gst-plugins-rs1'
 pkgname=gst-plugins-rs1
 version=0.13.4
-revision=2
+revision=3
 build_style=meson
 build_helper=rust
 configure_args="-Ddoc=disabled"
@@ -19,6 +19,14 @@ make_check=no # TODO: Meson check times-out while tests are compiling
 pre_configure() {
 	# Otherwise results in --sysroot being duplicated on cross-compile, which we don't want
 	vsed -i cargo_wrapper.py -e "s/env\['RUSTFLAGS'\] =.*//g"
+}
+
+# rust 1.99 denies dangerous_implicit_autorefs: make the two autorefs
+# in audioloudnorm explicit, as rustc suggests.
+post_patch() {
+	vsed -i audio/audiofx/src/audioloudnorm/imp.rs \
+		-e 's/(\*buf)\.get_unchecked(/(\&(*buf)).get_unchecked(/' \
+		-e 's/(\*buf)\.get_unchecked_mut(/(\&mut (*buf)).get_unchecked_mut(/'
 }
 
 post_install() {
