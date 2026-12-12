@@ -1,7 +1,7 @@
 # Template file for 'python3-occ'
 pkgname=python3-occ
 version=7.9.0
-revision=2
+revision=3
 archs="i686* x86_64* armv7l* aarch64* ppc*"
 build_style=cmake
 configure_args="-DPYTHONOCC_BUILD_TYPE=None -DCMAKE_BUILD_TYPE=None -DPYTHONOCC_MESHDS_NUMPY=ON"
@@ -14,3 +14,12 @@ license="LGPL-3.0-or-later"
 homepage="http://pythonocc.org"
 distfiles="https://github.com/tpaviot/pythonocc-core/archive/${version}.tar.gz"
 checksum=98e53657f54e8a9c3477a81c0b4a11bc6659d5f60123e263419521b42a8e111f
+
+# CMakeLists.txt accepts swig 4.2.1 to 4.3.0 only, the tree has 4.4, and
+# asks for OCCT 7.9.1, which OCCT's config file reads as exactly 7.9.1:
+# the tree has 7.9.3, a bug-fix release of the same API.
+post_patch() {
+	vsed -i -e '/find_package(SWIG/s/\.\.\.4\.3\.0/...4.4.99/' \
+		-e 's/find_package(OpenCASCADE [^ )]*/find_package(OpenCASCADE/' \
+		CMakeLists.txt
+}
