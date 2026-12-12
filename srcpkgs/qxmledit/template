@@ -12,6 +12,8 @@ configure_args="QXMLEDIT_INST_DATA_DIR=/usr/share/qxmledit
 hostmakedepends="qt5-qmake qt5-host-tools"
 makedepends="glu-devel qt5-devel qt5-declarative-devel qt5-scxml-devel
  qt5-script-devel qt5-svg-devel qt5-xmlpatterns-devel"
+# Qt 5 headers trip gcc 14's -Wtemplate-id-cdtor, made an error here
+CXXFLAGS="-Wno-error=template-id-cdtor"
 short_desc="Simple XML Editor"
 maintainer="newbluemoon <blaumolch@mailbox.org>"
 license="LGPL-2.0-or-later, Zlib"
