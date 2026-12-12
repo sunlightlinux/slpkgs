@@ -1,7 +1,7 @@
 # Template file for 'x2vnc'
 pkgname=x2vnc
 version=1.7.2
-revision=2
+revision=3
 hostmakedepends="imake"
 makedepends="libXrandr-devel libXxf86dga-devel libX11-devel libXScrnSaver-devel"
 depends="libXrandr libXxf86dga libX11 libXScrnSaver"

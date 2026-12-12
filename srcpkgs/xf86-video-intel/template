@@ -1,7 +1,7 @@
 # Template file for 'xf86-video-intel'
 pkgname=xf86-video-intel
 version=2.99.917.20210115
-revision=2
+revision=3
 _commit=31486f40f8e8f8923ca0799aea84b58799754564
 archs="i686* x86_64*"
 build_style=gnu-configure
