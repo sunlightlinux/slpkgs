@@ -7,6 +7,8 @@ build_helper=qemu
 configure_args="--disable-jpeg --disable-png --enable-xft --disable-demos"
 hostmakedepends="pkg-config automake libtool flex"
 makedepends="libX11-devel libXft-devel libXt-devel libXpm-devel libXext-devel xbitmaps"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="User interface component toolkit"
 maintainer="Andrew Benson <abenson+void@gmail.com>"
 license="LGPL-2.1-only"
