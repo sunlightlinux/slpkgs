@@ -13,7 +13,8 @@ homepage="http://www.littlecms.com"
 distfiles="${SOURCEFORGE_SITE}/${pkgname}/${pkgname}-${version}.tar.gz"
 checksum=80ae32cb9f568af4dc7ee4d3c05a4c31fc513fc3e31730fed0ce7378237273a9
 
-CFLAGS="-Wno-incompatible-pointer-types"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-Wno-incompatible-pointer-types -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 post_install() {
 	vlicense COPYING
