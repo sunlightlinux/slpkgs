@@ -17,6 +17,8 @@ configure_args="
  -DCPACK_PACKAGE_VERSION_PATCH=$_ver_patch"
 hostmakedepends="python3"
 makedepends="SFML-devel glu-devel"
+# gcc 14 no longer pulls in <cstdint> implicitly
+CXXFLAGS="-include cstdint"
 short_desc="Open source starship bridge simulator"
 maintainer="Toyam Cox <Vaelatern@voidlinux.org>"
 license="GPL-2.0-only"
