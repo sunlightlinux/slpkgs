@@ -14,7 +14,8 @@ distfiles="https://github.com/galculator/galculator/archive/v${version}.tar.gz"
 checksum=dcbdb48ddf8a3f68b9aa5902f880f174fd269de2b7410988148d05871012e142
 make_check=no # FIXME
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 do_configure() {
 	./autogen.sh ${configure_args}
