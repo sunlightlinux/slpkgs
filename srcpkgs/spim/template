@@ -7,6 +7,8 @@ build_style=configure
 configure_script="./Configure"
 make_install_target="install install-man"
 hostmakedepends="flex"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Self-contained simulator/debugger that runs MIPS32 programs"
 maintainer="Toyam Cox <vaelatern@gmail.com>"
 license="BSD-3-Clause"
