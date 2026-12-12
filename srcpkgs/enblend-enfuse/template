@@ -1,11 +1,11 @@
 # Template file for 'enblend-enfuse'
 pkgname=enblend-enfuse
 version=4.2
-revision=10
+revision=11
 build_style=gnu-configure
 configure_args="--enable-openmp --with-tcmalloc --with-latex=false HELP2MAN=:"
 hostmakedepends="pkg-config perl automake perl-TimeDate"
-makedepends="libjpeg-turbo-devel libpng-devel tiff-devel gperftools
+makedepends="libjpeg-turbo-devel libpng-devel tiff-devel gperftools-devel boost-devel
  gsl-devel lcms2-devel libopenexr-devel vigra-devel libgomp-devel"
 short_desc="Tools for for combining multiple images"
 maintainer="lemmi <lemmi@nerd2nerd.org>"
