@@ -7,6 +7,8 @@ configure_args="--disable-static"
 # no -python subpackage: failed to cross build for armv7hf
 hostmakedepends="automake libtool pkg-config"
 makedepends="glib-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 short_desc="Library providing the FAM File Alteration Monitor API"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
