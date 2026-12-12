@@ -1,7 +1,7 @@
 # Template file for 'libretro-mupen64plus'
 pkgname=libretro-mupen64plus
 version=20190611
-revision=2
+revision=3
 _gitrev=e64ef9d9f214e32341fb7cd9633260fbb44b2326
 hostmakedepends="pkg-config unzip"
 makedepends="MesaLib-devel zlib-devel"
