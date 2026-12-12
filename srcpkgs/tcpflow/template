@@ -1,7 +1,7 @@
 # Template file for 'tcpflow'
 pkgname=tcpflow
 version=1.6.1
-revision=2
+revision=3
 build_style=gnu-configure
 hostmakedepends="automake"
 makedepends="libpcap-devel zlib-devel openssl-devel boost-headers tre-devel

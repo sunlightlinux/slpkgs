@@ -1,7 +1,7 @@
 # Template file for 'motif'
 pkgname=motif
 version=2.3.8
-revision=1
+revision=2
 build_style=gnu-configure
 build_helper=qemu
 configure_args="--disable-jpeg --disable-png --enable-xft --disable-demos"
