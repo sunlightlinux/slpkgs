@@ -12,7 +12,8 @@ license="BSD-4-Clause-UC"
 homepage="http://ex-vi.sourceforge.net/"
 distfiles="${SOURCEFORGE_SITE}/$pkgname/ex-${version}.tar.bz2"
 checksum=da4be7cf67e94572463b19e56850aa36dc4e39eb0d933d3688fe8574bb632409
-CFLAGS=-I.
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-I. -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 disable_parallel_build=yes
 
 alternatives="
