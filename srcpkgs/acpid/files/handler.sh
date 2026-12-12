@@ -90,6 +90,10 @@ case "$1" in
     video/brightnessup)
         step_backlight +
         ;;
+    button/volumeup|button/volumedown|button/mute|jack/*)
+        # The desktop's own; nothing to do here, and nothing to log for
+        # every key press.
+        ;;
     *)
         logger "ACPI group/action undefined: $1 / $2"
         ;;
