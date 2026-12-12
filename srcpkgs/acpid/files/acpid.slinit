@@ -1,7 +1,8 @@
 # acpid -- acts on the power button (acpid). Started by default (vslinit
 # enable): without it a power button, or a hypervisor's shutdown request
 # without a guest agent, does nothing; measured, a VM was still running 25 s
-# after system_powerdown. Options: OPTS in /etc/conf.d/acpid (default -l).
+# after system_powerdown. Options: OPTS in /etc/conf.d/acpid (-l logs each
+# event).
 type = process
 command = /usr/libexec/slinit/acpid
 depends-on: local.target
