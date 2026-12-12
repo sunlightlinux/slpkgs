@@ -1,7 +1,7 @@
 # Template file for 'xdebug8.3'
 pkgname=xdebug8.3
 version=3.3.2
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--with-php-config=/usr/bin/php-config8.3"
 hostmakedepends="autoconf php8.3-devel"

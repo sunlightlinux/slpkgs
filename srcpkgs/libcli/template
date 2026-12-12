@@ -1,7 +1,7 @@
 # Template file for 'libcli'
 pkgname=libcli
 version=1.10.7
-revision=1
+revision=2
 build_style=gnu-makefile
 # gcc 14 turns calloc-transposed-args into an error under -Werror
 CFLAGS="-Wno-error=calloc-transposed-args"
