@@ -1,7 +1,7 @@
 # Template file for 'devilutionX'
 pkgname=devilutionX
 version=1.5.5
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DVERSION_NUM=$version -DDISABLE_ZERO_TIER=ON"
 hostmakedepends="pkg-config"
@@ -15,6 +15,10 @@ changelog="https://raw.githubusercontent.com/diasurgical/devilutionX/master/docs
 distfiles="https://github.com/diasurgical/devilutionX/releases/download/${version}/devilutionx-src.tar.xz"
 checksum=dfe7894dd4dfa5fd2375d708aaa6837eef3986ccac248345a7988059a507de6a
 repository="nonfree"
+
+# The bundled SDL_audiolib calls fmt::format with only <fmt/core.h>
+# included; since fmt 11 that header no longer declares it.
+CXXFLAGS="-include fmt/format.h"
 
 post_install() {
 	vlicense LICENSE.md
