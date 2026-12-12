@@ -17,3 +17,8 @@ checksum=860d56653b719402736b00ac9bc09e5e418dea2577cead30644252e85ab5d1a1
 post_install() {
 	vlicense LICENSE-MIT.txt
 }
+
+# time 0.3.34 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.34 --precise 0.3.36
+}
