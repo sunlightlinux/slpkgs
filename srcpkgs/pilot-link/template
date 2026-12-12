@@ -20,7 +20,8 @@ distfiles="https://mirrors.slackware.com/slackware/slackware-14.1/source/l/pilot
 checksum=d3f99ec04016b38995fb370265200254710318105c792c017d3aaccfb97a84b2
 
 # Avoid error because of deprecation
-CFLAGS="-Wno-deprecated-declarations"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-Wno-deprecated-declarations -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 LDFLAGS="-lm"
 
 pre_configure() {
