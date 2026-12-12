@@ -2,6 +2,8 @@
 pkgname=sex
 version=1.0
 revision=3
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Spout silly, random porn-like text"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="Public Domain"
