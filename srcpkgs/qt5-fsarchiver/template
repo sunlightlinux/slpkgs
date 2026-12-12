@@ -1,7 +1,7 @@
 # Template file for 'qt5-fsarchiver'
 pkgname=qt5-fsarchiver
 version=1.8.6pl1
-revision=1
+revision=2
 build_style=qmake
 hostmakedepends="qt5-qmake qt5-host-tools"
 makedepends="qt5-devel liblz4-devel liblzma-devel lzo-devel libzstd-devel
