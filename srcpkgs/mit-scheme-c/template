@@ -1,7 +1,7 @@
 # Template file for 'mit-scheme-c'
 pkgname=mit-scheme-c
 version=9.2
-revision=2
+revision=3
 build_wrksrc="src"
 short_desc="Implementation of the Scheme programming language"
 maintainer="Andrew Benson <abenson+void@gmail.com>"
