@@ -1,7 +1,7 @@
 # Template file for 'ipmitool'
 pkgname=ipmitool
 version=1.8.19
-revision=3
+revision=4
 build_style=gnu-configure
 build_wrksrc="ipmitool-IPMITOOL_${version//\./_}"
 hostmakedepends="autoconf automake libtool pkg-config"
@@ -18,13 +18,12 @@ checksum="48b010e7bcdf93e4e4b6e43c53c7f60aa6873d574cbd45a8d86fa7aaeebaff9c
 
 # IANA changes enterprise-numbers.txt every few days, so its checksum never
 # held: take the Internet Archive's copy of 2026-12-07, which it serves
-# gzipped and always the same.
-skip_extraction="enterprise-numbers.txt.gz"
+# gzipped and always the same. do-extract gunzips it beside the source tree.
 
 patch_args="-Np1 -d ${build_wrksrc}"
 
 post_extract() {
-	gunzip -c enterprise-numbers.txt.gz > "${build_wrksrc}/enterprise-numbers"
+	cp enterprise-numbers.txt "${build_wrksrc}/enterprise-numbers"
 }
 
 pre_configure() {
