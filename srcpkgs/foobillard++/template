@@ -13,7 +13,8 @@ license="GPL-2.0-only"
 homepage="http://foobillardplus.sourceforge.net/"
 distfiles="${SOURCEFORGE_SITE}/foobillardplus/foobillardplus-$version.tar.gz"
 checksum=e276b70674a7d788c45eeff89f1f5db5d48d871a1ab92103813d424a3761e1d9
-CFLAGS="-fgnu89-inline"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fgnu89-inline -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 # flags from freetype-config and sdl-config
 CFLAGS+=" -I${XBPS_CROSS_BASE}/usr/include/freetype2"
 CFLAGS+=" -I${XBPS_CROSS_BASE}/usr/include/SDL -D_GNU_SOURCE=1"
