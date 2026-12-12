@@ -8,6 +8,8 @@ hostmakedepends="pkg-config gettext"
 makedepends="gtk+3-devel imlib2-devel librsvg-devel libXcomposite-devel
  libXdamage-devel libXinerama-devel libXrandr-devel startup-notification-devel"
 depends="desktop-file-utils"
+# tint2conf uses sqrt() without linking libm
+LDFLAGS="-Wl,--no-as-needed -lm"
 short_desc="Simple panel/taskbar made for modern X window managers"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
