@@ -10,7 +10,8 @@ homepage="https://github.com/kevinlawler/kona"
 distfiles="https://github.com/kevinlawler/kona/archive/Win.${_distver}.tar.gz"
 checksum=846b586c89bb18048028a0d623c6322148e366b132ea73b288ea34ef1833d0ed
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=return-mismatch"
 
 post_extract() {
 	sed -i '/netdb.h/a#include <sys/select.h>' src/incs.h
