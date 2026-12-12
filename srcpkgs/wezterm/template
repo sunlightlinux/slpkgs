@@ -62,3 +62,13 @@ wezterm-terminfo_package() {
 		vmove usr/share/terminfo
 	}
 }
+
+# time 0.3.31 no longer builds with current Rust (E0282)
+post_patch() {
+	cargo update --package time@0.3.31 --precise 0.3.36
+}
+
+# current Rust denies the never-type-fallback lint in this old code
+pre_build() {
+	export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--cap-lints warn"
+}
