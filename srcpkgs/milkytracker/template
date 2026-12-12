@@ -17,3 +17,8 @@ post_install() {
 	vinstall resources/milkytracker.desktop 644 usr/share/applications
 	vinstall resources/pictures/carton.png 644 usr/share/pixmaps/ milkytracker.png
 }
+
+# CMake 4 no longer accepts the OLD behaviour of CMP0004
+pre_configure() {
+	vsed -i CMakeLists.txt -e "/cmake_policy *( *SET *CMP0004 *OLD *)/Id"
+}
