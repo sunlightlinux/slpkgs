@@ -1,7 +1,7 @@
 # Template file for 'plist2json'
 pkgname=plist2json
 version=1
-revision=1
+revision=2
 build_style=gnu-makefile
 make_use_env=yes
 makedepends="proplib-devel"
