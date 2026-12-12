@@ -13,6 +13,8 @@ hostmakedepends="qt5-qmake qt5-host-tools pkg-config"
 makedepends="libfreeglut-devel qt5-devel json-c-devel libXmu-devel libXi-devel
  libtraceevent-devel libtracefs-devel libtracecmd-devel"
 depends="freefont-ttf trace-cmd"
+# gcc 14 no longer pulls in <algorithm> implicitly
+CXXFLAGS="-include algorithm"
 short_desc="Front end reader of trace-cmd(1) output"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
 license="GPL-3.0-or-later"
