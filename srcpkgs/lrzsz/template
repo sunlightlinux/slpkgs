@@ -1,7 +1,7 @@
 # Template file for 'lrzsz'
 pkgname=lrzsz
 version=0.12.20
-revision=6
+revision=7
 build_style=gnu-configure
 configure_args="--program-transform-name=s/l//"
 # gcc 14 and C23 (autoconf 2.73) reject this old code
