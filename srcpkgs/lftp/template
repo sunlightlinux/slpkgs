@@ -1,11 +1,14 @@
 # Template file for 'lftp'
 pkgname=lftp
 version=4.9.2
-revision=3
+revision=4
 build_style=gnu-configure
 configure_args="--with-modules --disable-rpath --without-included-regex
  --with-openssl i_cv_posix_fallocate_works=yes --with-zlib=${XBPS_CROSS_BASE}/usr
- --with-readline=${XBPS_CROSS_BASE}/usr gl_cv_func_signbit=yes"
+ --with-readline=${XBPS_CROSS_BASE}/usr gl_cv_func_signbit=yes
+ ac_cv_need_trio=no"
+# configure's %lld test calls sscanf and sprintf without <stdio.h>, which gcc
+# 14 no longer compiles, so it would take the bundled trio, which is not there.
 hostmakedepends="pkg-config"
 makedepends="zlib-devel ncurses-devel readline-devel openssl-devel
  expat-devel libidn-devel gettext-devel"
