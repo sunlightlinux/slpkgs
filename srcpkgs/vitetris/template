@@ -1,7 +1,7 @@
 # Template file for 'vitetris'
 pkgname=vitetris
 version=0.59.1
-revision=1
+revision=2
 build_style=configure
 configure_args="--prefix=/usr --with-ncurses --without-x"
 make_dirs="/var/games/vitetris 0755 root users"
