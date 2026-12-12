@@ -8,6 +8,8 @@ configure_args="--with-default-path=/etc/timidity --enable-server
 hostmakedepends="pkg-config autoconf automake"
 makedepends="alsa-lib-devel libvorbis-devel libao-devel libflac-devel
  libX11-devel gtk+-devel ncurses-devel"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="MIDI to WAVE converter and player"
 maintainer="David <kalichakra@zoho.com>"
 license="GPL-2.0-or-later"
