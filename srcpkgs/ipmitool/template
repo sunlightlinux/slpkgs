@@ -1,7 +1,7 @@
 # Template file for 'ipmitool'
 pkgname=ipmitool
 version=1.8.19
-revision=2
+revision=3
 build_style=gnu-configure
 build_wrksrc="ipmitool-IPMITOOL_${version//\./_}"
 hostmakedepends="autoconf automake libtool pkg-config"
@@ -12,16 +12,19 @@ license="BSD-3-Clause"
 homepage="https://codeberg.org/IPMITool/ipmitool"
 changelog="https://codeberg.org/IPMITool/ipmitool/raw/branch/master/ChangeLog"
 distfiles="https://codeberg.org/IPMITool/ipmitool/archive/IPMITOOL_${version//\./_}.tar.gz
- https://www.iana.org/assignments/enterprise-numbers.txt"
+ https://web.archive.org/web/20261208011426id_/https://www.iana.org/assignments/enterprise-numbers.txt>enterprise-numbers.txt.gz"
 checksum="48b010e7bcdf93e4e4b6e43c53c7f60aa6873d574cbd45a8d86fa7aaeebaff9c
- 99adbe852bec17c195802c8cdbc2fcb21a9871f47846a43336ac248cae6ae239"
+ e17cf19b6257ec7be606c835840f23093c988059ec0b3b9200f303afa8a6df25"
 
-skip_extraction="enterprise-numbers"
+# IANA changes enterprise-numbers.txt every few days, so its checksum never
+# held: take the Internet Archive's copy of 2026-12-07, which it serves
+# gzipped and always the same.
+skip_extraction="enterprise-numbers.txt.gz"
 
 patch_args="-Np1 -d ${build_wrksrc}"
 
 post_extract() {
-	cp enterprise-numbers.txt "${build_wrksrc}/enterprise-numbers"
+	gunzip -c enterprise-numbers.txt.gz > "${build_wrksrc}/enterprise-numbers"
 }
 
 pre_configure() {
