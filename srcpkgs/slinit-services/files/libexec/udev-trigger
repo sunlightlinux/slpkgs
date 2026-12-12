@@ -1,8 +1,58 @@
 #!/bin/sh
-# udev-trigger — replay the kernel's coldplug events into udevd and wait
-# for the queue to drain, so every device exists before filesystems are
-# touched. The trigger half of Void's 02-udev (void-runit, CC0-1.0);
-# udevd itself is the separate udevd service.
+# udev-trigger — replay the kernel's coldplug events into udevd, and wait
+# for the devices the filesystems step needs. The trigger half of Void's
+# 02-udev (void-runit, CC0-1.0); udevd itself is the separate udevd
+# service.
+#
+# Void waits for every device before going on. Only the block devices
+# matter to the filesystems step, and waiting for the rest cost a laptop
+# 1.3 s: a sound codec alone took 0.8 s to come up. So the block devices
+# are coldplugged first and waited for alone; every other device (sound,
+# Wi-Fi, Bluetooth, input) is coldplugged after, and comes up in parallel
+# with the rest of the boot. The services that use them (NetworkManager,
+# bluetoothd, the display manager) take a device that comes later.
+#
+# A device that /etc/fstab or /etc/crypttab names may have its driver
+# loaded by another device's coldplug: a USB disk, an SD card reader, a
+# second disk controller whose driver is not in the initramfs. When one
+# is still missing after the block devices settled, every device is
+# waited for, as before.
+
 udevadm trigger --action=add --type=subsystems
-udevadm trigger --action=add --type=devices
+udevadm trigger --action=add --type=devices --subsystem-match=block
 udevadm settle
+
+# dev SPEC prints the device node a fstab or crypttab source names, or
+# nothing for one that is not a device yet (/dev/mapper, made by the
+# filesystems step) or not a device at all (tmpfs, proc, a bind mount).
+dev() {
+	case "$1" in
+	UUID=*)        echo "/dev/disk/by-uuid/${1#UUID=}" ;;
+	LABEL=*)       echo "/dev/disk/by-label/${1#LABEL=}" ;;
+	PARTUUID=*)    echo "/dev/disk/by-partuuid/${1#PARTUUID=}" ;;
+	PARTLABEL=*)   echo "/dev/disk/by-partlabel/${1#PARTLABEL=}" ;;
+	/dev/mapper/*) ;;
+	/dev/*)        echo "$1" ;;
+	esac
+}
+
+missing=
+for f in /etc/fstab /etc/crypttab; do
+	[ -r "$f" ] || continue
+	# The source is the first field of fstab, the second of crypttab.
+	[ "$f" = /etc/fstab ] && col=1 || col=2
+	while read -r a b rest; do
+		case "$a" in ''|\#*) continue ;; esac
+		[ "$col" = 1 ] && src=$a || src=$b
+		d=$(dev "$src")
+		[ -n "$d" ] && [ ! -e "$d" ] && missing="$missing $src"
+	done < "$f"
+done
+
+udevadm trigger --action=add --type=devices --subsystem-nomatch=block
+
+if [ -n "$missing" ]; then
+	echo "udev-trigger: not there yet:$missing; waiting for every device" >&2
+	udevadm settle
+fi
+exit 0
