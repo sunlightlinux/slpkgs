@@ -10,6 +10,8 @@ makedepends="exiv2-devel glib-devel gtkimageview-devel lcms2-devel
  lensfun-devel jasper-devel"
 depends="dcraw"
 depends="desktop-file-utils"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 short_desc="Utility to read and manipulate raw images from digital cameras"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
