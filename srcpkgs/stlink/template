@@ -7,6 +7,8 @@ configure_args="-DSTLINK_UDEV_RULES_DIR=/usr/lib/udev/rules.d
  -DSTLINK_MODPROBED_DIR=/usr/lib/modprobe.d -DSTLINK_LIBRARY_PATH=/usr/lib"
 hostmakedepends="pkg-config"
 makedepends="libusb-devel gtk+3-devel"
+# gcc 14 adds -Wcalloc-transposed-args, upstream builds with -Werror
+CFLAGS="-Wno-error=calloc-transposed-args"
 short_desc="Firmware programmer for STM32 STLINK v1/v2/v3 protocol"
 maintainer="bra1nwave <bra1nwave@protonmail.com>"
 license="BSD-3-Clause"
