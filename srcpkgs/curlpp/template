@@ -1,7 +1,7 @@
 # Template file for 'curlpp'
 pkgname=curlpp
 version=0.8.1
-revision=1
+revision=2
 build_style=cmake
 makedepends="libcurl-devel"
 short_desc="C++ wrapper for libcURL"
