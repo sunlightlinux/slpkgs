@@ -13,7 +13,8 @@ distfiles="${UBUNTU_SITE}/universe/p/pdmenu/${pkgname}_${version}.tar.gz"
 checksum=302aa81b8868133ff5a0f3e3e897f71d425bc628c0d7439addb623f12c277bea
 conf_files="/etc/pdmenurc"
 
-CFLAGS="-fcommon"
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-fcommon -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
 
 pre_configure() {
 	export LIBS="$LDFLAGS"
