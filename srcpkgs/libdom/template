@@ -4,6 +4,8 @@ version=0.4.2
 revision=1
 hostmakedepends="pkg-config perl netsurf-buildsystem"
 makedepends="expat-devel libparserutils-devel libwapcaplet-devel libhubbub-devel"
+# gcc 14 turns calloc-transposed-args into an error under -Werror
+CFLAGS="-Wno-error=calloc-transposed-args"
 short_desc="Implementation of the W3C DOM, written in C"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
