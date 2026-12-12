@@ -1,7 +1,7 @@
 # Template file for 'xzoom'
 pkgname=xzoom
 version=0.3
-revision=2
+revision=3
 hostmakedepends="imake"
 makedepends="libXt-devel libXext-devel"
 # gcc 14 and C23 (autoconf 2.73) reject this old code
