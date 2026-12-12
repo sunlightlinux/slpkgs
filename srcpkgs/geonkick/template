@@ -6,6 +6,8 @@ build_style=cmake
 hostmakedepends="pkg-config tar xz"
 makedepends="jack-devel libsndfile-devel rapidjson
  lv2 libX11-devel cairo-devel"
+# gcc 14 no longer pulls in <algorithm> implicitly
+CXXFLAGS="-include algorithm"
 short_desc="Free software percussion synthesizer"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-3.0-or-later"
