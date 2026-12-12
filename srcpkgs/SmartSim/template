@@ -1,7 +1,7 @@
 # Template file for 'SmartSim'
 pkgname=SmartSim
 version=1.4
-revision=1
+revision=2
 build_style=gnu-configure
 hostmakedepends="pkg-config tar"
 makedepends="libglib-devel gtk+3-devel librsvg-devel"

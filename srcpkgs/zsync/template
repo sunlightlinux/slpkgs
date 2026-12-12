@@ -1,7 +1,7 @@
 # Template file for 'zsync'
 pkgname=zsync
 version=0.6.2
-revision=4
+revision=5
 build_style=gnu-configure
 checkdepends="perl"
 # gcc 14 and C23 (autoconf 2.73) reject this old code

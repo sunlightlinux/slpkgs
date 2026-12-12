@@ -1,7 +1,7 @@
 # Template file for 'ftgl'
 pkgname=ftgl
 version=2.1.3rc5
-revision=8
+revision=9
 _distver="${version%rc*}"
 _distrcver="rc${version#*rc}"
 build_style=gnu-configure
