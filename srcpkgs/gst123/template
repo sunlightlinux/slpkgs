@@ -6,6 +6,8 @@ build_style=gnu-configure
 hostmakedepends="automake pkg-config"
 makedepends="ncurses-devel gtk+-devel libxml2-devel gst-plugins-base1-devel gst-plugins-good1"
 depends="gst-plugins-good1"
+# gcc 14 no longer pulls in <termios.h> implicitly
+CXXFLAGS="-include termios.h"
 short_desc="GStreamer based CLI player"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="LGPL-2.1-or-later"
