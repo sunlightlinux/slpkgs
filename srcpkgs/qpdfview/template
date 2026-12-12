@@ -3,7 +3,8 @@ pkgname=qpdfview
 version=0.5.0
 revision=1
 build_style=qmake
-configure_args="qpdfview.pro"
+# poppler-qt5 headers need C++17
+configure_args="qpdfview.pro CONFIG+=c++17"
 hostmakedepends="pkg-config qt5-host-tools qt5-qmake"
 makedepends="cups-devel djvulibre-devel file-devel libspectre-devel
  poppler-qt5-devel qt5-svg-devel qt5-tools-devel"
