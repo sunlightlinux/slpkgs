@@ -14,4 +14,5 @@ homepage="http://sipe.sourceforge.net/"
 distfiles="${SOURCEFORGE_SITE}/sipe/sipe/${pkgname}-${version}.tar.xz"
 checksum=738b121b11f2b3f1744150c00cb381222eb6cf67161a7742797eb4f03e64a2ba
 
-CFLAGS=-Wno-error
+# gcc 14 and C23 (autoconf 2.73) reject this old code
+CFLAGS="-Wno-error -std=gnu17 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=incompatible-pointer-types -Wno-error=int-conversion"
