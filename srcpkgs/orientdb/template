@@ -1,7 +1,7 @@
 # Template file for 'orientdb'
 pkgname=orientdb
 version=3.1.11
-revision=2
+revision=3
 archs="i686 x86_64"
 conf_files="/etc/${pkgname}/*"
 depends="virtual?java-runtime"
@@ -9,8 +9,8 @@ short_desc="Distributed Graph Database"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="Apache-2.0"
 homepage="https://orientdb.org"
-distfiles="https://s3.us-east-2.amazonaws.com/orientdb3/releases/${version}/orientdb-${version}.tar.gz"
-checksum=73830279a5587de17ea4f5864598a0829bb03212d6cd36d185fe126a46086236
+distfiles="https://repo1.maven.org/maven2/com/orientechnologies/orientdb-community/${version}/orientdb-community-${version}.tar.gz"
+checksum=63b8b8cdcb7b416f907a387bd6bbf248872e8df33967e7ffc4af32db4b2453ff
 system_accounts="orientdb"
 
 do_install() {
