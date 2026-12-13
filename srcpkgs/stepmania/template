@@ -1,7 +1,7 @@
 # Template file for 'stepmania'
 pkgname=stepmania
 version=5.0.12
-revision=4
+revision=5
 # see CMake/SetupFfmpeg.cmake in the source code
 _ffmpeg_ver=2.1.3
 build_wrksrc="${pkgname}-${version}"
@@ -30,6 +30,12 @@ export CMAKE_GENERATOR="Unix Makefiles"
 
 post_extract() {
 	mv FFmpeg-n${_ffmpeg_ver} ${build_wrksrc}/extern/ffmpeg-linux-${_ffmpeg_ver}
+}
+
+post_patch() {
+	# the bundled ffmpeg predates gcc 14's stricter C
+	vsed -i 's/"--extra-cflags=-w"/"--extra-cflags=-w -fpermissive"/' \
+		${wrksrc}/${build_wrksrc}/CMake/SetupFfmpeg.cmake
 }
 
 post_install() {
