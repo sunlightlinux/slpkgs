@@ -1,0 +1,87 @@
+--- a/ioctls/drm.c
++++ b/ioctls/drm.c
+@@ -8,13 +8,9 @@
+ #ifdef USE_DRM_EXYNOS
+ #include <drm/exynos_drm.h>
+ #endif
+-#include <drm/i810_drm.h>
+ #include <drm/i915_drm.h>
+-#include <drm/mga_drm.h>
+ #include <drm/nouveau_drm.h>
+-#include <drm/r128_drm.h>
+ #include <drm/radeon_drm.h>
+-#include <drm/savage_drm.h>
+ 
+ #include "ioctls.h"
+ #include "utils.h"
+@@ -122,20 +118,12 @@
+ #endif
+ 
+ #ifndef DRM_IOCTL_NOUVEAU_NOTIFIEROBJ_ALLOC
+-struct drm_nouveau_notifierobj_alloc {
+-	uint32_t channel;
+-	uint32_t handle;
+-	uint32_t size;
+-	uint32_t offset;
+-};
++/* struct drm_nouveau_notifierobj_alloc comes from <drm/nouveau_drm.h> */
+ #define DRM_IOCTL_NOUVEAU_NOTIFIEROBJ_ALLOC  DRM_IOWR(DRM_COMMAND_BASE + DRM_NOUVEAU_NOTIFIEROBJ_ALLOC, struct drm_nouveau_notifierobj_alloc)
+ #endif
+ 
+ #ifndef DRM_IOCTL_NOUVEAU_GPUOBJ_FREE
+-struct drm_nouveau_gpuobj_free {
+-	int      channel;
+-	uint32_t handle;
+-};
++/* struct drm_nouveau_gpuobj_free comes from <drm/nouveau_drm.h> */
+ #define DRM_IOCTL_NOUVEAU_GPUOBJ_FREE        DRM_IOW (DRM_COMMAND_BASE + DRM_NOUVEAU_GPUOBJ_FREE, struct drm_nouveau_gpuobj_free)
+ #endif
+ 
+@@ -294,6 +282,7 @@
+ #endif
+ 
+ 	/* i810_drm.h */
++#ifdef DRM_IOCTL_I810_INIT
+ 	IOCTL(DRM_IOCTL_I810_INIT),
+ 	IOCTL(DRM_IOCTL_I810_VERTEX),
+ 	IOCTL(DRM_IOCTL_I810_CLEAR),
+@@ -309,6 +298,7 @@
+ 	IOCTL(DRM_IOCTL_I810_MC),
+ 	IOCTL(DRM_IOCTL_I810_RSTATUS),
+ 	IOCTL(DRM_IOCTL_I810_FLIP),
++#endif
+ 
+ 	/* i915_drm.h */
+ 	IOCTL(DRM_IOCTL_I915_INIT),
+@@ -379,6 +369,7 @@
+ #endif
+ 
+ 	/* mga_drm.h */
++#ifdef DRM_IOCTL_MGA_INIT
+ 	IOCTL(DRM_IOCTL_MGA_INIT),
+ 	IOCTL(DRM_IOCTL_MGA_FLUSH),
+ 	IOCTL(DRM_IOCTL_MGA_RESET),
+@@ -392,6 +383,7 @@
+ 	IOCTL(DRM_IOCTL_MGA_SET_FENCE),
+ 	IOCTL(DRM_IOCTL_MGA_WAIT_FENCE),
+ 	IOCTL(DRM_IOCTL_MGA_DMA_BOOTSTRAP),
++#endif
+ 
+ 	/* nouveau_drm.h */
+ 	IOCTL(DRM_IOCTL_NOUVEAU_GETPARAM),
+@@ -418,6 +410,7 @@
+ #endif
+ 
+ 	/* r128_drm.h */
++#ifdef DRM_IOCTL_R128_INIT
+ 	IOCTL(DRM_IOCTL_R128_INIT),
+ 	IOCTL(DRM_IOCTL_R128_CCE_START),
+ 	IOCTL(DRM_IOCTL_R128_CCE_STOP),
+@@ -435,6 +428,7 @@
+ 	IOCTL(DRM_IOCTL_R128_FULLSCREEN),
+ 	IOCTL(DRM_IOCTL_R128_GETPARAM),
+ 	IOCTL(DRM_IOCTL_R128_FLIP),
++#endif
+ 
+ 	/* radeon_drm.h */
+ 	IOCTL(DRM_IOCTL_RADEON_CP_INIT),
