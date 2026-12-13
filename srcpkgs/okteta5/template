@@ -1,7 +1,7 @@
 # Template file for 'okteta5'
 pkgname=okteta5
 version=17.12.3
-revision=2
+revision=3
 metapackage=yes
 depends="okteta"
 short_desc="Hexadecimal editor for binary files - (transitional dummy package)"
@@ -10,6 +10,7 @@ license="GPL-2.0-or-later, LGPL-2.1-or-later"
 homepage="https://www.kde.org/applications/utilities/okteta/"
 
 okteta5-devel_package() {
+	metapackage=yes
 	depends="okteta-devel"
 	short_desc+=" - development files"
 }
