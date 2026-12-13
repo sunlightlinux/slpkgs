@@ -1,0 +1,21 @@
+--- a/configure
++++ b/configure
+@@ -75,6 +75,7 @@
+ EOF
+ 
+ if ac_library_find_v 'socket and connect' "" "-lsocket -lnsl" <<EOF
++char socket(); char connect();
+ int main() { socket(); connect(); return 0; }
+ EOF
+ then :
+@@ -92,8 +93,8 @@
+ int main() {
+   char buf[64];
+   long x = 0;
+-  inet_pton(AF_INET, &x, buf);
+-  return inet_ntop(AF_INET, &x, buf, sizeof(buf));
++  inet_pton(AF_INET, "127.0.0.1", &x);
++  return inet_ntop(AF_INET, &x, buf, sizeof(buf)) == 0;
+ } 
+ EOF
+ 
