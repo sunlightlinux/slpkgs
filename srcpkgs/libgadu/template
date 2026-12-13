@@ -1,11 +1,12 @@
 # Template file for 'libgadu'
 pkgname=libgadu
 version=1.12.2
-revision=2
+revision=3
 build_style=gnu-configure
 configure_args="--with-c99-vsnprintf"
 hostmakedepends="automake libtool pkg-config perl protobuf-c"
-makedepends="gnutls-devel libcurl-devel expat-devel libxml2-devel zlib-devel"
+makedepends="gnutls-devel libcurl-devel expat-devel libxml2-devel zlib-devel
+ protobuf-c-devel"
 short_desc="Gadu-Gadu instant messaging protocol library"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="LGPL-2.1-only"
