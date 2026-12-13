@@ -1,7 +1,7 @@
 # Template file for 'opencc'
 pkgname=opencc
 version=1.1.1
-revision=1
+revision=2
 build_style=cmake
 configure_args="-DCMAKE_BUILD_TYPE=None -DENABLE_GTEST=ON"
 hostmakedepends="python3"
