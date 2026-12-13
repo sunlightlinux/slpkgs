@@ -1,7 +1,7 @@
 # Template file for 'linux-next' - Sunlight kernel (slkernel next branch)
 pkgname=linux-next
 version=7.3.0
-revision=3
+revision=4
 short_desc="Linux kernel and modules (${version%.*} series)"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="GPL-2.0-only"
