@@ -2,7 +2,7 @@
 # !! keep synced with arcan
 pkgname=aclip
 version=0.7.1
-revision=1
+revision=2
 build_wrksrc=src/tools/aclip
 build_style=cmake
 makedepends="arcan-devel"
