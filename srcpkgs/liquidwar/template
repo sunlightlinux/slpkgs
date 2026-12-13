@@ -1,7 +1,7 @@
 # Template file for 'liquidwar'
 pkgname=liquidwar
 version=5.6.5
-revision=1
+revision=2
 build_style="gnu-configure"
 make_build_args="GAMEDIR=/usr/bin DATADIR=/usr/share/liquidwar"
 make_install_args="GAMEDIR=/usr/bin DATADIR=/usr/share/liquidwar"
@@ -12,7 +12,7 @@ short_desc="Unique multiplayer wargame"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-or-later"
 homepage="http://www.ufoot.org/liquidwar"
-distfiles="http://www.ufoot.org/download/${pkgname}/v5/${version}/${pkgname}-${version}.tar.gz"
+distfiles="${DEBIAN_SITE}/main/l/liquidwar/liquidwar_${version}.orig.tar.gz"
 checksum=dad0aa84dd416cad055421ed9b40df39efae78d3df759c0583c64c54f7f2ff5f
 nocross="run build artifarts"
 # the only check is a linter for documentation sources that requires additional packages
