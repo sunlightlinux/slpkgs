@@ -1,0 +1,11 @@
+--- a/src/calendar/CMakeLists.txt
++++ b/src/calendar/CMakeLists.txt
+@@ -77,7 +77,7 @@
+     KPim6::AkonadiWidgets
+     KPim6::CalendarUtils
+     MerkuroComponents
+-    PRIVATE KF6::I18nQml
++    KF6::I18nQml
+ )
+ 
+ set_source_files_properties(qml/Controls/DatePopupSingleton.qml PROPERTIES
