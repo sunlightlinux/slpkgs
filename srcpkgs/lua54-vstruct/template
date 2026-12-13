@@ -1,8 +1,7 @@
 # Template file for 'lua54-vstruct'
 pkgname=lua54-vstruct
 version=2.2.0
-revision=1
-metapackage=yes
+revision=2
 hostmakedepends="luarocks-lua54"
 depends="lua54"
 short_desc="Lua library to manipulate binary data"
