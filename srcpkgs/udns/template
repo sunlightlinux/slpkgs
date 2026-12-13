@@ -1,7 +1,7 @@
 # Template file for 'udns'
 pkgname=udns
 version=0.4
-revision=3
+revision=4
 build_style=configure
 configure_args="--enable-ipv6"
 make_build_target="shared"
