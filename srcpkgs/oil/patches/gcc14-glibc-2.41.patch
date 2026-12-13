@@ -1,0 +1,32 @@
+--- a/Python-2.7.13/Modules/mathmodule.c
++++ b/Python-2.7.13/Modules/mathmodule.c
+@@ -70,6 +70,8 @@
+ static const double pi = 3.141592653589793238462643383279502884197;
+ static const double sqrtpi = 1.772453850905516027298167483341145182798;
+ 
++/* glibc >= 2.41 declares a C23 sinpi() in <math.h> */
++#define sinpi m_sinpi
+ static double
+ sinpi(double x)
+ {
+--- a/Python-2.7.13/Modules/operator.c
++++ b/Python-2.7.13/Modules/operator.c
+@@ -307,6 +307,7 @@
+         return NULL;
+     }
+ 
++#ifdef Py_USING_UNICODE
+     /* Unicode string */
+     if (PyUnicode_Check(a) && PyUnicode_Check(b)) {
+         rc = _tscmp((const unsigned char *)PyUnicode_AS_DATA(a),
+@@ -315,7 +316,9 @@
+                     PyUnicode_GET_DATA_SIZE(b));
+     }
+     /* fallback to buffer interface for bytes, bytesarray and other */
+-    else {
++    else
++#endif
++    {
+         Py_buffer view_a;
+         Py_buffer view_b;
+ 
