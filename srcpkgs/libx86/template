@@ -1,14 +1,14 @@
 # Template file for 'libx86'
 pkgname=libx86
 version=1.1
-revision=8
+revision=9
 build_style=gnu-makefile
 make_build_args="BACKEND=x86emu"
 short_desc="Library for making real-mode x86 calls"
 homepage="http://www.codon.org.uk/~mjg59/libx86/"
 license="MIT"
 maintainer="Leah Neukirchen <leah@vuxu.org>"
-distfiles="${DEBIAN_SITE}/main/libx/libx86/libx86_${version}+ds1.orig.tar.bz2"
+distfiles="https://snapshot.debian.org/archive/debian/20120605T161351Z/pool/main/libx/libx86/libx86_${version}+ds1.orig.tar.bz2"
 checksum=88036ba62465491b35cffa00dc6d9d07b6ee9610a41ae626779d264b418c8211
 archs="i686* x86_64*"
 
