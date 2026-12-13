@@ -1,7 +1,7 @@
 # Template file for 'fool'
 pkgname=fool
 version=0.2.1
-revision=4
+revision=5
 build_style=cargo
 makedepends="ncurses-devel"
 short_desc="Powerful git terminal interface which focuses on usability"
@@ -14,6 +14,12 @@ checksum=41fa1a10a3b3cadba4700b809df13df9ed109ecc5c54ba8b645269abff84a41a
 pre_build() {
 	# default version too old for ppc musl systems
 	cargo update --package libc@0.2.34 --precise 0.2.66
+	# these fail to build with current rustc (E0310, RustcEncodable derive)
+	cargo update --package rustc-serialize --precise 0.3.25
+	cargo update --package num-bigint --precise 0.1.45
+	cargo update --package num-complex --precise 0.1.44
+	cargo update --package num-rational --precise 0.1.43
+	cargo update --package num --precise 0.1.43
 }
 
 post_install() {
