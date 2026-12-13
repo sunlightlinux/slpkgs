@@ -1,7 +1,7 @@
 # Template file for 'tolua'
 pkgname=tolua
 version=5.2.0
-revision=3
+revision=4
 build_style=cmake
 hostmakedepends="pkg-config"
 makedepends="lua52-devel"
@@ -13,7 +13,6 @@ distfiles="${homepage}/archive/${version}.tar.gz"
 checksum=121ae6b6e1fb86d064e5994be5ef43ee2e20d2602f40e6ba48fa9de867ffc3d5
 
 CFLAGS="-I${XBPS_CROSS_BASE}/usr/include/lua5.2 -fPIC"
-nopie=yes
 
 post_install() {
 	vlicense README
