@@ -1,0 +1,31 @@
+--- a/src/optional.h
++++ b/src/optional.h
+@@ -224,7 +224,7 @@
+ 
+             if( full && other.full ) {
+                 swap( get(), other.get() );
+-            } else if( other.full() ) {
++            } else if( other.full ) {
+                 construct( std::move( other.get() ) );
+                 other.destruct();
+             } else if( full ) {
+--- a/src/point.h
++++ b/src/point.h
+@@ -6,6 +6,7 @@
+ // can include this header when compiling with -nostdinc++
+ #ifndef CATA_NO_STL
+ 
++#include <cstdint>
+ #include <array>
+ #include <cassert>
+ #include <cstddef>
+--- a/src/units.h
++++ b/src/units.h
+@@ -2,6 +2,7 @@
+ #ifndef UNITS_H
+ #define UNITS_H
+ 
++#include <cstdint>
+ #include <cstddef>
+ #include <limits>
+ #include <ostream>
