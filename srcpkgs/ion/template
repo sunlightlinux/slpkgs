@@ -1,7 +1,7 @@
 # Template file for 'ion'
 pkgname=ion
 version=1.0.5.20201230
-revision=1
+revision=2
 _githash=2bc8826a97929b1878375a5c747e5c4cfed2b10b
 build_style=cargo
 short_desc="Ion shell, written in Rust"
@@ -19,6 +19,8 @@ post_patch() {
 	cargo update --package num-iter:0.1.41 --precise 0.1.43
 	cargo update --package num-integer:0.1.43 --precise 0.1.45
 	cargo update --package num-traits:0.2.12 --precise 0.2.15
+	# num-bigint 0.3.0 fails to build with newer rustc
+	cargo update --package num-bigint:0.3.0 --precise 0.3.3
 }
 
 pre_build() {
