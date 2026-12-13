@@ -1,0 +1,11 @@
+--- a/posixovl.c
++++ b/posixovl.c
+@@ -193,6 +193,8 @@
+ 	return in + 1;
+ }
+ 
++/* glibc >= 2.38 declares its own strlcpy with a different signature */
++#define strlcpy posixovl_strlcpy
+ static char *strlcpy(char *dest, const char *src, size_t n)
+ {
+ 	strncpy(dest, src, n);
