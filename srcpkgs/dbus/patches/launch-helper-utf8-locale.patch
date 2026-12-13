@@ -1,0 +1,21 @@
+The launch helper clears the whole environment before it starts a
+system service, so every activated service ran in locale "C" and each
+Qt one (the KDE powerdevil and kded helpers) logged that "C" is not
+UTF-8 and that it switched to C.UTF-8 by itself. Set that locale here.
+It is a constant: the helper is setuid root and takes nothing from its
+caller.
+
+--- a/bus/activation-helper.c	2026-12-13 14:39:58.694142306 +0200
++++ b/bus/activation-helper.c	2026-12-13 14:39:58.701492770 +0200
+@@ -163,6 +163,11 @@
+   /* Ensure the bus is set to system */
+   dbus_setenv ("DBUS_STARTER_ADDRESS", DBUS_SYSTEM_BUS_DEFAULT_ADDRESS);
+   dbus_setenv ("DBUS_STARTER_BUS_TYPE", "system");
++
++  /* An activated service starts with no locale, which is "C" and ASCII.
++   * Give it the UTF-8 form of the same locale. A fixed value: nothing
++   * is read from the caller or from a file. */
++  dbus_setenv ("LANG", "C.UTF-8");
+ #endif
+ 
+   return TRUE;
