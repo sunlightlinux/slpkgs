@@ -1,0 +1,172 @@
+--- a/app/wm/waylandinterface.cpp
++++ b/app/wm/waylandinterface.cpp
+@@ -143,8 +143,8 @@
+     connect(m_windowManagement, &PlasmaWindowManagement::windowCreated, this, &WaylandInterface::windowCreatedProxy);
+     connect(m_windowManagement, &PlasmaWindowManagement::activeWindowChanged, this, [&]() noexcept {
+         auto w = m_windowManagement->activeWindow();
+-        if (!w || (w && (!m_ignoredWindows.contains(w->internalId()))) ) {
+-            emit activeWindowChanged(w ? w->internalId() : 0);
++        if (!w || (w && (!m_ignoredWindows.contains(w->uuid()))) ) {
++            emit activeWindowChanged(w ? QVariant(w->uuid()) : QVariant());
+         }
+ 
+     }, Qt::QueuedConnection);
+@@ -432,7 +432,7 @@
+ 
+     auto wid = m_windowManagement->activeWindow();
+ 
+-    return wid ? wid->internalId() : 0;
++    return wid ? QVariant(wid->uuid()) : QVariant();
+ }
+ 
+ void WaylandInterface::skipTaskBar(const QDialog &dialog)
+@@ -516,7 +516,7 @@
+ 
+     if (!w) return {};
+ 
+-    return requestInfo(w->internalId());
++    return requestInfo(w->uuid());
+ }
+ 
+ WindowInfoWrap WaylandInterface::requestInfo(WindowId wid)
+@@ -531,7 +531,7 @@
+     if (w) {
+         winfoWrap.setIsValid(isValidWindow(w) && !plasmaBlockedWindow);
+         winfoWrap.setWid(wid);
+-        winfoWrap.setParentId(w->parentWindow() ? w->parentWindow()->internalId() : 0);
++        winfoWrap.setParentId(w->parentWindow() ? QVariant(w->parentWindow()->uuid()) : QVariant());
+         winfoWrap.setIsActive(w->isActive());
+         winfoWrap.setIsMinimized(w->isMinimized());
+         winfoWrap.setIsMaxVert(w->isMaximized());
+@@ -579,7 +579,7 @@
+     }
+ 
+     if (plasmaBlockedWindow) {
+-        windowRemoved(w->internalId());
++        windowRemoved(w->uuid());
+     }
+ 
+     return winfoWrap;
+@@ -604,7 +604,7 @@
+ KWayland::Client::PlasmaWindow *WaylandInterface::windowFor(WindowId wid)
+ {
+     auto it = std::find_if(m_windowManagement->windows().constBegin(), m_windowManagement->windows().constEnd(), [&wid](PlasmaWindow * w) noexcept {
+-            return w->isValid() && w->internalId() == wid;
++            return w->isValid() && w->uuid() == wid;
+ });
+ 
+     if (it == m_windowManagement->windows().constEnd()) {
+@@ -636,7 +636,7 @@
+         return QVariant();
+     }
+ 
+-    return (*it)->internalId();
++    return (*it)->uuid();
+ }
+ 
+ WindowId WaylandInterface::winIdFor(QString appId, QRect geometry)
+@@ -649,7 +649,7 @@
+         return QVariant();
+     }
+ 
+-    return (*it)->internalId();
++    return (*it)->uuid();
+ }
+ 
+ bool WaylandInterface::windowCanBeDragged(WindowId wid)
+@@ -839,7 +839,7 @@
+         return false;
+     }
+ 
+-    if (windowsTracker()->isValidFor(w->internalId())) {
++    if (windowsTracker()->isValidFor(w->uuid())) {
+         return true;
+     }
+ 
+@@ -853,12 +853,12 @@
+     }
+ 
+     //! ignored windows that are not tracked
+-    if (hasBlockedTracking(w->internalId())) {
++    if (hasBlockedTracking(w->uuid())) {
+         return false;
+     }
+ 
+     //! whitelisted/approved windows
+-    if (isWhitelistedWindow(w->internalId())) {
++    if (isWhitelistedWindow(w->uuid())) {
+         return true;
+     }
+ 
+@@ -874,19 +874,19 @@
+     if (isSkipped
+             && ((w->appId() == QLatin1String("yakuake")
+                  || (w->appId() == QLatin1String("krunner"))) )) {
+-        registerWhitelistedWindow(w->internalId());
++        registerWhitelistedWindow(w->uuid());
+     } else if (w->appId() == QLatin1String("org.kde.plasmashell")) {
+         if (isSkipped && isSidepanel(w)) {
+-            registerWhitelistedWindow(w->internalId());
++            registerWhitelistedWindow(w->uuid());
+             return true;
+         } else if (isPlasmaPanel(w) || isFullScreenWindow(w)) {
+-            registerPlasmaIgnoredWindow(w->internalId());
++            registerPlasmaIgnoredWindow(w->uuid());
+             return false;
+         }
+     } else if ((w->appId() == QLatin1String("latte-dock"))
+                || (w->appId().startsWith(QLatin1String("ksmserver")))) {
+         if (isFullScreenWindow(w)) {
+-            registerIgnoredWindow(w->internalId());
++            registerIgnoredWindow(w->uuid());
+             return false;
+         }
+     }
+@@ -899,7 +899,7 @@
+     PlasmaWindow *pW = qobject_cast<PlasmaWindow*>(QObject::sender());
+ 
+     if (isValidWindow(pW)) {
+-        considerWindowChanged(pW->internalId());
++        considerWindowChanged(pW->uuid());
+     }
+ }
+ 
+@@ -909,7 +909,7 @@
+ 
+     if (pW) {
+         untrackWindow(pW);
+-        emit windowRemoved(pW->internalId());
++        emit windowRemoved(pW->uuid());
+     }
+ }
+ 
+@@ -986,7 +986,7 @@
+     }
+ 
+     trackWindow(w);
+-    emit windowAdded(w->internalId());
++    emit windowAdded(w->uuid());
+ 
+     if (w->appId() == QLatin1String("latte-dock")) {
+         emit latteWindowAdded();
+--- a/app/wm/windowinfowrap.cpp
++++ b/app/wm/windowinfowrap.cpp
+@@ -386,12 +386,17 @@
+ 
+ bool WindowInfoWrap::isMainWindow() const
+ {
++    // wayland window ids are uuids (QByteArray), x11 ids are integers
++    if (m_parentId.type() == QVariant::ByteArray) {
++        return m_parentId.toByteArray().isEmpty();
++    }
++
+     return (m_parentId.toInt() <= 0);
+ }
+ 
+ bool WindowInfoWrap::isChildWindow() const
+ {
+-    return (m_parentId.toInt() > 0);
++    return !isMainWindow();
+ }
+ 
+ 
