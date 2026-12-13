@@ -1,7 +1,7 @@
 # Template file for 'sydbox'
 pkgname=sydbox
 version=2.2.0
-revision=1
+revision=2
 build_style=gnu-configure
 hostmakedepends="automake pkg-config libtool"
 makedepends="pinktrace-devel libseccomp-devel"
@@ -10,7 +10,7 @@ maintainer="Orphaned <orphan@voidlinux.org>"
 license="MIT"
 homepage="https://sydbox.exherbolinux.org"
 distfiles="https://gitlab.exherbo.org/sydbox/sydbox-1/-/archive/v${version}/sydbox-1-v${version}.tar.gz"
-checksum=681e44816f2780f9b45a2ef601acc4174bc8336277ea6b9015aad8213b93e3c0
+checksum=125950a80a042c8631e78ba4f80c462e4d595e9571e3bdbefd9855e90f32aa76
 # needs perlful grep which breaks masterdir
 make_check=no
 nocross="unable to properly check if seccomp is supported"
