@@ -1,0 +1,10 @@
+--- a/src/x11/XWindow.cxx
++++ b/src/x11/XWindow.cxx
+@@ -655,6 +655,7 @@
+ template void XWindow::getProperty(const Atom, Property<std::vector<unsigned long> >&, const PropertyInfo*) const;
+ template void XWindow::getProperty(const Atom, Property<std::vector<int> >&, const PropertyInfo*) const;
+ template void XWindow::getProperty(const Atom, Property<std::vector<utf8_string> >&, const PropertyInfo*) const;
++template void XWindow::getProperty(const Atom, Property<utf8_string>&, const PropertyInfo*) const;
+ template void XWindow::setProperty(const Atom, const Property<const char*>&);
+ template void XWindow::setProperty(const Atom, const Property<int>&);
+ template void XWindow::setProperty(const Atom, const Property<utf8_string>&);
