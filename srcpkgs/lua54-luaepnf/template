@@ -1,7 +1,7 @@
 # Template file for 'lua54-luaepnf'
 pkgname=lua54-luaepnf
 version=0.3
-revision=1
+revision=2
 hostmakedepends="lua51 lua52 lua53 lua54 luarocks-lua54"
 depends="lua54 lua54-lpeg"
 short_desc="Extended PEG Notation Format (easy grammars for LPeg)"
@@ -24,7 +24,6 @@ do_install() {
 	vlicense LICENSE
 }
 lua53-luaepnf_package() {
-	metapackage=yes
 	depends="lua53 lua53-lpeg"
 	pkg_install() {
 		_pkg 5.3
@@ -33,7 +32,6 @@ lua53-luaepnf_package() {
 }
 
 lua52-luaepnf_package() {
-	metapackage=yes
 	depends="lua52 lua52-lpeg"
 	pkg_install() {
 		_pkg 5.2
@@ -42,7 +40,6 @@ lua52-luaepnf_package() {
 }
 
 lua51-luaepnf_package() {
-	metapackage=yes
 	depends="lua51 lua51-lpeg"
 	pkg_install() {
 		_pkg 5.1
