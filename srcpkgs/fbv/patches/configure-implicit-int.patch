@@ -1,0 +1,13 @@
+--- a/configure
++++ b/configure
+@@ -95,8 +95,9 @@
+ # tests
+ rm -f \$\$~test \$\$~test.c
+ cat > \$\$~test.c << EOF
+-main()
++int main(void)
+ {
++	return 0;
+ }
+ EOF
+ ###
