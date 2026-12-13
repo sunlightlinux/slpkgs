@@ -1,8 +1,7 @@
 # Template file for 'lua54-luautf8'
 pkgname=lua54-luautf8
 version=0.1.5
-revision=1
-metapackage=yes
+revision=2
 hostmakedepends="luarocks-lua54"
 depends="lua54"
 short_desc="UTF-8 support module for Lua and LuaJIT"
