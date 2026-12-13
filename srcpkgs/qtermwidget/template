@@ -1,9 +1,9 @@
 # Template file for 'qtermwidget'
 pkgname=qtermwidget
 version=1.4.0
-revision=1
+revision=2
 build_style=cmake
-hostmakedepends="lxqt-build-tools qt5-qmake qt5-host-tools"
+hostmakedepends="lxqt-build-tools-qt5 qt5-qmake qt5-host-tools"
 makedepends="qt5-tools-devel"
 short_desc="Terminal widget for QTerminal"
 maintainer="Orphaned <orphan@voidlinux.org>"
