@@ -1,11 +1,13 @@
 # Template file for 't1lib'
 pkgname=t1lib
 version=5.1.2
-revision=4
+revision=5
 build_style=gnu-configure
 configure_args="ac_16bit_type=short
  ac_32bit_type=int ac_64bit_type=long"
 make_build_target=without_doc
+disable_parallel_build=yes
+CFLAGS="-Wno-error=implicit-int -Wno-error=implicit-function-declaration"
 makedepends="libXaw-devel"
 short_desc="Rasterizer library for Adobe Type 1 fonts"
 maintainer="Orphaned <orphan@voidlinux.org>"
