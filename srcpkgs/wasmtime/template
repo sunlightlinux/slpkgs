@@ -1,17 +1,25 @@
 # Template file for 'wasmtime'
 pkgname=wasmtime
 version=51.0.2
-revision=1
-archs="x86_64* i686* aarch64*"
+revision=2
+archs="x86_64* aarch64*"
 build_style=cargo
+# cargo-auditable fails: its "cargo metadata" call rejects the features
+# of the workspace (cranelift-tools has pulley-interpreter only as dep:)
+make_cmd=/usr/bin/cargo
 hostmakedepends="pkg-config"
 makedepends="libzstd-devel"
 short_desc="Standalone JIT-style runtime for WebAssembly, using Cranelift"
 maintainer="Orphaned <orphan@voidlinux.org>"
-license="Apache-2.0"
+license="Apache-2.0 WITH LLVM-exception"
 homepage="https://github.com/bytecodealliance/wasmtime"
-distfiles="https://github.com/bytecodealliance/wasmtime/releases/download/v${version}/wasmtime-v${version}-src.tar.gz"
+# the -src tarball carries the git submodules and the vendored crates
+distfiles="${homepage}/releases/download/v${version}/wasmtime-v${version}-src.tar.gz"
 checksum=e07e344f9b647406f85bc0df337a07d16b526cf59526c773c3f8767f8e035e4e
 
 # skip, as they require the wasm32-wasi rust target
 make_check=no
+
+post_install() {
+	vlicense LICENSE
+}
