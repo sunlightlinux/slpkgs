@@ -1,7 +1,7 @@
 # Template file for 'msp430-toolchain'
 pkgname=msp430-toolchain
 version=3.05.00.00
-revision=2
+revision=3
 archs="x86_64* i686*"
 create_wrksrc=yes
 hostmakedepends="unzip expect flex tar texinfo"
@@ -26,6 +26,8 @@ do_configure() {
 	mkdir obj-msp
 	cd obj-msp
 
+	# old bundled gmp/gcc/binutils code does not build with gcc 14 defaults
+	CC="gcc -fpermissive" \
 	CFLAGS="-fcommon" CXXFLAGS="-std=c++11" \
 		../sources/tools/configure \
 		--prefix=$_prefix \
