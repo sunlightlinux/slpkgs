@@ -1,8 +1,9 @@
 # Template file for 'gavl'
 pkgname=gavl
 version=1.4.0
-revision=4
+revision=5
 build_style=gnu-configure
+configure_args="--with-cpuflags=none"
 hostmakedepends="doxygen"
 short_desc="Low level library, upon which multimedia APIs can be built"
 maintainer="Orphaned <orphan@voidlinux.org>"
