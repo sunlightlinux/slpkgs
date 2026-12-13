@@ -1,7 +1,7 @@
 # Template file for 'lua54-cassowary'
 pkgname=lua54-cassowary
 version=2.3.2
-revision=1
+revision=2
 hostmakedepends="lua54 lua53 lua52 lua51 luarocks-lua54"
 makedepends="lua54-devel lua53-devel lua52-devel lua51-devel"
 depends="lua54 lua54-penlight"
@@ -25,7 +25,6 @@ do_install() {
 }
 
 lua51-cassowary_package() {
-	metapackage=yes
 	depends="lua51 lua51-penlight"
 	pkg_install() {
 		_pkg 5.1
@@ -34,7 +33,6 @@ lua51-cassowary_package() {
 }
 
 lua52-cassowary_package() {
-	metapackage=yes
 	depends="lua52 lua52-penlight"
 	pkg_install() {
 		_pkg 5.2
@@ -43,7 +41,6 @@ lua52-cassowary_package() {
 }
 
 lua53-cassowary_package() {
-	metapackage=yes
 	depends="lua53 lua53-penlight"
 	pkg_install() {
 		_pkg 5.3
