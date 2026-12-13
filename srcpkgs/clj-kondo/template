@@ -1,7 +1,7 @@
 # Template file for 'clj-kondo'
 pkgname=clj-kondo
 version=2024.11.14
-revision=1
+revision=2
 hostmakedepends="clojure leiningen mandrel"
 makedepends="zlib-devel"
 checkdepends="git"
@@ -14,8 +14,8 @@ distfiles="https://github.com/clj-kondo/clj-kondo/archive/v${version}.tar.gz"
 checksum=07745d19b29d2bcd895b1bdb073eee6848cda9ec09037fea583748fab814c9a4
 nocross="mandrel"
 
-export JAVA_HOME=/usr/lib/jvm/mandrel21
-export GRAALVM_HOME=/usr/lib/jvm/mandrel21
+export JAVA_HOME=/usr/lib/jvm/mandrel25
+export GRAALVM_HOME=/usr/lib/jvm/mandrel25
 export PATH="${PATH}:${GRAALVM_HOME}/bin"
 
 do_build() {
@@ -25,7 +25,6 @@ do_build() {
 	export CLJ_KONDO_STATIC=true
 	lein with-profiles +clojure-1.10.2 "do" clean, uberjar
 
-	_args+=" --static"
 	# necessary for compatibility with older machines, e.g. see:
 	# https://github.com/borkdude/deps.clj/actions/runs/6337277754/job/17212028399
 	_args+=" -march=compatibility"
@@ -33,12 +32,12 @@ do_build() {
 
 	if [ "$XBPS_TARGET_LIBC" = musl ]; then
 		export CLJ_KONDO_MUSL=true
-		_args+=" --libc=musl"
+		_args+=" --static --libc=musl"
 		# see: https://github.com/oracle/graal/issues/3398
 		_args+=" -H:CCompilerOption=-Wl,-z,stack-size=2097152"
 	else
-		# see: https://github.com/oracle/graal/issues/3737
-		_args+=" -H:+StaticExecutableWithDynamicLibC"
+		# fully static images need musl; link glibc dynamically
+		_args+=" --static-nolibc"
 	fi
 
 	LC_ALL=C.UTF-8 \
