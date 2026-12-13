@@ -1,8 +1,7 @@
 # Template file for 'socklog-ucspi'
 pkgname=socklog-ucspi
 version=20221228
-revision=2
-metapackage=yes
+revision=3
 depends="socklog ipsvd"
 short_desc="UCSPI-TCP services for socklog"
 maintainer="Orphaned <orphan@voidlinux.org>"
