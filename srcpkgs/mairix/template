@@ -1,9 +1,11 @@
 # Template file for 'mairix'
 pkgname=mairix
 version=0.24
-revision=9
+revision=10
 build_style=configure
 configure_args="--prefix=/usr --mandir=/usr/share/man"
+# dfasyn-generated sources race under parallel make
+disable_parallel_build=yes
 hostmakedepends="flex bison"
 makedepends="bzip2-devel openssl-devel zlib-devel"
 short_desc="A program for indexing and searching emails"
