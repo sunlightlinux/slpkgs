@@ -1,0 +1,64 @@
+--- a/.waf3/waflib/Context.py
++++ b/.waf3/waflib/Context.py
+@@ -2,7 +2,7 @@
+ # encoding: utf-8
+ # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
+ 
+-import os,re,imp,sys
++import os,re,types,sys
+ from waflib import Utils,Errors,Logs
+ import waflib.Node
+ HEXVERSION=0x1080000
+@@ -319,7 +319,7 @@
+ 		return cache_modules[path]
+ 	except KeyError:
+ 		pass
+-	module=imp.new_module(WSCRIPT_FILE)
++	module=types.ModuleType(WSCRIPT_FILE)
+ 	try:
+ 		code=Utils.readf(path,m='r')
+ 	except(IOError,OSError):
+--- a/.waf3/waflib/Tools/compiler_c.py
++++ b/.waf3/waflib/Tools/compiler_c.py
+@@ -2,7 +2,7 @@
+ # encoding: utf-8
+ # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
+ 
+-import os,sys,imp,types,re
++import os,sys,types,re
+ from waflib.Tools import ccroot
+ from waflib import Utils,Configure
+ from waflib.Logs import debug
+--- a/.waf3/waflib/Tools/compiler_cxx.py
++++ b/.waf3/waflib/Tools/compiler_cxx.py
+@@ -2,7 +2,7 @@
+ # encoding: utf-8
+ # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
+ 
+-import os,sys,imp,types,re
++import os,sys,types,re
+ from waflib.Tools import ccroot
+ from waflib import Utils,Configure
+ from waflib.Logs import debug
+--- a/.waf3/waflib/Tools/compiler_d.py
++++ b/.waf3/waflib/Tools/compiler_d.py
+@@ -2,7 +2,7 @@
+ # encoding: utf-8
+ # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
+ 
+-import os,sys,imp,types,re
++import os,sys,types,re
+ from waflib import Utils,Configure,Options,Logs
+ d_compiler={'default':['gdc','dmd','ldc2']}
+ def default_compilers():
+--- a/.waf3/waflib/Tools/compiler_fc.py
++++ b/.waf3/waflib/Tools/compiler_fc.py
+@@ -2,7 +2,7 @@
+ # encoding: utf-8
+ # WARNING! Do not edit! http://waf.googlecode.com/git/docs/wafbook/single.html#_obtaining_the_waf_file
+ 
+-import os,sys,imp,types,re
++import os,sys,types,re
+ from waflib import Utils,Configure,Options,Logs,Errors
+ from waflib.Tools import fc
+ fc_compiler={'win32':['gfortran','ifort'],'darwin':['gfortran','g95','ifort'],'linux':['gfortran','g95','ifort'],'java':['gfortran','g95','ifort'],'default':['gfortran'],'aix':['gfortran']}
