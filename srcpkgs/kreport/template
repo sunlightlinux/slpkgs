@@ -1,7 +1,7 @@
 # Template file for 'kreport'
 pkgname=kreport
 version=3.2.0
-revision=2
+revision=3
 build_style=cmake
 configure_args="-DKDE_INSTALL_QMLDIR=lib/qt5/qml
  -DKDE_INSTALL_QTPLUGINDIR=lib/qt5/plugins
@@ -15,6 +15,11 @@ license="LGPL-2.0-or-later"
 homepage="https://community.kde.org/KReport"
 distfiles="${KDE_SITE}/kreport/src/kreport-${version}.tar.xz"
 checksum=22716d719654e8f887fe4d33654e252ddf3d3d818c44e15a8af0e6f2e7d6ccd7
+
+post_patch() {
+	# CMake 4 no longer supports the OLD behavior of CMP0059
+	vsed -i '/cmake_policy(SET CMP0059 OLD)/d' cmake/modules/SetKReportCMakePolicies.cmake
+}
 
 kreport-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision} kproperty-devel qt5-declarative-devel"

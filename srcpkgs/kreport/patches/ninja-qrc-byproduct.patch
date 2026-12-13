@@ -1,0 +1,10 @@
+--- a/cmake/modules/KReportAddIconsRccFile.cmake
++++ b/cmake/modules/KReportAddIconsRccFile.cmake
+@@ -41,6 +41,7 @@
+         COMMAND ${Qt5Core_RCC_EXECUTABLE} --project -o "${CMAKE_CURRENT_BINARY_DIR}/${_target}.qrc"
+         # avoid adding the .qrc file to rcc due to rcc misfeature
+         COMMAND ${CMAKE_COMMAND} -E rename "${CMAKE_CURRENT_BINARY_DIR}/${_target}.qrc" "${_QRC_FILE}"
++        BYPRODUCTS "${_QRC_FILE}"
+         DEPENDS "${_FILES}"
+         SOURCES "${_FILES}"
+         WORKING_DIRECTORY "${_BASE_DIR}"
