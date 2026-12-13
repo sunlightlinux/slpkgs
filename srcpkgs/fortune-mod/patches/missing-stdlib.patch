@@ -1,0 +1,20 @@
+--- a/util/rot.c
++++ b/util/rot.c
+@@ -5,6 +5,7 @@
+ 
+ #include <stdio.h>
+ #include <ctype.h>
++#include <stdlib.h>
+ 
+ int main(void)
+ {
+--- a/util/unstr.c
++++ b/util/unstr.c
+@@ -96,6 +96,7 @@
+ #include	<ctype.h>
+ #include	<string.h>
+ #include	<unistd.h>
++#include	<stdlib.h>
+ 
+ #ifndef MAXPATHLEN
+ #define	MAXPATHLEN	1024
