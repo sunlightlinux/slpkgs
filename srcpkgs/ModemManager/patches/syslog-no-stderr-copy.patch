@@ -1,0 +1,21 @@
+ModemManager opens syslog with LOG_PERROR, so each message goes to
+syslog and to stderr. Started by the system bus, its stderr is the bus
+daemon's, which the service manager also logs: every line was in the
+journal twice, once as "ModemManager[N]" and once as
+"dbus[M]: ModemManager[N]". Write to stderr only when it is a terminal,
+which keeps a run by hand (--debug) as it was.
+
+--- a/src/mm-log.c	2026-12-13 16:52:26.179352119 +0200
++++ b/src/mm-log.c	2026-12-13 16:52:26.191058766 +0200
+@@ -363,7 +363,10 @@
+     } else
+ #endif
+     if (!log_file) {
+-        openlog (G_LOG_DOMAIN, LOG_CONS | LOG_PID | LOG_PERROR, LOG_DAEMON);
++        /* To stderr as well only when somebody is there to read it. */
++        openlog (G_LOG_DOMAIN,
++                 LOG_CONS | LOG_PID | (isatty (STDERR_FILENO) ? LOG_PERROR : 0),
++                 LOG_DAEMON);
+         log_backend = log_backend_syslog;
+     } else {
+         logfd = open (log_file,
