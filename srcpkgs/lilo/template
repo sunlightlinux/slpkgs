@@ -1,7 +1,7 @@
 # Template file for 'lilo'
 pkgname=lilo
 version=24.2
-revision=3
+revision=4
 archs="i686* x86_64*"
 hostmakedepends="bin86"
 makedepends="device-mapper-devel"
@@ -9,9 +9,9 @@ short_desc="Standard Linux boot loader"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="BSD-3-Clause"
 homepage="http://www.joonet.de/lilo"
-distfiles="${DEBIAN_SITE}/main/l/${pkgname}/${pkgname}_${version}.orig.tar.gz"
+distfiles="https://snapshot.debian.org/archive/debian/20220101T000000Z/pool/main/l/${pkgname}/${pkgname}_${version}.orig.tar.gz"
 checksum=e158f19de4560c935ebe0507c21b79bff17618b9230d8076fe8c5fff9fdbd5b1
-
+CFLAGS="-fcommon"
 
 pre_build() {
 	sed -i Makefile src/Makefile \
