@@ -1,7 +1,7 @@
 # Template file for 'lua54-fluent'
 pkgname=lua54-fluent
 version=0.2.0
-revision=1
+revision=2
 hostmakedepends="lua51 lua52 lua53 lua54 luarocks-lua54"
 depends="lua54 lua54-cldr lua54-luaepnf lua54-penlight"
 short_desc="Lua implementation of Project Fluent"
@@ -24,7 +24,6 @@ do_install() {
 }
 
 lua53-fluent_package() {
-	metapackage=yes
 	depends="lua53 lua53-cldr lua53-luaepnf lua53-penlight"
 	pkg_install() {
 		_pkg 5.3
@@ -33,7 +32,6 @@ lua53-fluent_package() {
 }
 
 lua52-fluent_package() {
-	metapackage=yes
 	depends="lua52 lua52-cldr lua52-luaepnf lua52-penlight"
 	pkg_install() {
 		_pkg 5.2
@@ -42,7 +40,6 @@ lua52-fluent_package() {
 }
 
 lua51-fluent_package() {
-	metapackage=yes
 	depends="lua51 lua51-cldr lua51-luaepnf lua51-penlight"
 	pkg_install() {
 		_pkg 5.1
