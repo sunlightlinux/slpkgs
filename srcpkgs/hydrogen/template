@@ -1,7 +1,7 @@
 # Template file for 'hydrogen'
 pkgname=hydrogen
 version=1.0.2
-revision=2
+revision=3
 build_style=cmake
 # Our flags has -g already, DEBUG=ON will add -O0
 configure_args="-DWANT_DEBUG=OFF"
@@ -20,6 +20,9 @@ checksum=de1ce64da8ae7a84d7fbd789e84010d6a837378bc9811acb282c30b9ee8042f5
 post_patch() {
 	vsed -i '/INSTALL/s,"data,"/usr/share/hydrogen/data,' \
 		data/i18n/CMakeLists.txt
+	# try_compile() projects; CMake 4 rejects a minimum below 3.5
+	vsed -i 's/CMAKE_MINIMUM_REQUIRED(VERSION 2.6)/CMAKE_MINIMUM_REQUIRED(VERSION 3.5)/' \
+		cmake/rtclock/CMakeLists.txt cmake/sscanf/CMakeLists.txt
 }
 
 do_check() {
