@@ -1,8 +1,7 @@
 # Template file for 'void-repo-multilib'
 pkgname=void-repo-multilib
 version=6
-revision=4
-metapackage=yes
+revision=5
 archs="x86_64"
 short_desc="Void Linux drop-in file for the multilib repository"
 maintainer="Orphaned <orphan@voidlinux.org>"
