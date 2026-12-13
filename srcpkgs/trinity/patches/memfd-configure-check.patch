@@ -1,0 +1,17 @@
+--- a/configure
++++ b/configure
+@@ -295,11 +295,12 @@
+ rm -f "$TMP" || exit 1
+ 
+ cat >"$TMP.c" << EOF
++#define _GNU_SOURCE
+ #include <sys/mman.h>
+ 
+-void main()
++int main(void)
+ {
+-	memfd_create();
++	return memfd_create("trinity", 0);
+ }
+ EOF
+ 
