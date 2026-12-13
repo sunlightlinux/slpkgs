@@ -1,14 +1,15 @@
 # Template file for 'vbetool'
 pkgname=vbetool
 version=1.1
-revision=5
+revision=6
 archs="i686* x86_64*"
 build_style=gnu-configure
 make_build_args="LIBS=-lpci"
+CFLAGS="-Wno-error=int-conversion"
 makedepends="zlib-devel libx86-devel pciutils-devel"
 short_desc="Run real-mode video BIOS code to alter hardware state"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-2.0-only"
 homepage="http://www.codon.org.uk/~mjg59/vbetool/"
-distfiles="http://www.codon.org.uk/~mjg59/vbetool/download/vbetool-${version}.tar.gz"
+distfiles="https://web.archive.org/web/20110724042428id_/http://www.codon.org.uk/~mjg59/vbetool/download/vbetool-${version}.tar.gz"
 checksum=4d26ddc43144593742349e69481e3536ce3482faaa9ad4494fdc7c8b7662f954
