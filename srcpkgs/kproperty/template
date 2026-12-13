@@ -1,7 +1,7 @@
 # Template file for 'kproperty'
 pkgname=kproperty
 version=3.2.0
-revision=1
+revision=2
 build_style=cmake
 hostmakedepends="extra-cmake-modules qt5-qmake qt5-host-tools kcoreaddons"
 makedepends="qt5-devel kconfig-devel kcoreaddons-devel kguiaddons-devel
@@ -12,6 +12,11 @@ license="LGPL-2.0-or-later"
 homepage="https://community.kde.org/KProperty"
 distfiles="${KDE_SITE}/kproperty/src/kproperty-${version}.tar.xz"
 checksum=67af0c2d74715957bd5373a6a30589ff0a996cb1d267dfd0538dccaa9a768dfa
+
+post_patch() {
+	# CMake 4 no longer supports the OLD behavior of CMP0059
+	vsed -i '/cmake_policy(SET CMP0059 OLD)/d' cmake/modules/SetKPropertyCMakePolicies.cmake
+}
 
 kproperty-devel_package() {
 	depends="${sourcepkg}>=${version}_${revision}"
