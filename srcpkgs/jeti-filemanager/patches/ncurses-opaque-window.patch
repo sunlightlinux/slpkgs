@@ -1,0 +1,11 @@
+--- a/dialog-window.c
++++ b/dialog-window.c
+@@ -329,7 +329,7 @@
+ 		int inside = 0;
+ 		systemlog( 3, "insidedialogwin?");
+ 
+-			if( x > win->_begx && x < win->_begx + win->_maxx && y > win->_begy && y < win->_begy + win->_maxy )
++			if( x > getbegx(win) && x < getbegx(win) + getmaxx(win) - 1 && y > getbegy(win) && y < getbegy(win) + getmaxy(win) - 1 )
+ 				inside = 1;
+ 
+ 		return inside;
