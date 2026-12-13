@@ -2,7 +2,7 @@
 pkgname=bk
 reverts="7.3ce.1_1 7.3ce.1_2 7.3ce_1 7.3ce_2"
 version=7.3.3
-revision=1
+revision=2
 hostmakedepends="gperf groff perl bison pkg-config tar"
 makedepends="libXft-devel libtomcrypt-devel libtommath-devel pcre-devel liblz4-devel"
 # bundles: tcl tk
@@ -22,6 +22,9 @@ post_extract() {
 	# For glibc:
 	vsed -e '1i#define __FILE_defined' -i src/libc/stdio_remap.h
 	vsed -e 's/__linux__/__GLIBC__/' -i src/libc/utils/stackdump.c
+	# The bundled Tcl mixes const and non-const tommath prototypes (gcc 14)
+	vsed -e 's/unset CC LD CCXTRA CFLAGS;/unset CC LD CCXTRA; export CFLAGS=-Wno-error=incompatible-pointer-types;/' \
+		-i src/gui/tcltk/Makefile
 }
 
 do_build() {
