@@ -2,7 +2,7 @@
 # !! keep synced with arcan
 pkgname=aloadimage
 version=0.7.1
-revision=1
+revision=2
 build_wrksrc=src/tools/aloadimage
 build_style=cmake
 hostmakedepends="pkg-config"
