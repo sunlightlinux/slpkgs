@@ -1,0 +1,10 @@
+--- a/configure
++++ b/configure
+@@ -17218,6 +17218,7 @@
+ 				#include <asm/unistd.h>
+ 				#include <sys/types.h>
+ 				#include <string.h>
++				#include <unistd.h>
+ 
+ int
+ main ()
