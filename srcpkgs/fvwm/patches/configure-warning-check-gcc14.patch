@@ -1,0 +1,14 @@
+--- a/configure
++++ b/configure
+@@ -6934,9 +6934,8 @@
+ int
+ main ()
+ {
+-int i; static j; int *p; char *c;
+-  switch (*p = p = *c) { case 0: printf("%Q", c, p); }
+-  *c = &i; c = p;
++int i; int *p = &i; char *c = "";
++  switch (*p = *c) { case 0: printf("%Q", c, p); }
+   while (1 || (unsigned int)3 >= 0 || ((int)-1) == ((unsigned int)1));
+ 
+   ;
