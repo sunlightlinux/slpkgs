@@ -1,7 +1,7 @@
 # Template file for 'procmail'
 pkgname=procmail
 version=3.24
-revision=2
+revision=3
 hostmakedepends="opensmtpd"
 depends="virtual?smtp-server"
 short_desc="Autonomous mail processor"
@@ -13,6 +13,14 @@ checksum=514ea433339783e95df9321e794771e4887b9823ac55fdb2469702cf69bd3989
 nocross="./autoconf: line 1396: ./_autotst: No such file or directory"
 # its own autoconf probes are K&R C, which gcc 14 rejects by default
 CFLAGS="-std=gnu17 -Wno-error=implicit-int -Wno-error=implicit-function-declaration"
+
+pre_build() {
+	# src/autoconf times strstr() calls whose result it drops: gcc removes
+	# them at -O2, the timing stays 0, and the count can double past 2^40
+	# before procmail's own strstr runs that many times (about 1 build in 60
+	# hangs). glibc's strstr is fast; leave the benchmark out.
+	vsed -i '/^#define BENCHSIZE/d' src/autoconf
+}
 
 do_build() {
 	make ${makejobs} CC="$CC" CFLAGS0="${CFLAGS} ${LDFLAGS}" LOCKINGTEST=100
