@@ -1,0 +1,30 @@
+From 09eeb34939e94404de54bfa8b40185f1889aaacc Mon Sep 17 00:00:00 2001
+From: "Mario Limonciello (AMD)" <superm1@kernel.org>
+Date: Sun, 19 Jul 2026 23:35:35 -0500
+Subject: [PATCH] fix: handle uninitialized last_profile in amdgpu dpm action
+
+Replace g_assert_not_reached() with graceful return when no profile
+has been set. During startup, udev uevents may arrive before the
+profile is activated, causing self->last_profile to contain garbage
+data and trigger the assertion.
+---
+ src/ppd-action-amdgpu-dpm.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/ppd-action-amdgpu-dpm.c b/src/ppd-action-amdgpu-dpm.c
+index fef2f6f..116ebe8 100644
+--- a/src/ppd-action-amdgpu-dpm.c
++++ b/src/ppd-action-amdgpu-dpm.c
+@@ -72,7 +72,8 @@ ppd_action_amdgpu_dpm_update_target (PpdActionAmdgpuDpm *self, GError **error)
+     target = "auto";
+     break;
+   default:
+-    g_assert_not_reached ();
++    g_message ("No profile set, skipping amdgpu dpm update");
++    return FALSE;
+   }
+ 
+   devices = g_udev_client_query_by_subsystem (self->client, "drm");
+-- 
+2.52.1
+
