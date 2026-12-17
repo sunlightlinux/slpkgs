@@ -10,7 +10,8 @@ depends-on: local.target
 # (org.freedesktop.login1).
 depends-on: dbus
 depends-on: logind
-# udev-trigger seeds /dev/dri and the input devices.
+# udev-trigger starts the drivers of the GPU and the input devices and does
+# not wait for them; the run script waits for the GPU.
 waits-for: udev-trigger
 restart = true
 log-type = journal
