@@ -8,6 +8,9 @@
 # never start in the crash kernel; runit's stage 1 did the same with
 # exit 100. Boot with nokdump to skip the dump.
 #
+# start-interruptible: that reboot is asked for while this service is still
+# starting. Without it slinit waits 90 s for the start before it reboots.
+#
 # before: misc, as 07-kdump ran before 08-sysctl: misc applies sysctl.d,
 # and base-files' 10-void-user.conf sets kernel.kexec_load_disabled=1,
 # after which the crash kernel can no longer be loaded until reboot.
@@ -18,3 +21,4 @@ before: misc
 before: local.target
 start-timeout = 0
 restart = false
+options = start-interruptible
