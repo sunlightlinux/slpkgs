@@ -15,4 +15,47 @@ fi
 
 [ -f /etc/conf.d/sddm ] && . /etc/conf.d/sddm
 
+# Wait for the GPU the firmware booted on. udev loads its driver in
+# parallel with the rest of the boot, and first the driver takes the boot
+# framebuffer (simpledrm) away: an X server started before that stays on a
+# device that is gone, one started a moment later finds none, and SDDM tries
+# again only after 2 s. No wait without such a GPU, without a driver for it,
+# or with nomodeset; never more than 5 s.
+
+# gpu_ready DEV: DEV has a DRM card and udev is done with it. The boot
+# framebuffer is a card below DEV too, and not the one waited for.
+gpu_ready() {
+	for card in /sys/class/drm/card[0-9]*; do
+		case "$card" in *-*) continue ;; esac	# card0-eDP-1, a connector
+		case "$(readlink -f "$card/device")/" in
+		"$1"/*) ;;
+		*) continue ;;
+		esac
+		case "$(readlink "$card/device/driver")" in
+		*/*-framebuffer) continue ;;
+		esac
+		[ -r "$card/dev" ] && [ -e "/run/udev/data/c$(cat "$card/dev")" ] && return 0
+	done
+	return 1
+}
+
+wait_for_gpu() {
+	gpu=
+	for d in /sys/bus/pci/devices/*; do
+		[ -r "$d/boot_vga" ] && [ "$(cat "$d/boot_vga")" = 1 ] && gpu=$(readlink -f "$d")
+	done
+	[ -n "$gpu" ] || return 0
+	gpu_ready "$gpu" && return 0
+	case " $(cat /proc/cmdline) " in *" nomodeset "*) return 0 ;; esac
+	[ -n "$(modprobe -b -R "$(cat "$gpu/modalias")" 2>/dev/null)" ] || return 0
+	n=0
+	while [ "$n" -lt 100 ]; do
+		sleep 0.05
+		gpu_ready "$gpu" && return 0
+		n=$((n + 1))
+	done
+	echo "sddm: no display from the GPU ${gpu##*/} after 5 s; starting without it" >&2
+}
+wait_for_gpu
+
 exec /usr/bin/sddm
