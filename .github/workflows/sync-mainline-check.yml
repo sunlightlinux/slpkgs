@@ -103,3 +103,13 @@ jobs:
             push "$step"
           done
           push "$upstream"
+
+  triage:
+    name: triage the failure
+    needs: [sync]
+    if: failure()
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ci-triage.yml
+    secrets: inherit

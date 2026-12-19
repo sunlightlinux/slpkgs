@@ -366,3 +366,13 @@ jobs:
             cat "$GEMINI_REPORT" 2>/dev/null
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
+
+  triage:
+    name: triage the failure
+    needs: [sync, apply, selftest]
+    if: failure()
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ci-triage.yml
+    secrets: inherit
