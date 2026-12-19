@@ -17,6 +17,10 @@
 # reasoning (no checkout, no tools, read-only token).
 #
 # Setup: repository secret ANTHROPIC_API_KEY.
+#
+# When clearing the Actions list, keep one run of this workflow: after all
+# of its runs were deleted (2026-12-19) GitHub marked it "deleted", with
+# this file still on main, and refused to enable it again.
 name: CI triage
 
 on:
