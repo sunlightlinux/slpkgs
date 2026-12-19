@@ -1,6 +1,6 @@
 # Template file for 'slinit'
 pkgname=slinit
-version=4.21.1
+version=4.22.0
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slinit"
@@ -73,7 +73,7 @@ license="Apache-2.0"
 homepage="https://github.com/sunlightlinux/slinit"
 changelog="https://github.com/sunlightlinux/slinit/releases"
 distfiles="https://github.com/sunlightlinux/slinit/archive/refs/tags/v${version}.tar.gz"
-checksum=8e8b1aab757a26d6f17566b1f89d03e405915f443a4945007f3329f00b109582
+checksum=042c768b61da728d862e70986294bf264fdc5a218dd1a86f9fac00a68b7bc58c
 
 # Applets dispatched via basename(argv[0]) — installed as symlinks
 # that the openrc-shims subpackage owns. Kept as shell arrays so
