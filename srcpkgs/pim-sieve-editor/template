@@ -1,7 +1,7 @@
 # Template file for 'pim-sieve-editor'
 # group=kde-gear
 pkgname=pim-sieve-editor
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -18,4 +18,4 @@ license="GPL-2.0-or-later"
 homepage="https://invent.kde.org/pim/pim-sieve-editor"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#pim-sieve-editor"
 distfiles="${KDE_SITE}/release-service/${version}/src/pim-sieve-editor-${version}.tar.xz"
-checksum=9415d474e5fc2dcd6817bf5ac97f62e416ca606af99762c7876d4add3d739e5c
+checksum=d41562977e1786b16b74aa5820ad5a46376e0b09d4bb574c347704a2ea14f721
