@@ -1,8 +1,8 @@
 --- a/src/calendar/CMakeLists.txt
 +++ b/src/calendar/CMakeLists.txt
-@@ -77,7 +77,7 @@
-     KPim6::AkonadiWidgets
-     KPim6::CalendarUtils
+@@ -87,7 +87,7 @@
+     KPim6::IdentityManagementCore
+     KPim6::IdentityManagementQuick
      MerkuroComponents
 -    PRIVATE KF6::I18nQml
 +    KF6::I18nQml
