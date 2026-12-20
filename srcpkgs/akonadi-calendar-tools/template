@@ -1,7 +1,7 @@
 # Template file for 'akonadi-calendar-tools'
 # group=kde-gear
 pkgname=akonadi-calendar-tools
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -15,4 +15,4 @@ license="GPL-2.0-or-later"
 homepage="https://invent.kde.org/pim/akonadi-calendar-tools"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#akonadi-calendar-tools"
 distfiles="${KDE_SITE}/release-service/${version}/src/akonadi-calendar-tools-${version}.tar.xz"
-checksum=a4de75b7a08ea531122e22f11bc59b6ee2197ac2e97dd7be4e51acfbcf1af3c0
+checksum=82ae203d1aced5764d0da8b06e865b2898e42eabc96d9faffa149100ba20e309
