@@ -1,7 +1,7 @@
 # Template file for 'mbox-importer'
 # group=kde-gear
 pkgname=mbox-importer
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -16,4 +16,4 @@ license="GPL-2.0-or-later"
 homepage="https://invent.kde.org/pim/mbox-importer"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#mbox-importer"
 distfiles="${KDE_SITE}/release-service/${version}/src/mbox-importer-${version}.tar.xz"
-checksum=489dd394d47893fe269dfd1bb6640f37645c1e07f97ea0d8b41c7fe04bbf8124
+checksum=342edfc403d131e8698317332de575b4c2827358ef4974100df987e0de63f450
