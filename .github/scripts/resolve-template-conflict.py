@@ -7,6 +7,10 @@ When Void then updates one of those packages, it changes `version=`
 sides edit the same lines. The answer is always the same: Void's version
 and checksum, a revision one above Void's, and Sunlight's other changes
 untouched -- which git has already merged, since they sit elsewhere.
+When the version stays the one Sunlight already built (Void only raised
+its revision, for a rebuild), the revision goes one above Sunlight's as
+well: Void's + 1 alone could land below a package already on the mirror,
+which xbps would then never install (qemu 11.1.3_4 under _5, 2026-12-20).
 
 Usage:
   resolve-template-conflict.py FILE...
@@ -72,24 +76,43 @@ def resolve_hunk(void_b, base_b, sun_b):
     sun = dict(parse(sun_b, "Sunlight's"))
     if set(sun) - {k for k, _ in void}:
         raise Refuse("Sunlight's side sets a key Void's side does not")
-    out = []
+    out = {}
     for key, value in void:
         if key == "revision":
-            if not value.isdigit():
-                raise Refuse(f"Void's revision is not a number: {value!r}")
-            # Sunlight's change goes on top of Void's package.
-            out.append(f"revision={int(value) + 1}")
             continue
         b, s = base.get(key), sun.get(key)
         if s is None or s == b or s == value:
-            out.append(f"{key}={value}")
+            out[key] = value
         elif value == b:
-            out.append(f"{key}={s}")
+            out[key] = s
         else:
             raise Refuse(f"both sides changed {key}= differently")
-    if "revision" not in {k for k, _ in void} and "revision" in sun:
+    if "revision" in dict(void):
+        out["revision"] = str(new_revision(dict(void), base, sun, out.get("version")))
+    elif "revision" in sun:
         raise Refuse("Sunlight's side sets revision= but Void's side does not")
-    return "".join(line + "\n" for line in out)
+    return "".join(f"{key}={out[key]}\n" for key, _ in void)
+
+
+def new_revision(void, base, sun, version):
+    """Sunlight's change goes on top of Void's package, and never below a
+    package Sunlight already built of the same version: that one may be
+    on the mirror, and a lower revision would never reach the systems
+    that have it."""
+    vr, br, sr = void["revision"], base.get("revision"), sun.get("revision")
+    if not vr.isdigit():
+        raise Refuse(f"Void's revision is not a number: {vr!r}")
+    rev = int(vr) + 1
+    # A version outside the hunk is one neither side changed here.
+    sun_version = sun.get("version", base.get("version"))
+    if version is None or sun_version is None or version == sun_version:
+        if sr is not None and not sr.isdigit():
+            raise Refuse(f"Sunlight's revision is not a number: {sr!r}")
+        if sr is not None:
+            # Void raised its revision for a rebuild: build above both.
+            # Otherwise Sunlight's own revision already sits above Void's.
+            rev = max(rev, int(sr) + 1 if vr != br else int(sr))
+    return rev
 
 
 def resolve_file(path):

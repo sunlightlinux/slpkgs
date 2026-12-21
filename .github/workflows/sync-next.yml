@@ -24,7 +24,8 @@
 # changes, so whenever Void updates one of those packages, version= and
 # revision= conflict. .github/scripts/resolve-template-conflict.py (on
 # main) resolves exactly that kind -- Void's version and checksum, Void's
-# revision + 1 -- and refuses anything else; then the job fails and
+# revision + 1, or one above Sunlight's when Void only rebuilt a version
+# Sunlight already built -- and refuses anything else; then the job fails and
 # pushes nothing, and the conflict is resolved by hand on next (take
 # Void's version, re-apply the Sunlight change, keep the revision above
 # Void's). After the rebase the same script raises any revision that
