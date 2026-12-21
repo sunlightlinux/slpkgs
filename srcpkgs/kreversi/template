@@ -1,7 +1,7 @@
 # Template file for 'kreversi'
 # group=kde-gear
 pkgname=kreversi
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -18,4 +18,4 @@ license="GPL-2.0-or-later"
 homepage="https://apps.kde.org/kreversi/"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#kreversi"
 distfiles="${KDE_SITE}/release-service/${version}/src/kreversi-${version}.tar.xz"
-checksum=251810115e224275e2c2bd16fc21f2d92e7a28b9c6d968d16bc93eeed2305fca
+checksum=cd9d7b4ea446eb92f3d848649dae2b1311fa417bb011855aeaca846666038e92
