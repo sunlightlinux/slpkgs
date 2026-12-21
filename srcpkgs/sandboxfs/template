@@ -1,7 +1,7 @@
 # Template file for 'sandboxfs'
 pkgname=sandboxfs
 version=0.2.0
-revision=2
+revision=3
 build_style=cargo
 hostmakedepends="pkg-config"
 makedepends="fuse-devel"
@@ -14,6 +14,9 @@ checksum=bff68e7d33ae56a3f34a79a74b2576599f5ccc381a237bbc10b5a3c3ea106b60
 
 post_patch() {
 	# https://github.com/bazelbuild/sandboxfs/pull/115
+	# xattr 0.2 uses libc::ENOATTR, which libc 0.2.190 dropped on Linux;
+	# xattr 1.x keeps the same get/set/list/remove API
+	vsed -i Cargo.toml -e 's/^xattr = "0.2.2"$/xattr = "1"/'
 	cargo generate-lockfile
 }
 

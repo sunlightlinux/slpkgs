@@ -1,7 +1,7 @@
 # Template file for 'deadbeef-waveform-seekbar'
 pkgname=deadbeef-waveform-seekbar
 version=0.5.20180417
-revision=2
+revision=3
 _commit=52b37e8a95c36d93a348eb78b11bb54dfb039b9d
 build_style=gnu-makefile
 make_use_env=yes

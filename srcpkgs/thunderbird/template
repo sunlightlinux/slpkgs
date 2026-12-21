@@ -4,11 +4,11 @@
 #
 pkgname=thunderbird
 version=140.8.1
-revision=1
+revision=2
 build_helper="rust"
 hostmakedepends="autoconf unzip zip pkg-config perl python3.11 yasm rust cargo
  llvm clang nodejs cbindgen nasm which tar"
-makedepends="nss-devel libjpeg-turbo-devel gtk+3-devel icu-devel
+makedepends="nss-devel libjpeg-turbo-devel gtk+3-devel
  pixman-devel libevent-devel libnotify-devel libvpx-devel
  libXrender-devel libXcomposite-devel libSM-devel libXt-devel rust-std
  libXdamage-devel freetype-devel $(vopt_if alsa alsa-lib-devel)
