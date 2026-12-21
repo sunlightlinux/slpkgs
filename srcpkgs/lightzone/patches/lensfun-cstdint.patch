@@ -1,0 +1,12 @@
+Include <cstdint> for uintptr_t; newer libstdc++ no longer pulls it in.
+
+--- a/lightcrafts/jnisrc/lensfun/LC_lensfun.cpp
++++ b/lightcrafts/jnisrc/lensfun/LC_lensfun.cpp
+@@ -3,6 +3,7 @@
+ #include "LC_lensfun.h"
+ 
+ #include <cmath>
++#include <cstdint>
+ #include <cstring>
+ #include <vector>
+ #include <omp.h>
