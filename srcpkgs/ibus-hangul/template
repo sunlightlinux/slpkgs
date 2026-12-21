@@ -1,10 +1,10 @@
 # Template file for 'ibus-hangul'
 pkgname=ibus-hangul
 version=1.5.5
-revision=1
+revision=2
 build_style=gnu-configure
 configure_args="--libexec=/usr/lib/ibus --with-python=/usr/bin/python3"
-hostmakedepends="gettext libtool pkg-config swig python3"
+hostmakedepends="automake gettext libtool pkg-config swig python3"
 makedepends="gtk+3-devel ibus-devel libhangul-devel"
 depends="ibus librsvg python3-gobject"
 short_desc="Korean input engine for IBus"
@@ -17,4 +17,6 @@ checksum=a5aac88286cd18960229860e3e1a778978a7aeaa484ad9acfa48284b87fdc3bb
 pre_configure() {
         # tests contain interactive tests
         vsed -e '/tests/d' -i Makefile.in
+	# the bundled py-compile imports imp, removed in python 3.12
+	cp /usr/share/automake-*/py-compile .
 }

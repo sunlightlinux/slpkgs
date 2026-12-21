@@ -1,0 +1,13 @@
+X11 is a system library, not a CMake target: CMake 4 errors out on
+add_dependencies() with a target that does not exist.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -188,7 +188,6 @@
+ if(UNIX)
+ 
+     if (NOT APPLE)
+-        add_dependencies(OIS X11)
+         target_link_libraries(OIS X11)
+     endif()
+ 
