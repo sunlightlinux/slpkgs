@@ -1,7 +1,7 @@
 # Template file for 'opus-tools'
 pkgname=opus-tools
 version=0.2
-revision=3
+revision=4
 build_style=gnu-configure
 hostmakedepends="pkg-config"
 makedepends="libogg-devel opus-devel libflac-devel opusfile-devel
@@ -12,6 +12,8 @@ license="BSD-2-Clause"
 homepage="http://wiki.xiph.org/Opus-tools"
 distfiles="${MOZILLA_SITE}/mozilla.org/opus/opus-tools-${version}.tar.gz"
 checksum=b4e56cb00d3e509acfba9a9b627ffd8273b876b4e2408642259f6da28fa0ff86
+# opus 1.6 renamed __opus_check_int{,_ptr}; libopusenc's opusenc.h still uses the old names
+CFLAGS="-D__opus_check_int=opus_check_int -D__opus_check_int_ptr=opus_check_int_ptr"
 
 post_install() {
 	vlicense COPYING

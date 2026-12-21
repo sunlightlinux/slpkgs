@@ -1,0 +1,16 @@
+get_index() assigns to its const std::string& parameter; GCC 14 rejects
+this even in a template that is never instantiated. Work on a copy.
+
+--- a/src/cpputils/cpputilsshared/leoini.h
++++ b/src/cpputils/cpputilsshared/leoini.h
+@@ -272,8 +272,9 @@
+   }
+ 
+   /// returns the index of a string
+-  template <class A> A get_index( const std::string& s )
++  template <class A> A get_index( const std::string& str )
+   {
++    std::string s = str;
+     std::string::size_type start = s.find( '[' );
+     std::string::size_type end = s.find( ']', start );
+ 
