@@ -1,0 +1,22 @@
+From 6183fa9f79b8f132d5e8e9477847ced009b05e8a Mon Sep 17 00:00:00 2001
+From: Fariss <soufiane.fariss@um5s.net.ma>
+Date: Tue, 9 Apr 2024 19:01:07 +0200
+Subject: [PATCH] Update plugin category (#100)
+
+---
+ src/main/java/ghidrathon/GhidrathonPlugin.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/main/java/ghidrathon/GhidrathonPlugin.java b/src/main/java/ghidrathon/GhidrathonPlugin.java
+index b5fe0fe..df2a45d 100644
+--- a/src/main/java/ghidrathon/GhidrathonPlugin.java
++++ b/src/main/java/ghidrathon/GhidrathonPlugin.java
+@@ -34,7 +34,7 @@
+ @PluginInfo(
+     status = PluginStatus.STABLE,
+     packageName = CorePluginPackage.NAME,
+-    category = PluginCategoryNames.INTERPRETERS,
++    category = PluginCategoryNames.COMMON,
+     shortDescription = "Python 3 Interpreter",
+     description =
+         "The FLARE team's open-source Python 3 interpreter console that is tightly integrated with"

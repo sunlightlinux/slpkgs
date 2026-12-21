@@ -1,7 +1,7 @@
 # Template file for 'jack_capture'
 pkgname=jack_capture
 version=0.9.73
-revision=1
+revision=2
 build_style=gnu-makefile
 hostmakedepends="pkg-config which"
 makedepends="jack-devel libsndfile-devel lame-devel liblo-devel"
@@ -11,7 +11,7 @@ license="GPL-2.0-or-later"
 homepage="https://github.com/kmatheussen/jack_capture"
 distfiles="https://github.com/kmatheussen/${pkgname}/archive/${version}.tar.gz"
 checksum=21afb0257ed7437708cc9e5bec2f6299599461b7eec8bf66967d8ecadb0751de
-CFLAGS+=" -D__USE_GNU"
+CFLAGS+=" -D_GNU_SOURCE"
 
 pre_build() {
 	sed -i -e "s/^CC=gcc/CC=$CC/" -e "s/^CPP=g++/CPP=$CXX/" Makefile
