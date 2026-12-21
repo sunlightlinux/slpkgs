@@ -1,7 +1,7 @@
 # Template file for 'kde-dev-utils'
 # group=kde-gear
 pkgname=kde-dev-utils
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -15,4 +15,4 @@ license="GPL-2.0-or-later, LGPL-2.0-or-later"
 homepage="https://apps.kde.org/kuiviewer/"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#kde-dev-utils"
 distfiles="${KDE_SITE}/release-service/${version}/src/kde-dev-utils-${version}.tar.xz"
-checksum=078a58902beceb06d2b48caca9167c67fe5a4bc1f55c49ab7a96f2d6e4cacec8
+checksum=72bb88e3caffe994e2c024c97be87c63294403bae0e085e8915c959f4294c260
