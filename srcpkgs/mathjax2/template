@@ -1,7 +1,7 @@
 # Template file for 'mathjax2'
 pkgname=mathjax2
 version=2.7.9
-revision=1
+revision=2
 depends="font-util"
 short_desc="JavaScript display engine for LaTeX, MathML and AsciiMath"
 maintainer="Orphaned <orphan@voidlinux.org>"
@@ -14,7 +14,9 @@ font_dirs="/usr/share/fonts/mathjax"
 do_install() {
 	vmkdir usr/share/mathjax
 	vmkdir usr/share/fonts/mathjax
-	vcopy "MathJax.js config extensions fonts jax localization" usr/share/mathjax
+	for f in MathJax.js config extensions fonts jax localization; do
+		vcopy "$f" usr/share/mathjax
+	done
 	for d in Asana-Math Gyre-{Pagella,Termes} Latin-Modern Neo-Euler STIX-Web TeX; do
 		ln -sfr ${DESTDIR}/usr/share/mathjax/fonts/HTML-CSS/${d}/otf/*.otf \
 			${DESTDIR}/usr/share/fonts/mathjax

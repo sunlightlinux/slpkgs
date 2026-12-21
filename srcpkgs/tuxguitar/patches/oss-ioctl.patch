@@ -1,0 +1,12 @@
+Fix implicit declaration of ioctl (an error since gcc 14).
+
+--- a/TuxGuitar-oss/jni/org_herac_tuxguitar_player_impl_midiport_oss_MidiSystem.c
++++ b/TuxGuitar-oss/jni/org_herac_tuxguitar_player_impl_midiport_oss_MidiSystem.c
+@@ -3,6 +3,7 @@
+ #include <unistd.h>
+ #include <stdlib.h>
+ #include <fcntl.h>
++#include <sys/ioctl.h>
+ #include <sys/soundcard.h>
+ #include "org_herac_tuxguitar_player_impl_midiport_oss_MidiSystem.h"
+ 

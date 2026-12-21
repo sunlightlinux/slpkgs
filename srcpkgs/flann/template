@@ -1,8 +1,9 @@
 # Template file for 'flann'
 pkgname=flann
 version=1.9.1
-revision=5
+revision=6
 build_style=cmake
+configure_args="-DBUILD_MATLAB_BINDINGS=OFF"
 makedepends="gtest-devel hdf5-devel"
 short_desc="Fast library for approximate nearest neighbors"
 maintainer="Orphaned <orphan@voidlinux.org>"

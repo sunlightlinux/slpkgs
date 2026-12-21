@@ -1,0 +1,13 @@
+Include the bundled kerncompat.h before the btrfs-progs headers.
+
+libbtrfs-devel 6.x ships a trimmed <btrfs/kerncompat.h> with the same
+include guard, which no longer provides gfp_t, GFP_KERNEL, IS_ALIGNED,
+<errno.h> or <string.h> that radix-tree.h and compsize.c rely on.
+
+--- a/compsize.c
++++ b/compsize.c
+@@ -1,3 +1,4 @@
+ #define _FILE_OFFSET_BITS 64
++#include "kerncompat.h"
+ #include <stdio.h>
+ #include <sys/types.h>

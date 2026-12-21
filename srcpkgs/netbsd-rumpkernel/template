@@ -1,7 +1,7 @@
 # Template file for 'netbsd-rumpkernel'
 pkgname=netbsd-rumpkernel
 version=20140526
-revision=4
+revision=5
 archs="x86_64* i686*"
 hostmakedepends="git tar"
 short_desc="NetBSD rump kernel"
@@ -17,11 +17,14 @@ do_configure() {
 	./buildrump.sh checkout
 	# Do not install preformatted manpages
 	sed -i '/MKCATPAGES/d' buildrump.sh
+	# gcc 14 turned implicit declarations and pointer mismatches into errors
+	vsed -i buildrump.sh \
+		-e 's/"${EXTRA_CFLAGS}" "BUILDRUMP_CFLAGS"/"${EXTRA_CFLAGS} -fpermissive" "BUILDRUMP_CFLAGS"/'
 	# Do not error out on warnings
 	grep -rlw -- "-Werror" | xargs sed -i -e "s;-Werror;-Wno-error;"
 }
 do_build() {
-	HOST_CFLAGS=-fcommon \
+	HOST_CFLAGS="-fcommon -fpermissive" \
 		./buildrump.sh ${makejobs} -r -V MKPICINSTALL=no -d ${DESTDIR}/usr tools
 	./buildrump.sh ${makejobs} -r -d ${DESTDIR}/usr build
 }

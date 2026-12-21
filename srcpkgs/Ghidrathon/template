@@ -1,8 +1,8 @@
 # Template file for 'Ghidrathon'
 pkgname=Ghidrathon
 version=4.0.0
-revision=1
-hostmakedepends="gradle openjdk17 unzip jep"
+revision=2
+hostmakedepends="gradle openjdk21 unzip jep"
 makedepends="ghidra python3-devel"
 depends="ghidra jep"
 short_desc="Ghidra extension for Python3 support"
