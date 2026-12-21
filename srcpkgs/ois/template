@@ -1,7 +1,7 @@
 # Template file for 'ois'
 pkgname=ois
 version=1.5.1
-revision=1
+revision=2
 build_style=cmake
 hostmakedepends="pkg-config"
 makedepends="libXaw-devel"
