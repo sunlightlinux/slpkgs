@@ -1,7 +1,7 @@
 # Template file for 'ksudoku'
 # group=kde-gear
 pkgname=ksudoku
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -18,4 +18,4 @@ license="GPL-2.0-or-later"
 homepage="https://apps.kde.org/ksudoku/"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#ksudoku"
 distfiles="${KDE_SITE}/release-service/${version}/src/ksudoku-${version}.tar.xz"
-checksum=163540049797b4338a4a6b11adeb0773c8662416bb925c870d864c25668fdc9e
+checksum=80e2cd73c5425a0f857eb54b5ce621f41863afb22c0d2da388bd7b3b2149e0d6
