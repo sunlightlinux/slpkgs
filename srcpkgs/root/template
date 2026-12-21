@@ -1,7 +1,7 @@
 # Template file for 'root'
 pkgname=root
 version=6.30.06
-revision=3
+revision=4
 # Only i686 and x86_64 seem to be officially supported
 archs="i686* x86_64*"
 build_style=cmake
@@ -47,6 +47,12 @@ esac
 case "$XBPS_TARGET_MACHINE" in
 	i686*) configure_args+=" -DCMAKE_C_FLAGS=-g0 -DCMAKE_CXX_FLAGS=-g0" ;;
 esac
+
+post_patch() {
+	# list-valued cache variables (cmake 4) break the unquoted comparison
+	vsed -i 's/(NOT ${${var}} STREQUAL "")/(NOT "${${var}}" STREQUAL "")/' \
+		CMakeLists.txt
+}
 
 post_install() {
 	rm -v ${DESTDIR}/usr/share/root/fonts/LICENSE
