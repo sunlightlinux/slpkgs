@@ -1,0 +1,13 @@
+The libelf Elf64_Sxword configure test calls unlink, write and lseek
+without <unistd.h>, a hard error since gcc 14, so the test fails.
+
+--- a/configure
++++ b/configure
+@@ -19411,6 +19411,7 @@
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <string.h>
++#include <unistd.h>
+ 
+ static unsigned char sparc64_elf[] = {
+ 0x7f,0x45,0x4c,0x46,0x02,0x02,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
