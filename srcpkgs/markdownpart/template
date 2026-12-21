@@ -1,7 +1,7 @@
 # Template file for 'markdownpart'
 # group=kde-gear
 pkgname=markdownpart
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -14,4 +14,4 @@ license="LGPL-2.1-or-later"
 homepage="https://apps.kde.org/markdownpart/"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#markdownpart"
 distfiles="${KDE_SITE}/release-service/${version}/src/markdownpart-${version}.tar.xz"
-checksum=2c3ff564fe78d0dae80ae45875cccb1afe8da56045b9a0c2c47d13b29a5a6827
+checksum=947ff69f990c8e5a8673b857efbb859a9ec5de29824c7b7f40892a849a2744c0
