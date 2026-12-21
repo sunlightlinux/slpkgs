@@ -1,0 +1,25 @@
+OPEN! and mask_key! are used in expression position; a trailing semicolon
+there is a hard error in current rustc.
+
+--- a/src/noise/handshake.rs
++++ b/src/noise/handshake.rs
+@@ -56,7 +56,7 @@
+ 
+ macro_rules! OPEN {
+     ($pt:expr, $key:expr, $counter:expr, $data:expr, $aad:expr) => {
+-        ChaCha20Poly1305::new_aead(&$key).open_wg($counter, &$aad, &$data, &mut $pt);
++        ChaCha20Poly1305::new_aead(&$key).open_wg($counter, &$aad, &$data, &mut $pt)
+     };
+ }
+ 
+--- a/src/device/allowed_ips.rs
++++ b/src/device/allowed_ips.rs
+@@ -105,7 +105,7 @@
+             $key & ($mask << ($size - $bits))
+         } else {
+             0
+-        };
++        }
+     };
+ }
+ 

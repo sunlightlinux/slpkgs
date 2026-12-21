@@ -1,0 +1,14 @@
+ncurses 6.5 makes WINDOW opaque: set the curscr cursor with wmove().
+
+--- a/main.c
++++ b/main.c
+@@ -238,8 +238,7 @@
+     getyx(curscr, y, x);
+     mvcur(y, x, oy, ox);
+     fflush(stdout);
+-    curscr->_cury = oy;
+-    curscr->_curx = ox;
++    wmove(curscr, oy, ox);
+ }
+ 
+ /*
