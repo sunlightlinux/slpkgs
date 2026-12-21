@@ -1,0 +1,20 @@
+stage-vote-release-plugin 1.70 needs grgit 4.0.1, which was only published
+to JCenter. Use 4.1.1 from the Gradle plugin portal instead.
+
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -29,6 +29,14 @@
+ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+ import org.sonarqube.gradle.SonarQubeProperties
+ 
++buildscript {
++    configurations.classpath {
++        resolutionStrategy.force(
++            "org.ajoberstar.grgit:grgit-core:4.1.1",
++            "org.ajoberstar.grgit:grgit-gradle:4.1.1")
++    }
++}
++
+ plugins {
+     java
+     jacoco

@@ -1,7 +1,7 @@
 # Template file for 'uucp'
 pkgname=uucp
 version=1.07
-revision=2
+revision=3
 build_style=gnu-configure
 configure_args="--with-newconfigdir=/etc/uucp --sbindir=/usr/bin"
 conf_files="/etc/uucp/config /etc/uucp/sys /etc/uucp/port"
@@ -17,7 +17,8 @@ patch_args="-Np1"
 
 system_accounts="_uucp"
 _uucp_homedir="/var/spool/uucp"
-CFLAGS="-std=c99"
+# pre-C99 code: implicit declarations and int/socklen_t pointer mismatches
+CFLAGS="-std=gnu99 -fpermissive"
 
 make_dirs="
 	/var/spool/uucp		0750 _uucp _uucp
@@ -28,6 +29,9 @@ make_dirs="
 pre_configure() {
 	# sed -i 's|${CC-cc} -E|${CC-cc} -E|g' configure
 	autoupdate
+	# autoupdate adds a top-level AC_REQUIRE(AC_PROG_CC), which newer
+	# autoconf expands into a configure with a syntax error
+	vsed -i configure.in -e '/^AC_REQUIRE(AC_PROG_CC)$/d'
 	autoreconf -fi
 }
 do_install() {
