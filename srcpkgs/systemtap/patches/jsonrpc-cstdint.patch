@@ -1,0 +1,12 @@
+Include <cstdint> for uint64_t; newer libstdc++ no longer pulls it in.
+
+--- a/language-server/jsonrpc.h
++++ b/language-server/jsonrpc.h
+@@ -10,6 +10,7 @@
+ #ifndef JSONRPC_H
+ #define JSONRPC_H
+ 
++#include <cstdint>
+ #include <string>
+ #include <iostream>
+ #include <unistd.h>
