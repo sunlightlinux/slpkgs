@@ -1,7 +1,7 @@
 # Template file for 'firebird3'
 pkgname=firebird3
-version=3.0.6.33328
-revision=2
+version=3.0.14.33856
+revision=1
 _build=0
 _uver=${version//./_}
 build_style=gnu-configure
@@ -32,8 +32,8 @@ short_desc="Relational database offering many ANSI SQL standard features (V3)"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="custom:IDPL-1.0, Interbase-1.0"
 homepage="https://www.firebirdsql.org/en/start/"
-distfiles="https://github.com/FirebirdSQL/firebird/releases/download/R${_uver%_*}/Firebird-${version}-${_build}.tar.bz2"
-checksum=34c1d2a29bbaf288e682cd1b5f8083f2baf73f351062245ace0bee35a3f7d35f
+distfiles="https://github.com/FirebirdSQL/firebird/releases/download/v${version%.*}/Firebird-${version}-${_build}.tar.bz2"
+checksum=dce3f26c0f015b3c40f36085f8cc21de58dd568e0f347fdd0fcc7942deda8cff
 replaces="firebird>=0"
 nocross="Fails to build gpre_boot for host but builds for target"
 
@@ -50,6 +50,10 @@ if [ "$CROSS_BUILD" ]; then
 fi
 
 pre_configure() {
+	# Firebird asks for gnu++03, which the current ICU headers do not accept;
+	# C++17 refuses Firebird's throw (...) specifications. gnu++14 takes both
+	# (Firebird already hides ICU's C++ API, the part that needs C++17).
+	vsed -i builds/posix/prefix.linux* -e 's/-std=gnu++03/-std=gnu++14/'
 	local _arch
 	if [ "$CROSS_BUILD" ]; then
 		# XXX: This is not yet working right and needs more work.
