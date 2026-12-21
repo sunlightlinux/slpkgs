@@ -1,0 +1,36 @@
+CMake 4 no longer allows policy CMP0026 OLD, so the LOCATION target
+property cannot be read: compute the library paths instead.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -9,7 +9,7 @@
+     endif()
+ endforeach()
+ 
+-foreach(hwpolicy CMP0026 CMP0068)
++foreach(hwpolicy CMP0068)
+     if(POLICY ${hwpolicy})
+         cmake_policy(SET ${hwpolicy} OLD)
+     endif()
+--- a/misc/liblua/CMakeLists.txt
++++ b/misc/liblua/CMakeLists.txt
+@@ -18,7 +18,7 @@
+ install(TARGETS lua RUNTIME DESTINATION ${target_binary_install_dir}
+                     LIBRARY DESTINATION ${target_library_install_dir}
+                     ARCHIVE DESTINATION ${target_library_install_dir})
+-get_target_property(lua_fullpath lua LOCATION)
++set(lua_fullpath ${LIBRARY_OUTPUT_PATH}/${CMAKE_SHARED_LIBRARY_PREFIX}${lua_output_name}${CMAKE_SHARED_LIBRARY_SUFFIX})
+ 
+ set(LUA_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE STRING "Lua include dir" FORCE)
+ set(LUA_LIBRARY ${lua_fullpath} CACHE STRING "Lua library" FORCE)
+--- a/misc/libphyslayer/CMakeLists.txt
++++ b/misc/libphyslayer/CMakeLists.txt
+@@ -21,7 +21,7 @@
+ install(TARGETS physlayer RUNTIME DESTINATION ${target_binary_install_dir}
+                           LIBRARY DESTINATION ${target_library_install_dir}
+                           ARCHIVE DESTINATION ${target_library_install_dir})
+-get_target_property(physlayer_fullpath physlayer LOCATION)
++set(physlayer_fullpath ${LIBRARY_OUTPUT_PATH}/${CMAKE_SHARED_LIBRARY_PREFIX}physlayer${CMAKE_SHARED_LIBRARY_SUFFIX})
+ 
+ 
+ ## added standard variables (FORCE or cmake won't pick 'em)

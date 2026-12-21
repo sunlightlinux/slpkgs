@@ -1,7 +1,7 @@
 # Template file for 'spotify-tui'
 pkgname=spotify-tui
 version=0.25.0
-revision=4
+revision=5
 build_style=cargo
 hostmakedepends="pkg-config python3"
 makedepends="openssl-devel python3-devel libxcb-devel"
@@ -9,8 +9,21 @@ short_desc="Spotify for the terminal"
 maintainer="Andrew Benson <abenson+void@gmail.com>"
 license="MIT"
 homepage="https://github.com/Rigellute/spotify-tui"
-distfiles="https://github.com/Rigellute/spotify-tui/archive/v${version}.tar.gz"
-checksum=9d6fa998e625ceff958a5355b4379ab164ba76575143a7b6d5d8aeb6c36d70a7
+distfiles="https://github.com/Rigellute/spotify-tui/archive/v${version}.tar.gz
+ https://static.crates.io/crates/rspotify/rspotify-0.10.0.crate"
+checksum="9d6fa998e625ceff958a5355b4379ab164ba76575143a7b6d5d8aeb6c36d70a7
+ eefd7bb58b714606b30a490f751d7926942e2874eef5e82934d60d7a4a68dca4"
+skip_extraction="rspotify-0.10.0.crate"
+
+post_extract() {
+	# rspotify 0.10 turns on chrono's rustc-serialize feature, whose
+	# derive(RustcEncodable) current rustc no longer has; rspotify does
+	# not use it, so build a copy without that feature
+	bsdtar -xf ${XBPS_SRCDISTDIR}/${pkgname}-${version}/rspotify-0.10.0.crate
+	vsed -i rspotify-0.10.0/Cargo.toml \
+		-e 's/features = \["serde", "rustc-serialize"\]/features = ["serde"]/'
+	printf '\n[patch.crates-io]\nrspotify = { path = "rspotify-0.10.0" }\n' >> Cargo.toml
+}
 
 pre_build() {
 	# fix various compilation issues
@@ -21,7 +34,7 @@ pre_build() {
 }
 
 pre_configure() {
-	cargo update --package rustc-serialize@0.3.24  --precise 0.3.25
+	cargo update --package rspotify
 }
 
 post_install() {

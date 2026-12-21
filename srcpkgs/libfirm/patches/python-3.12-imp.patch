@@ -1,0 +1,44 @@
+The imp module was removed in python 3.12: load the spec file with
+importlib instead.
+
+--- a/scripts/gen_ir.py
++++ b/scripts/gen_ir.py
+@@ -8,9 +8,18 @@
+ import argparse
+ from jinja2 import Environment
+ import filters
+-import imp
++import importlib.machinery
++import importlib.util
+ import jinjautil
+ 
++def load_source(name, path):
++	loader = importlib.machinery.SourceFileLoader(name, path)
++	spec = importlib.util.spec_from_loader(name, loader)
++	module = importlib.util.module_from_spec(spec)
++	sys.modules[name] = module
++	loader.exec_module(module)
++	return module
++
+ def main(argv):
+ 	parser = argparse.ArgumentParser(description='Generate code/docu from node specification', add_help=True)
+ 	parser.add_argument('--tagfile', dest='tagfile', action='store',
+@@ -35,7 +44,7 @@
+ 	loader.includedirs += config.includedirs
+ 
+ 	# Load specfile
+-	imp.load_source('spec', config.specfile)
++	load_source('spec', config.specfile)
+ 
+ 	env = Environment(loader=loader, keep_trailing_newline=True)
+ 	env.globals.update(jinjautil.exports)
+--- a/scripts/irops.py
++++ b/scripts/irops.py
+@@ -1,7 +1,6 @@
+ from jinjautil import export_filter, export
+ from jinja2._compat import string_types
+ from filters import arguments
+-import imp
+ import sys
+ 
+ # Node base class
