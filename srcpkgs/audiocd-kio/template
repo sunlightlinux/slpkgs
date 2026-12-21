@@ -1,7 +1,7 @@
 # Template file for 'audiocd-kio'
 # group=kde-gear
 pkgname=audiocd-kio
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF"
@@ -16,4 +16,4 @@ license="GPL-2.0-or-later"
 homepage="https://apps.kde.org/kio_audiocd/"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#audiocd-kio"
 distfiles="${KDE_SITE}/release-service/${version}/src/audiocd-kio-${version}.tar.xz"
-checksum=936f972b6cf6f06c05998f194afbbcf7d8144945305245ae7d5f1d3e598be521
+checksum=9ede0c67b3b1b6bd117a11b1c928739cfe525826d56fa3954cc9e2fb36f871e0
