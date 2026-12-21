@@ -11,6 +11,8 @@ distfiles="https://github.com/gizmo-platform/gizmo-platform.github.io/archive/re
 checksum=bdc38c40c728be6f88e5b33eaede1616ef79345c76a10a475d86ed5f52388116
 
 do_build() {
+	# mdBook 0.5 rejects this key, which had no effect since 0.4
+	vsed -i book.toml -e '/^multilingual = /d'
 	mdbook build
 }
 
