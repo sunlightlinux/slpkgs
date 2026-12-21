@@ -1,7 +1,7 @@
 # Template file for 'kdenetwork-filesharing'
 # group=kde-gear
 pkgname=kdenetwork-filesharing
-version=26.08.1
+version=26.12.0
 revision=1
 build_style=cmake
 configure_args="-DBUILD_TESTING=OFF -DUSE_SYSTEMD=OFF -DSAMBA_INSTALL=OFF"
@@ -17,4 +17,4 @@ license="GPL-2.0-or-later"
 homepage="https://invent.kde.org/network/kdenetwork-filesharing"
 changelog="https://kde.org/announcements/changelogs/gear/${version}/#kdenetwork-filesharing"
 distfiles="${KDE_SITE}/release-service/${version}/src/kdenetwork-filesharing-${version}.tar.xz"
-checksum=add2cf643074cd61fba999c6e2ca3638391c5d6084c539ab487068dce52a3247
+checksum=a25500787d74b28b8503d048413660b1fd0b7a246bd6cbaf21aa773e007ba6e6
