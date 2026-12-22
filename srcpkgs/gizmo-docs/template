@@ -1,7 +1,7 @@
 # Template file for 'gizmo-docs'
 pkgname=gizmo-docs
 version=0.1.1
-revision=1
+revision=2
 hostmakedepends="mdBook mdbook-callouts mdbook-d2-go"
 short_desc="Documentation files for Gizmo Platform"
 maintainer="Michael Aldridge <maldridge@voidlinux.org>"
