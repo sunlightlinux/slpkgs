@@ -8,7 +8,7 @@ build_style=cmake
 configure_args="-Dgnuinstall=ON -Druntime_cxxmodules=OFF
  -Dclad=OFF $(vopt_if fortran '-Dfortran=ON')
  -DXROOTD_XrdCl_LIBRARY=/usr/lib/libXrdCl.so.3
- -DCMAKE_INSTALL_LIBDIR=/usr/lib/root -Dr=ON
+ -DCMAKE_INSTALL_LIBDIR=/usr/lib/root -Dr=OFF
  -DCMAKE_INSTALL_SYSCONFDIR=libexec/root -Dbuiltin_gtest=OFF
  -DGTEST_INCLUDE_DIRS=/usr/include/gtest/
  -DGTEST_LIBRARIES=/usr/lib -DGTEST_MAIN_LIBRARIES=/usr/lib
@@ -19,7 +19,7 @@ hostmakedepends="gcc-fortran"
 makedepends="libX11-devel libXpm-devel libXft-devel libXext-devel
  openssl-devel libpng-devel readline-devel tbb-devel liblz4-devel
  pcre-devel xxHash-devel libzstd-devel liblzma-devel libvdt-devel
- libxml2-devel python3-devel python3-numpy R-cran-Rcpp R-cran-RInside
+ libxml2-devel python3-devel python3-numpy
  xrootd gtest-devel"
 depends="gcc"
 short_desc="C++ framework for data processing created by CERN"
@@ -65,21 +65,5 @@ python3-pyroot_package() {
 	depends="root>=${version}_${revision} python3"
 	pkg_install() {
 		vmove ${py3_sitelib}
-	}
-}
-root-R_package() {
-	short_desc="ROOT interface to R"
-	depends="root>=${version}_${revision}"
-	pkg_install() {
-		vmove usr/include/root/RExports.h
-		vmove usr/include/root/TRDataFrame.h
-		vmove usr/include/root/TRFunctionExport.h
-		vmove usr/include/root/TRFunctionImport.h
-		vmove usr/include/root/TRInterface.h
-		vmove usr/include/root/TRInternalFunction.h
-		vmove usr/include/root/TRObject.h
-		vmove usr/lib/root/libRInterface.so
-		vmove usr/lib/root/libRMVA.so
-		vmove usr/lib/root/libRtools.so
 	}
 }
