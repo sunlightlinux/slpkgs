@@ -1,0 +1,23 @@
+solarus 2.1 no longer pulls the GL headers into VertexArray.h, which
+uses GL_POINTS..GL_TRIANGLE_FAN, so include Qt's GL header first. The
+GL_ARB_vertex_buffer_object define is a Windows workaround: elsewhere
+it makes qopenglext.h skip the GLintptrARB/GLsizeiptrARB typedefs.
+
+--- a/src/widgets/shader_previewer.cpp
++++ b/src/widgets/shader_previewer.cpp
+@@ -14,12 +14,15 @@
+  * You should have received a copy of the GNU General Public License along
+  * with this program. If not, see <http://www.gnu.org/licenses/>.
+  */
++#include <qopengl.h>
+ #include <solarus/graphics/VertexArray.h>
+ 
+ // Workaround for conflicting declaration of GLsizeiptrARB on Windows.
++#ifdef _WIN32
+ #ifndef GL_ARB_vertex_buffer_object
+ #define GL_ARB_vertex_buffer_object 1
+ #endif
++#endif
+ 
+ #include "widgets/shader_previewer.h"
+ #include "quest.h"
