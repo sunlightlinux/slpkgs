@@ -53,14 +53,14 @@ package delta on void-packages", which adds Sunlight's own packages (slinit,
 slinit-services, slpam, linux-next, linux-next-full, slinstaller,
 sunlight-base), the per-package slinit services (`vslinit`, with the rule
 book in `common/slinit/README.md`), and the Void templates Sunlight
-changes. Measured on 2026-12-09, the delta adds 86 templates (Sunlight's
+changes. Measured on 2026-12-24, the delta adds 87 templates (Sunlight's
 own eight, slxbps among them since it joined as a package of its own,
-and 78 packages Void does not carry) and changes 522 of Void's: 434 of
-those add a slinit service (372 change nothing else), the rest are for
-rebranding (base-files, efibootmgr, grub), build fixes, sd-bus from basu
-and the login stack (pam-base, sddm, dbus, polkit and others); `git diff
---stat origin/mainline-check origin/next -- srcpkgs` shows the current
-size. Later package changes
+and 79 packages Void does not carry) and changes 884 of Void's: 434 of
+those add a slinit service (370 change nothing else), the other 450 are
+mostly build fixes, then rebranding (base-files, efibootmgr, grub), sd-bus
+from basu and the login stack (pam-base, sddm, dbus, polkit and others);
+`git diff --stat origin/mainline-check origin/next -- srcpkgs` shows the
+current size. Later package changes
 are commits on top of it. Void's changes reach `next` by rebasing those
 commits onto `mainline-check` (see below), so `next` is force-pushed: a
 clone updates with `git fetch && git reset --hard origin/next`, or
@@ -68,6 +68,11 @@ clone updates with `git fetch && git reset --hard origin/next`, or
 Before a force-push that rewrites `next`, the tip it replaces is tagged
 `next-<UTC date>-<12 hex>`, so a commit cited by hash stays reachable
 after the rebase; cite the commit, the tag only keeps it alive.
+
+Any other branch is work in progress and nothing is built from it:
+`sync/next-*` branches are opened by the sync for a conflict that needs
+review (see below), and `fix/build-repairs-20261212` holds build repairs
+for 37 packages that are still to be checked before they go onto `next`.
 
 ## Building (xbps-src)
 
@@ -83,8 +88,10 @@ Run these as a regular user: `xbps-src` refuses to run as root.
 
 Clone `mainline-check` instead to build Void's packages unchanged.
 Sunlight's binary packages are signed and served from the Sunlight
-package mirror, <https://repo-default.ionutnechita.ro/current>.
-[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.10.3/cmd/slinstaller/main.go)
+package mirror, <https://repo-default.ionutnechita.ro/current>, which
+has `nonfree`, `debug` and `bootstrap` subrepositories under that path,
+laid out as on Void's mirrors.
+[slinstaller](https://github.com/sunlightlinux/slinstaller/blob/v2.12.0/cmd/slinstaller/main.go)
 layers it ahead of Void's repository on installed systems
 (`defaultExtraRepo`, overridable with `--extra-repo`).
 
@@ -110,7 +117,7 @@ manual dispatch.
 |---|---|
 | Compare | If `next` already contains `mainline-check`, do nothing |
 | Rebase | Sunlight's commits are rebased onto `mainline-check` in a full single-branch clone of `next` (a blobless one failed fetching blobs on demand mid-rebase), and `next` is force-pushed with a lease on the tip the run started from, so a commit pushed meanwhile fails the push instead of being lost |
-| Conflict | [`.github/scripts/resolve-template-conflict.py`](.github/scripts/resolve-template-conflict.py) resolves the daily kind: Void updated a package whose `revision=` Sunlight raised, so it takes Void's `version=` and `checksum=` and sets `revision=` to Void's + 1; when Void only raised its revision of a version Sunlight already built, one above Sunlight's, so the result never sits below a package on the mirror. Any other conflict goes to the fallback below; without `GEMINI_API_KEY`, or when the fallback's answer fails its checks, the job fails and pushes nothing: resolve it by hand on `next`, keeping the revision above Void's |
+| Conflict | [`.github/scripts/resolve-template-conflict.py`](.github/scripts/resolve-template-conflict.py) resolves the daily kind: Void updated a package whose `revision=` Sunlight raised, so it takes Void's `version=` and `checksum=` and sets `revision=` to Void's + 1; when Void only raised its revision of a version Sunlight already built, one above the higher of the two revisions, so the result never sits below a package on the mirror. Any other conflict goes to the fallback below; without `GEMINI_API_KEY`, or when the fallback's answer fails its checks, the job fails and pushes nothing: resolve it by hand on `next`, keeping the revision above Void's |
 | Fallback | A conflict the resolver refuses goes to Gemini ([`gemini-resolve.py`](.github/scripts/gemini-resolve.py), secret `GEMINI_API_KEY`, variable `GEMINI_MODEL`, a comma-separated list tried in order until one answers, default `gemini-pro-latest`), which sees only the three versions of the file. Its answer must keep Void's version and checksum, a revision above Void's and every `vslinit` line, with no conflict marker and valid shell; even then it is not pushed: the rebased tree goes to a `sync/next-<next>-<mainline-check>` branch with a pull request for review (opening it needs "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings), applied by running the workflow with `apply_branch` (never with the merge button). Running the workflow with `gemini_selftest` tries this on a synthetic conflict without touching `next` |
 | Revisions | After the rebase, a template Sunlight changes whose revision is not above Void's (both raising N to N+1 merges silently) gets Void's + 1, in a commit of its own |
 | Checks | No conflict marker in a file Sunlight touches, and every changed template parses as shell, before the push |
@@ -154,6 +161,7 @@ unchanged. Prefer changes that upstream could accept.
 | Template lint | `xlint srcpkgs/<package>/template` (from the `xtools` package) |
 | Build in a clean masterdir | `./xbps-src pkg <package>` |
 | Runtime | Install the built `.xbps`, ideally in a VM |
+| Documents and scripts on `main` | `.github/scripts/check-md.sh` (relative links, typographic quotes); Sunlight's Jenkins runs it and parses the Python scripts ([Jenkinsfile](Jenkinsfile)) |
 
 ## Where this fits
 
