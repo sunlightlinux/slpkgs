@@ -8,7 +8,7 @@ templates), rebranded from Void to Sunlight Linux.
 > Derived from [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)
 > (MIT), based on [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876)
 > on LLM coding pitfalls. Adapted for slpkgs: `xbps-src` template correctness,
-> supply-chain caution, and keeping a small, mergeable delta from upstream
+> supply-chain caution, and keeping a mergeable delta from upstream
 > void-packages.
 
 > **Status:** the public `main` branch holds documentation and CI only;
@@ -137,11 +137,15 @@ build") require constant clarification.
 ### Invariants
 - **xbps-src compatible.** Templates follow void-packages conventions and its
   `Manual.md`.
-- **Small, concentrated rebrand delta.** Branding in base-files/GRUB/efibootmgr
-  and similar; no blanket `void` → `sunlight` renames.
+- **Concentrated rebrand, minimal change per template.** Branding in
+  base-files/GRUB/efibootmgr and similar; no blanket `void` → `sunlight`
+  renames. The delta as a whole is not small: measured on 2026-12-24 it
+  changes 884 of Void's templates, about half of them to add a slinit
+  service and most of the rest to fix a build (README.md has the counts).
+  What stays small is the change to each template.
 - **Verified sources.** Every `distfiles` has a correct `checksum`.
-- **Mergeable with upstream.** Keep the diff small so `void-packages` syncs are
-  routine, not conflict storms.
+- **Mergeable with upstream.** Keep each template's diff small so
+  `void-packages` syncs are routine, not conflict storms.
 
 ### Reference sources
 - **void-packages**: <https://github.com/void-linux/void-packages> — the fork
