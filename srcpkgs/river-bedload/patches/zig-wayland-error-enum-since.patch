@@ -1,0 +1,19 @@
+zig-wayland 0.2.0: emit postError() only when the "error" enum exists
+at the generated version.
+
+wayland 1.26 marks wl_shm's error enum since="3". The scanner then
+leaves out the Error type for wl_shm version 1 but still emits
+postError(..., _err: Error, ...), and the build fails with
+"use of undeclared identifier 'Error'".
+
+--- a/deps/zig-wayland/src/scanner.zig
++++ b/deps/zig-wayland/src/scanner.zig
+@@ -697,7 +697,7 @@
+                 });
+ 
+             const has_error = for (interface.enums) |e| {
+-                if (mem.eql(u8, e.name, "error")) break true;
++                if (mem.eql(u8, e.name, "error") and e.since <= target_version) break true;
+             } else false;
+             if (has_error) {
+                 try writer.print(
