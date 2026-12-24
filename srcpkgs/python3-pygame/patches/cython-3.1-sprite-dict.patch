@@ -1,0 +1,14 @@
+Cython 3.1 and later refuse "self.__dict__ = {}":
+"Illegal use of special attribute __dict__". With "cdef dict __dict__"
+the instance dict is created on first use, so the assignment can go.
+
+--- a/src_c/cython/pygame/_sprite.pyx
++++ b/src_c/cython/pygame/_sprite.pyx
+@@ -145,7 +145,6 @@
+     cdef dict __dict__
+ 
+     def __cinit__(self):
+-        self.__dict__ = {}
+         self.__g = set() # The groups the sprite is in
+ 
+     def __init__(self, *groups):
