@@ -1,8 +1,9 @@
 // The checks of slpkgs' main branch on Sunlight, run by the Jenkins
 // Organization Folder of sunlightlinux on every branch and pull request of
 // this repository that carries this file. Only main carries it: next and
-// mainline-check are package trees, and their packages are built by the
-// pipelines of sunlightlinux/ci (slpkgs-next, slpkgs-build), not here.
+// mainline-check are package trees, and the packages of next are built by
+// the pipeline of sunlightlinux/ci (its Jenkinsfile, which runs
+// slpkgs-build), not here.
 //
 // main holds documentation and the workflows' scripts, so that is what is
 // checked: the links and quotes of the Markdown documents, and that every
