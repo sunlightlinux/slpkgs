@@ -9,9 +9,13 @@ license="Public Domain"
 homepage="https://github.com/sunlightlinux"
 
 # Void's base-system with slinit as init instead of runit: the same
-# packages, minus runit-void, plus slinit-services (which pulls slinit).
-# runit-void cannot stay alongside -- it owns /usr/bin/init and the
-# shutdown family, which slinit-services and slinit own here.
+# packages, minus runit-void, plus slinit-services (which pulls slinit)
+# and dbus, chrony, cronie and qemu-ga.
+# runit-void is left out, not shut out: it and slinit-services both
+# provide /usr/bin/init and the shutdown family through the "init" group
+# of xbps-alternatives, so it can be installed beside this base, and
+# slinit stays the init until the group is switched on purpose (see the
+# slinit-services template).
 #
 # The list is base-system's, so keep it in step: when base-system's
 # depends change, change these the same way. Its conditional additions
