@@ -1,7 +1,7 @@
 # Template file for 'river'
 pkgname=river
 version=0.3.7
-revision=1
+revision=2
 archs="~i686* ~armv6l* ~armv7l*"
 build_style=zig-build
 configure_args="$(vopt_if xwayland -Dxwayland) -Dpie"
@@ -13,8 +13,11 @@ short_desc="Dynamic tiling Wayland compositor"
 maintainer="Orphaned <orphan@voidlinux.org>"
 license="GPL-3.0-only"
 homepage="https://codeberg.org/river/river"
-distfiles="https://codeberg.org/river/river/releases/download/v${version}/river-${version}.tar.gz"
-checksum=a6007ff0ad1cd46b2229661c28e4602aa6fe160872293f0749c17fa95b78a873
+distfiles="https://codeberg.org/river/river/releases/download/v${version}/river-${version}.tar.gz
+ https://codeberg.org/ifreund/zig-wayland/archive/v0.2.0.tar.gz>zig-wayland-0.2.0.tar.gz"
+checksum="a6007ff0ad1cd46b2229661c28e4602aa6fe160872293f0749c17fa95b78a873
+ b6e2bd5333a16a2f4700baf3567d5d0387228a2a5c77ddc66cdf248e5227de8d"
+skip_extraction="zig-wayland-0.2.0.tar.gz"
 
 build_options="xwayland"
 build_options_default="xwayland"
@@ -23,4 +26,11 @@ desc_option_xwayland="Enable Xwayland support"
 post_install() {
 	vinstall contrib/river.desktop 644 usr/share/wayland-sessions
 	vsconf example/init
+}
+
+post_extract() {
+	# zig-wayland 0.2.0 as a local dependency, so patches/ can fix its scanner
+	vsrcextract -C deps/zig-wayland zig-wayland-0.2.0.tar.gz
+	vsed -i build.zig.zon -e '/zig-wayland\/archive\/v0.2.0/d' \
+		-e 's|\.hash = "1220687c8c47a48ba285d26a05600f8700d37fc637e223ced3aa8324f3650bf52242"|.path = "deps/zig-wayland"|'
 }
