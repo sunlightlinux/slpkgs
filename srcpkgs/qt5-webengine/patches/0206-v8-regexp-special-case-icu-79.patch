@@ -1,0 +1,30 @@
+V8's gen-regexp-special-case aborts with ICU 79: the case closure of
+U+00DF and U+1E9E now holds U+1DF95, and Canonicalize() CHECKs that
+its argument is a UTF-16 code unit. Skip non-BMP characters; the
+generated tables only cover BMP code units.
+
+--- a/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
++++ b/src/3rdparty/chromium/v8/src/regexp/gen-regexp-special-case.cc
+@@ -75,6 +75,12 @@
+         if (c == i) {
+           continue;
+         }
++        // ICU 79 puts non-BMP characters into some BMP equivalence
++        // classes (U+00DF, U+1E9E -> U+1DF95); non-unicode regexps only
++        // see UTF-16 code units, and Canonicalize() asserts ch <= 0xffff.
++        if (c > 0xffff) {
++          continue;
++        }
+         UChar32 other_canonical = RegExpCaseFolding::Canonicalize(c);
+         if (canonical == other_canonical) {
+           class_has_matching_canonical_char = true;
+@@ -115,6 +121,9 @@
+       for (int32_t j = 0; j < current.getRangeCount(); j++) {
+         for (UChar32 c2 = current.getRangeStart(j);
+              c2 <= current.getRangeEnd(j); c2++) {
++          if (c2 > 0xffff) {
++            continue;
++          }
+           CHECK_EQ(canonical, RegExpCaseFolding::Canonicalize(c2));
+         }
+       }
