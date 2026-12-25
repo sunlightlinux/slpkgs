@@ -67,8 +67,17 @@ for arg in $(cat /proc/cmdline); do
 	esac
 done
 if [ -z "$FASTBOOT" ]; then
-	fsck -A -T -a -t noopts=_netdev $FORCEFSCK
+	# After a soft reboot the other file systems are still mounted, and
+	# fsck refuses those, so -M leaves out what is mounted. Root always
+	# is (read-only by now), so it is checked by itself, if fstab asks
+	# for that and its type has a checker.
 	# 0 clean, 1 errors corrected; anything higher needs a human.
+	if [ -n "$(awk '$1 !~ /^#/ && $2 == "/" && $6 > 0 { print; exit }' /etc/fstab)" ] &&
+		command -v "fsck.$(findmnt -n -o FSTYPE /)" >/dev/null; then
+		fsck -T -a $FORCEFSCK /
+		[ $? -gt 1 ] && fail "fsck found errors on / it could not correct"
+	fi
+	fsck -A -R -M -T -a -t noopts=_netdev $FORCEFSCK
 	[ $? -gt 1 ] && fail "fsck found errors it could not correct"
 fi
 
