@@ -1,7 +1,7 @@
 # Template file for 'slinit-services'
 pkgname=slinit-services
 version=20261108
-revision=19
+revision=20
 short_desc="Core boot services for slinit as PID 1"
 maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="Apache-2.0, CC0-1.0"
