@@ -1,0 +1,6 @@
+# udev-trigger — coldplug every device, and wait for the block devices
+# and those /etc/fstab and /etc/crypttab name (slinit-services).
+type = scripted
+command = /usr/libexec/slinit-services/udev-trigger
+depends-on: udevd
+restart = false
