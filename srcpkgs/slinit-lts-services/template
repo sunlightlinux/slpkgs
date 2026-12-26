@@ -1,0 +1,78 @@
+# Template file for 'slinit-lts-services'
+pkgname=slinit-lts-services
+version=20261226
+revision=1
+short_desc="Core boot services for slinit as PID 1 - 4.0 long-term support line"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0, CC0-1.0"
+homepage="https://github.com/sunlightlinux/slinit"
+depends="slinit-lts>=4.0.7_1 eudev kmod util-linux coreutils kbd iproute2 dhcpcd>=10.5.2_2 virtual?awk"
+conflicts="slinit-services>=0 sunlight-slinit-services>=0"
+conf_files="/etc/slinit/shutdown-hook /etc/conf.d/getty"
+make_dirs="/etc/slinit.d/boot.d 0755 root root"
+alternatives="
+ init:init:/usr/bin/slinit
+ init:halt:/usr/bin/slinit-shutdown
+ init:poweroff:/usr/bin/slinit-shutdown
+ init:reboot:/usr/bin/slinit-shutdown
+ init:shutdown:/usr/bin/slinit-shutdown"
+
+# slinit-services for slinit-lts (slinit 4.0.x): the services that take
+# a machine from kernel to login prompt, in a form 4.0 can run. It is
+# slinit-services 20261108_20 with what needs a newer slinit taken out;
+# every file here that is also there is the same file, at the same path
+# (hence the conflict), but for three: system (no logind), boot (how to
+# enable a service from a chroot with 4.0's slinitctl) and the
+# runit-void notice (this package's name). The two are compared with
+#     diff -r srcpkgs/slinit-services/files srcpkgs/slinit-lts-services/files
+# and a fix to a boot script there is brought here by copying it, after
+# checking that it calls nothing 4.0 lacks.
+#
+# Taken out:
+#  - logind, its bus policy (dbus/slinit-logind.conf) and the
+#    "waits-for: logind" of system. 4.0's slinit-logind is in slinit-lts
+#    (/usr/bin/slinit-logind), but nothing on this line registers a
+#    session with it: pam_slinit (slpam) needs slinit 4.3.0, and the
+#    login1 udev rules came with 4.3.0 too. A daemon that runs and knows
+#    of no session would be a login1 that answers wrongly, so none is
+#    started. A login here is a plain PAM login: no seat, no session, no
+#    /run/user/<uid>.
+#  - user-manager and user/boot: the per-user slinit that logind starts
+#    (run-as = $1 needs 4.8.0).
+#  - dbus as a dependency: it was there for logind. The dbus package
+#    still enables its own service when installed.
+#  - INSTALL: it repaired an update from before the alternatives group,
+#    which this package never had.
+#
+# The rest is as in slinit-services: /usr/bin/init and the shutdown
+# family are the "init" group of xbps-alternatives (runit-void provides
+# it too; the first installed keeps it), daemons of other packages join
+# the boot through /usr/lib/slinit.d/boot.d, and a file of the same name
+# in /etc/slinit.d overrides one here.
+#
+# Those other packages' service files say "log-type = journal", a 4.1.1
+# setting; slinit-lts carries one patch that accepts it as a buffer
+# (see its template). Lint a service for this line with slinit-check
+# from slinit-lts, not from slinit.
+#
+# crypt.awk and modules-load, and the order of steps in the boot
+# scripts, come from void-runit (CC0-1.0); the rest is Apache-2.0.
+
+do_install() {
+	local f
+	# Every file there, not a list: a service boot asks for and this left
+	# out stops the machine at its first boot.
+	for f in ${FILESDIR}/services/*; do
+		vinstall ${f} 644 usr/lib/slinit.d
+	done
+	for f in early-setup udev-trigger filesystems misc modules-load \
+		gettys getty; do
+		vinstall ${FILESDIR}/libexec/${f} 755 usr/libexec/slinit-services
+	done
+	vinstall ${FILESDIR}/libexec/crypt.awk 644 usr/libexec/slinit-services
+	vinstall ${FILESDIR}/shutdown-hook 755 etc/slinit
+	vinstall ${FILESDIR}/getty.conf 644 etc/conf.d getty
+	vinstall ${FILESDIR}/dracut.conf 644 usr/lib/dracut/dracut.conf.d \
+		10-slinit-services.conf
+	vinstall ${FILESDIR}/notice/runit-void 644 usr/share/slxbps/notices
+}
