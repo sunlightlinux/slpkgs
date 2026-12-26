@@ -1,0 +1,46 @@
+# Template file for 'sunlight-base-lts'
+pkgname=sunlight-base-lts
+version=0.1
+revision=1
+metapackage=yes
+short_desc="Sunlight Linux base system meta package - slinit 4.0 long-term support line"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Public Domain"
+homepage="https://github.com/sunlightlinux"
+
+# sunlight-base (0.1_8) for a system that stays on slinit 4.0.x: the
+# same list with slinit-lts-services (which pulls slinit-lts) in place
+# of slinit-services, and without libslinit-login-elogind.
+#
+# libslinit-login-elogind answers libelogind's callers from
+# slinit-logind's records, and this line starts no slinit-logind
+# (see slinit-lts-services). It is left out, not replaced: a package
+# that wants libelogind gets Void's, by name, as on Void.
+#
+# What this base cannot take, because xbps refuses it: slpam (needs
+# slinit>=4.3.0), and with it every desktop metapackage of the tree
+# (gnome-shell, kde-plasma, xfce4, mate, lxqt, budgie-desktop,
+# cinnamon-session depend on slpam). It is a base for a server or a
+# console machine.
+#
+# The list is sunlight-base's, so keep it in step: when sunlight-base's
+# depends change, change these the same way, unless the new entry needs
+# a slinit newer than 4.0.
+depends="
+ base-files>=0.77 ncurses coreutils findutils diffutils libgcc dash bash
+ grep gzip file sed gawk less util-linux which tar man-pages
+ mdocml>=1.13.3 shadow e2fsprogs btrfs-progs xfsprogs f2fs-tools
+ dosfstools procps-ng tzdata pciutils usbutils iana-etc openssh dhcpcd
+ kbd iproute2 iputils iw wpa_supplicant xbps nvi sudo wifi-firmware
+ void-artwork traceroute ethtool kmod acpid eudev removed-packages
+ slinit-lts-services qemu-ga chrony cronie dbus"
+case "$XBPS_TARGET_MACHINE" in
+	*-musl) depends+=" musl";;
+	*) depends+=" glibc-locales";;
+esac
+# Kernel: as sunlight-base, Sunlight's own linux-next-full on x86_64.
+# linux-base pulls dracut and firmware.
+case "$XBPS_TARGET_MACHINE" in
+	x86_64*) depends+=" linux-next-full linux-base";;
+	i686*|ppc*) depends+=" linux";;
+esac
