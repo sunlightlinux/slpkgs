@@ -1,0 +1,212 @@
+# Template file for 'slinit-lts'
+pkgname=slinit-lts
+version=4.0.7
+revision=1
+build_style=go
+go_import_path="github.com/sunlightlinux/slinit"
+go_package="
+ ${go_import_path}/cmd/rc-service
+ ${go_import_path}/cmd/rc-status
+ ${go_import_path}/cmd/rc-update
+ ${go_import_path}/cmd/slinit-binfmt
+ ${go_import_path}/cmd/slinit-cgtop
+ ${go_import_path}/cmd/slinit-check
+ ${go_import_path}/cmd/slinit-checkpath
+ ${go_import_path}/cmd/slinit-einfo
+ ${go_import_path}/cmd/slinit-fstab-decode
+ ${go_import_path}/cmd/slinit-fstabinfo
+ ${go_import_path}/cmd/slinit-getty
+ ${go_import_path}/cmd/slinit-hostnamectl
+ ${go_import_path}/cmd/slinit-hostnamed
+ ${go_import_path}/cmd/slinit-immortal-convert
+ ${go_import_path}/cmd/slinit-inetd
+ ${go_import_path}/cmd/slinit-init-maker
+ ${go_import_path}/cmd/slinit-journal-migrate
+ ${go_import_path}/cmd/slinit-journalctl
+ ${go_import_path}/cmd/slinit-journald
+ ${go_import_path}/cmd/slinit-killall5
+ ${go_import_path}/cmd/slinit-localectl
+ ${go_import_path}/cmd/slinit-localed
+ ${go_import_path}/cmd/slinit-logind
+ ${go_import_path}/cmd/slinit-logouthookd
+ ${go_import_path}/cmd/slinit-machinectl
+ ${go_import_path}/cmd/slinit-monitor
+ ${go_import_path}/cmd/slinit-mount
+ ${go_import_path}/cmd/slinit-mountinfo
+ ${go_import_path}/cmd/slinit-nspawn
+ ${go_import_path}/cmd/slinit-nuke
+ ${go_import_path}/cmd/slinit-openrc-convert
+ ${go_import_path}/cmd/slinit-runit-convert
+ ${go_import_path}/cmd/slinit-runner
+ ${go_import_path}/cmd/slinit-seedrng
+ ${go_import_path}/cmd/slinit-shell-var
+ ${go_import_path}/cmd/slinit-shutdown
+ ${go_import_path}/cmd/slinit-start-stop-daemon
+ ${go_import_path}/cmd/slinit-supervise-daemon
+ ${go_import_path}/cmd/slinit-supports
+ ${go_import_path}/cmd/slinit-svc-value
+ ${go_import_path}/cmd/slinit-sysctl
+ ${go_import_path}/cmd/slinit-systemd-convert
+ ${go_import_path}/cmd/slinit-sysusers
+ ${go_import_path}/cmd/slinit-sysvinit-convert
+ ${go_import_path}/cmd/slinit-timedatectl
+ ${go_import_path}/cmd/slinit-timedated
+ ${go_import_path}/cmd/slinit-tmpfiles
+ ${go_import_path}/cmd/slinit-watchdogd
+ ${go_import_path}/cmd/slinit
+ ${go_import_path}/cmd/slinitctl"
+go_ldflags="-X main.version=v${version}"
+short_desc="Go init system and service manager - 4.0 long-term support line"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://github.com/sunlightlinux/slinit"
+changelog="https://github.com/sunlightlinux/slinit/blob/lts/v4.0/CHANGELOG.md"
+distfiles="https://github.com/sunlightlinux/slinit/archive/refs/tags/v${version}.tar.gz"
+checksum=710e2f6d91781528b9aab8beb722251b510428a0a60cffc0a28e3f12f11c4599
+# The same files as slinit, from the 4.0 line: one or the other. Its
+# 4.24 subpackages are shut out too: slinit-openrc-shims has the files
+# of slinit-lts-openrc-shims and speaks to a newer slinit, and
+# slinit-loginctl is a link to a program 4.0 does not have.
+conflicts="slinit>=0 slinit-openrc-shims>=0 slinit-loginctl>=0"
+# It is slinit, at its real version: a package that asks for "slinit"
+# or "slinit>=4.0" gets it, and one that asks for a later slinit (slpam
+# wants 4.3.0 for the login1 bus policy and udev rules, slinit-services
+# 4.17.0) is refused, since the only other provider conflicts with
+# this package. Never raise this above ${version}.
+provides="slinit-${version}_${revision}"
+# slinit looks for init.d services at boot only when the directory
+# exists. make_dirs, not vmkdir: xbps-src drops an empty directory from
+# the package.
+make_dirs="/etc/init.d 0755 root root"
+
+# slinit 4.0.x for a system that stays on the long-term-support line,
+# built as srcpkgs/slinit builds the current release. Its boot services
+# are slinit-lts-services and its base system sunlight-base-lts; an
+# ordinary update never moves a system from slinit to this package or
+# back, because the names differ.
+#
+# What 4.0 does not have, and so this package does not ship: loginctl,
+# coredump and coredumpctl, systemd-detect-virt, systemd-cat,
+# systemd-inhibit, systemd-escape, slinit-delta, slinit-ac-power (4.4 to
+# 4.24), the login1 bus policy and udev rules (4.3.0), and the journal
+# as a sink for a service's output (4.1.1).
+#
+# ONE PATCH, the only difference from the v4.0.7 tag:
+# patches/sunlight-log-type-journal-as-buffer.patch makes the parser
+# accept `log-type = journal`, which nearly every service file in the
+# tree has (common/slinit/README.md, rule 6) and 4.0.7 refuses, failing
+# the service's load. It is treated as `log-type = buffer`: the output
+# is kept in memory, the first 8192 bytes since the service started,
+# and read with `slinitctl catlog <service>`. It is NOT in the journal;
+# `slinit-journalctl -u <service>` shows the service's start and stop
+# and what the daemon sent to syslog, as on any 4.0.
+
+# Applets dispatched via basename(argv[0]), installed as symlinks
+# that the openrc-shims subpackage owns. Kept as lists so
+# post_install and pkg_install stay in sync.
+_einfo_applets="einfo einfon ewarn ewarnn eerror eerrorn ebegin eend ewend
+ veinfo veinfon vewarn vewarnn vebegin veend vewend
+ eindent eoutdent veindent veoutdent
+ esyslog elog ewaitfile eval_ecolors"
+
+_svcvalue_applets="service_get_value get_options service_set_value save_options service_export"
+
+# Standalone binaries that also answer to the OpenRC name: the OpenRC
+# name, then the slinit binary the symlink points at.
+_openrc_aliases="start-stop-daemon:slinit-start-stop-daemon
+ supervise-daemon:slinit-supervise-daemon
+ fstabinfo:slinit-fstabinfo
+ mountinfo:slinit-mountinfo
+ shell_var:slinit-shell-var"
+
+post_install() {
+	vlicense LICENSE
+	# libslinit-mlock.so is C, so build_style=go never touches it, and
+	# slinit-runner refuses to start a service whose `mlockall =` it
+	# cannot honour. Built here, for this system's libc.
+	make -C lib/slinit-mlock CC="${CC:-cc}"
+	make -C lib/slinit-mlock install DESTDIR="${DESTDIR}" PREFIX=/usr
+	# Man pages through the project's own Makefile (go-md2man from
+	# go.mod's tools; the shutdown aliases as symlinks).
+	make -C doc/man install DESTDIR="${DESTDIR}" PREFIX=/usr
+
+	vinstall completions/slinitctl.bash 644 usr/share/bash-completion/completions slinitctl
+	vinstall completions/slinitctl.zsh  644 usr/share/zsh/site-functions       _slinitctl
+	vinstall completions/slinitctl.fish 644 usr/share/fish/vendor_completions.d slinitctl.fish
+	# OCF resource agent (POSIX shell, not Go)
+	vinstall cmd/slinit-resource/slinit-resource 755 usr/lib/ocf/resource.d/slinit slinit-resource
+
+	# einfo(1) multi-applet dispatch: one binary, many symlinks.
+	for _ap in ${_einfo_applets}; do
+		ln -sf slinit-einfo "${DESTDIR}/usr/bin/${_ap}"
+	done
+
+	# service_get_value / service_set_value / service_export dispatch.
+	for _ap in ${_svcvalue_applets}; do
+		ln -sf slinit-svc-value "${DESTDIR}/usr/bin/${_ap}"
+	done
+
+	# OpenRC-named aliases for the standalone helpers.
+	for _pair in ${_openrc_aliases}; do
+		_openrc="${_pair%%:*}"
+		_slinit="${_pair##*:}"
+		ln -sf "${_slinit}" "${DESTDIR}/usr/bin/${_openrc}"
+	done
+
+	# systemd's names for the tools 4.0 has. No loginctl, coredumpctl,
+	# systemd-detect-virt, systemd-cat, systemd-inhibit or
+	# systemd-escape: their programs came after 4.0.
+	ln -sf slinit-journalctl "${DESTDIR}/usr/bin/journalctl"
+	ln -sf slinit-hostnamectl "${DESTDIR}/usr/bin/hostnamectl"
+	ln -sf slinit-timedatectl "${DESTDIR}/usr/bin/timedatectl"
+	ln -sf slinit-localectl "${DESTDIR}/usr/bin/localectl"
+	ln -sf slinit-machinectl "${DESTDIR}/usr/bin/machinectl"
+	ln -sf slinit-nspawn "${DESTDIR}/usr/bin/systemd-nspawn"
+
+	# timedate1 / hostname1 / locale1: the D-Bus daemons dbus-daemon
+	# starts on demand, their bus policy and polkit actions. 4.0 ships
+	# no login1 policy and no udev rules.
+	for _f in data/dbus-1/system.d/*.conf; do
+		vinstall "${_f}" 644 usr/share/dbus-1/system.d
+	done
+	for _f in data/dbus-1/system-services/*.service; do
+		vinstall "${_f}" 644 usr/share/dbus-1/system-services
+	done
+	for _f in data/polkit-1/actions/*.policy; do
+		vinstall "${_f}" 644 usr/share/polkit-1/actions
+	done
+
+	# halt, reboot, poweroff and shutdown are slinit-shutdown under those
+	# names. The links are not made here: slinit-lts-services provides
+	# them, with /usr/bin/init, as the "init" group of xbps-alternatives.
+}
+
+slinit-lts-openrc-shims_package() {
+	short_desc="OpenRC-compatible CLI shims for slinit - 4.0 long-term support line"
+	depends="${sourcepkg}-${version}_${revision}"
+	conflicts="openrc slinit-openrc-shims>=0"
+	pkg_install() {
+		vmove usr/bin/rc-service
+		vmove usr/bin/rc-status
+		vmove usr/bin/rc-update
+		for f in rc-service rc-status rc-update; do
+			vmove "usr/share/man/man8/${f}.8"
+		done
+
+		# einfo applet symlinks (made by the main package's post_install).
+		for _ap in ${_einfo_applets}; do
+			vmove "usr/bin/${_ap}"
+		done
+
+		# svc-value applet symlinks.
+		for _ap in ${_svcvalue_applets}; do
+			vmove "usr/bin/${_ap}"
+		done
+
+		# OpenRC-named aliases for the standalone helpers.
+		for _pair in ${_openrc_aliases}; do
+			_openrc="${_pair%%:*}"
+			vmove "usr/bin/${_openrc}"
+		done
+	}
+}

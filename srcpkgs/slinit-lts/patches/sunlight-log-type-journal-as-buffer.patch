@@ -1,0 +1,16 @@
+--- a/pkg/config/parser.go
++++ b/pkg/config/parser.go
+@@ -3623,6 +3623,13 @@
+ 		desc.LogType = service.LogToFile
+ 	case "buffer":
+ 		desc.LogType = service.LogToBuffer
++	case "journal":
++		// Sunlight packaging patch (slinit-lts), not part of v4.0.7:
++		// `log-type = journal` is a 4.1.1 setting that nearly every
++		// packaged service file carries. 4.0 has no journal sink for a
++		// service's output, so it is accepted here and kept in the
++		// in-memory buffer; read it with `slinitctl catlog <service>`.
++		desc.LogType = service.LogToBuffer
+ 	case "pipe":
+ 		desc.LogType = service.LogToPipe
+ 	case "command":
