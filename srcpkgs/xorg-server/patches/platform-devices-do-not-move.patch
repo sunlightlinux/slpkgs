@@ -1,0 +1,46 @@
+Sunlight: a graphics card added to a running server moved the table of
+platform devices (realloc by one element at every add), while entities
+and drivers kept pointers into the old one. The modesetting driver reads
+a flag through such a pointer in LeaveVT and returns before drmDropMaster
+when it is set: after a hot-added card the server could keep DRM master
+of the card it draws on when it left its VT, and the next user of that
+card (a Wayland session started by the display manager) was refused it.
+
+Take room for 32 devices at once, so that the table stays where it is.
+
+Not sent upstream.
+
+--- a/hw/xfree86/common/xf86platformBus.c	2026-12-27 18:22:53.982269943 +0200
++++ b/hw/xfree86/common/xf86platformBus.c	2026-12-27 18:22:53.992651632 +0200
+@@ -58,12 +58,28 @@
+ 
+ struct xf86_platform_device *xf86_platform_devices;
+ 
++/*
++ * Entities keep a pointer to their element of xf86_platform_devices
++ * (xf86ClaimPlatformSlot), and drivers keep a copy of that pointer
++ * (xf86GetEntityInfo). So the table must not move when a device is added
++ * to a running server: room is taken for many devices at once, and only
++ * a table that outgrows it is moved again.
++ */
++#define XF86_PLATFORM_DEVICES_ROOM 32
++
++static int xf86_platform_devices_room;
++
+ int
+ xf86_add_platform_device(struct OdevAttributes *attribs, Bool unowned)
+ {
+-    xf86_platform_devices = xnfreallocarray(xf86_platform_devices,
+-                                            xf86_num_platform_devices + 1,
+-                                            sizeof(struct xf86_platform_device));
++    if (xf86_num_platform_devices >= xf86_platform_devices_room) {
++        int room = xf86_platform_devices_room ?
++            xf86_platform_devices_room * 2 : XF86_PLATFORM_DEVICES_ROOM;
++
++        xf86_platform_devices = xnfreallocarray(xf86_platform_devices, room,
++                                                sizeof(struct xf86_platform_device));
++        xf86_platform_devices_room = room;
++    }
+ 
+     xf86_platform_devices[xf86_num_platform_devices].attribs = attribs;
+     xf86_platform_devices[xf86_num_platform_devices].pdev = NULL;
