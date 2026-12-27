@@ -3,4 +3,7 @@
 # /etc/conf.d/lightdm here.
 set -u
 [ -r /etc/conf.d/lightdm ] && . /etc/conf.d/lightdm
+# Every graphics card first: see the helper for why. LightDM's greeter
+# runs on an X server.
+/usr/libexec/slinit/lightdm-wait-for-gpus lightdm || :
 exec /usr/bin/lightdm
