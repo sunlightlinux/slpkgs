@@ -1,7 +1,7 @@
 # Template file for 'lightdm'
 pkgname=lightdm
 version=1.33.1
-revision=6
+revision=7
 build_style=gnu-configure
 build_helper="gir"
 configure_args="--sbindir=/usr/bin --with-greeter-session=lightdm-gtk-greeter
@@ -50,6 +50,10 @@ post_install() {
 	rm -rf ${DESTDIR}/etc/init
 	vsv lightdm
 	vslinit lightdm
+	# Sunlight: the wait for the graphics cards, one source for all
+	# display managers.
+	vinstall ${XBPS_SRCPKGDIR}/sddm/files/wait-for-gpus 755 \
+		usr/libexec/slinit lightdm-wait-for-gpus
 	vinstall ${FILESDIR}/lightdm.rules 644 usr/share/polkit-1/rules.d
 	vinstall ${FILESDIR}/xsession 755 etc/lightdm Xsession
 	sed 's|\#session-wrapper=.*|session-wrapper=/etc/lightdm/Xsession|' -i ${DESTDIR}/etc/lightdm/lightdm.conf
