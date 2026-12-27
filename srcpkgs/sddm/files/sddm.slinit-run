@@ -15,18 +15,32 @@ fi
 
 [ -f /etc/conf.d/sddm ] && . /etc/conf.d/sddm
 
-# Wait for the GPU the firmware booted on. udev loads its driver in
-# parallel with the rest of the boot, and first the driver takes the boot
-# framebuffer (simpledrm) away: an X server started before that stays on a
-# device that is gone, one started a moment later finds none, and SDDM tries
-# again only after 2 s. No wait without such a GPU, without a driver for it,
-# or with nomodeset; never more than 5 s.
+# Wait for the graphics cards: the one the firmware booted on, and every
+# other display controller. udev loads their drivers in parallel with the
+# rest of the boot.
+#
+# The boot GPU, because first its driver takes the boot framebuffer
+# (simpledrm) away: an X server started before that stays on a device that
+# is gone, one started a moment later finds none, and SDDM tries again only
+# after 2 s.
+#
+# The others, because of an X server defect (xorg-server 21.1): a card that
+# appears after the server started makes it grow its device table, and the
+# card it is drawing on is then read through a pointer into the old table.
+# Leaving its VT at login, the server can skip dropping DRM master, and the
+# session's compositor is refused the card: the greeter's picture stays on
+# the screen and no key does anything. Seen on a laptop with an AMD and an
+# NVIDIA card, where nvidia-drm registers within the same second as SDDM
+# starts.
+#
+# No wait for a card without a driver, or held by a driver that gives it
+# to a guest, or with nomodeset; never more than 5 s in all.
 
 # gpu_ready DEV: DEV has a DRM card and udev is done with it. The boot
 # framebuffer is a card below DEV too, and not the one waited for.
 gpu_ready() {
 	for card in /sys/class/drm/card[0-9]*; do
-		case "$card" in *-*) continue ;; esac	# card0-eDP-1, a connector
+		case "${card##*/}" in *-*) continue ;; esac	# card0-eDP-1, a connector
 		case "$(readlink -f "$card/device")/" in
 		"$1"/*) ;;
 		*) continue ;;
@@ -39,22 +53,44 @@ gpu_ready() {
 	return 1
 }
 
+# gpu_expected DEV: a DRM card is still to come for DEV. Its driver is
+# bound, or there is a module for it that is not blacklisted.
+gpu_expected() {
+	if [ -e "$1/driver" ]; then
+		case "$(readlink "$1/driver")" in
+		*/vfio-pci | */pci-stub) return 1 ;;	# kept for a guest
+		esac
+		return 0
+	fi
+	[ -n "$(modprobe -b -R "$(cat "$1/modalias" 2>/dev/null)" 2>/dev/null)" ]
+}
+
 wait_for_gpu() {
-	gpu=
-	for d in /sys/bus/pci/devices/*; do
-		[ -r "$d/boot_vga" ] && [ "$(cat "$d/boot_vga")" = 1 ] && gpu=$(readlink -f "$d")
-	done
-	[ -n "$gpu" ] || return 0
-	gpu_ready "$gpu" && return 0
 	case " $(cat /proc/cmdline) " in *" nomodeset "*) return 0 ;; esac
-	[ -n "$(modprobe -b -R "$(cat "$gpu/modalias")" 2>/dev/null)" ] || return 0
+	gpus=
+	for d in /sys/bus/pci/devices/*; do
+		boot=
+		[ -r "$d/boot_vga" ] && [ "$(cat "$d/boot_vga")" = 1 ] && boot=1
+		case "$(cat "$d/class" 2>/dev/null)" in
+		0x03*) ;;
+		*) [ -n "$boot" ] || continue ;;
+		esac
+		gpus="$gpus $(readlink -f "$d")"
+	done
 	n=0
-	while [ "$n" -lt 100 ]; do
+	while :; do
+		missing=
+		for gpu in $gpus; do
+			gpu_ready "$gpu" && continue
+			gpu_expected "$gpu" || continue
+			missing="$missing ${gpu##*/}"
+		done
+		[ -n "$missing" ] || return 0
+		[ "$n" -lt 100 ] || break
 		sleep 0.05
-		gpu_ready "$gpu" && return 0
 		n=$((n + 1))
 	done
-	echo "sddm: no display from the GPU ${gpu##*/} after 5 s; starting without it" >&2
+	echo "sddm: no display from the GPU$missing after 5 s; starting without it" >&2
 }
 wait_for_gpu
 
