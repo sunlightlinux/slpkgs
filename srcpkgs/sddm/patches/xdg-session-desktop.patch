@@ -1,0 +1,18 @@
+sddm sets XDG_SESSION_DESKTOP for the session only when built against
+systemd. Sunlight builds it with -DNO_SYSTEMD=ON -DUSE_ELOGIND=ON, which
+defines HAVE_ELOGIND, so a session started from the greeter had
+XDG_CURRENT_DESKTOP and no XDG_SESSION_DESKTOP, and pam_slinit.so, which
+takes the session's desktop from that variable as pam_systemd does,
+registered it with none. Set it in both builds.
+
+--- a/src/daemon/Display.cpp
++++ b/src/daemon/Display.cpp
+@@ -440,7 +440,7 @@
+         env.insert(QStringLiteral("XDG_SESSION_TYPE"), session.xdgSessionType());
+         env.insert(QStringLiteral("XDG_SEAT"), seat()->name());
+         env.insert(QStringLiteral("XDG_VTNR"), QString::number(m_sessionTerminalId));
+-#ifdef HAVE_SYSTEMD
++#if defined(HAVE_SYSTEMD) || defined(HAVE_ELOGIND)
+         env.insert(QStringLiteral("XDG_SESSION_DESKTOP"), session.desktopNames());
+ #endif
+ 
