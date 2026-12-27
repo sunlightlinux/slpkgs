@@ -1,6 +1,6 @@
 # Template file for 'slpam'
 pkgname=slpam
-version=1.16.0
+version=1.17.0
 revision=1
 build_style=gnu-makefile
 make_check_target="check check-lib test test-audit"
@@ -15,7 +15,7 @@ maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
 license="Apache-2.0, BSD-3-Clause OR GPL-2.0-or-later, ISC, BSD-2-Clause, SSH-short"
 homepage="https://github.com/sunlightlinux/slpam"
 distfiles="https://github.com/sunlightlinux/slpam/archive/refs/tags/v${version}.tar.gz"
-checksum=8af04f9a230efae813bf1393ffdf59b85faeb37f61837a01269fba4ee19ec18a
+checksum=514b80ffa9eeb08c610678356567a68a5febee539e30e8b0cdc8babe71e4ac31
 
 post_install() {
 	vdoc README.md
