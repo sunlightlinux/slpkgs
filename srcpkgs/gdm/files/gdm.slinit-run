@@ -2,4 +2,7 @@
 # Void's runit run script, which prepares /run/gdm when it is missing.
 set -u
 [ ! -d /run/gdm ] && /usr/bin/mkdir -m0711 -p /run/gdm && /usr/bin/chown root:gdm /run/gdm
+# Every graphics card first: see the helper for why. GDM's greeter is a
+# Wayland compositor unless it falls back to an X server.
+/usr/libexec/slinit/gdm-wait-for-gpus gdm || :
 exec /usr/bin/gdm
