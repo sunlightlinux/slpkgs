@@ -4,8 +4,10 @@ type = process
 
 # Only start when the kernel exposes a DRM device -- otherwise LightDM
 # spends a few seconds trying to open an X server against a phantom
-# card and then flails in respawn loop.
-condition-path-exists = /dev/dri/card0
+# card and then flails in respawn loop. Any card: card0 can be the one
+# whose driver registers last (NVIDIA beside an integrated GPU), and the
+# start script waits for the rest.
+condition-path-exists-glob = /dev/dri/card[0-9]*
 
 # The greeter writes under /var and needs the local filesystems
 # read-write: dbus alone needs only early-setup, so without local.target
