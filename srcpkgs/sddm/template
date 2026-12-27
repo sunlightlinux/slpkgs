@@ -1,7 +1,7 @@
 # Template file for 'sddm'
 pkgname=sddm
 version=0.21.0
-revision=8
+revision=9
 build_style=cmake
 _configure_args="-DBUILD_MAN_PAGES=ON -DNO_SYSTEMD=ON -DUSE_ELOGIND=ON
  -DLOGIN_DEFS_PATH=${XBPS_SRCPKGDIR}/shadow/files/login.defs
@@ -70,5 +70,6 @@ post_install() {
 		${DESTDIR}/etc/pam.d/sddm-greeter
 	vsv sddm
 	vslinit sddm
+	vinstall ${FILESDIR}/wait-for-gpus 755 usr/libexec/slinit sddm-wait-for-gpus
 	vlicense LICENSE.CC-BY-3.0
 }
