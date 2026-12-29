@@ -1,0 +1,14 @@
+# Template file for 'sunlight-repo-nonfree'
+pkgname=sunlight-repo-nonfree
+version=0.1
+revision=1
+# The mirror carries x86_64 glibc packages only.
+archs="x86_64"
+short_desc="Sunlight Linux drop-in file for the nonfree repository"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Public Domain"
+homepage="https://github.com/sunlightlinux"
+
+do_install() {
+	vinstall ${FILESDIR}/05-sunlight-nonfree.conf 644 usr/share/xbps.d
+}
