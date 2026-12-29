@@ -1,5 +1,17 @@
-To enable loading the crash kernel, append crashkernel=128M to the
-Linux command line.
+To enable loading the crash kernel, reserve memory for it on the Linux
+command line, by the size of the machine's memory:
+
+    crashkernel=1G-4G:192M,4G-64G:256M,64G-:512M
+
+With GRUB, add it to GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub, run
+`grub-mkconfig -o /boot/grub/grub.cfg` and reboot. The running system
+cannot use the reserved memory.
+
+128M is not enough: in a test in a virtual machine the crash kernel ran
+out of memory with it, and saved the dump with 160M. Drivers with large
+firmware, such as those of graphics cards, may need more.
+
+The crash kernel is loaded when /sys/kernel/kexec_crash_loaded is 1.
 
 By default, crash dumping will use the default initrd and dump in
 runit stage 1 to /var/crash.
