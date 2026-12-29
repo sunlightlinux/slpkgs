@@ -1,0 +1,8 @@
+# io-tune -- dirty page limits, IO scheduler and cgroup IO priorities for a
+# responsive desktop under disk load (io-tune). Settings: /etc/conf.d/io-tune.
+# Not started by default; enable with: slinitctl enable io-tune
+type = process
+command = /usr/bin/io-tune watch
+depends-on: local.target
+restart = true
+log-type = journal
