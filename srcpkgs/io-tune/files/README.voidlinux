@@ -1,0 +1,24 @@
+io-tune keeps the desktop responsive while the disks are busy. It limits the
+dirty page cache, sets the IO scheduler of non-rotational disks and gives the
+cgroup of the Plasma session an io.latency target.
+
+Enable it with:
+
+    # slinitctl enable io-tune
+
+Settings are in /etc/conf.d/io-tune; restart the service after a change.
+"io-tune status" shows the current state.
+
+Limitations
+-----------
+
+- The kernel needs CONFIG_BLK_CGROUP_IOLATENCY and the scheduler chosen in
+  SCHED: CONFIG_MQ_IOSCHED_KYBER for kyber (the default), CONFIG_IOSCHED_BFQ
+  for bfq.
+- BG_SERVICES has no effect with kyber, only with bfq or mq-deadline.
+- Only Plasma sessions are detected. For another desktop, add the process that
+  starts its session to SESSION_PROCS.
+- tuned can change the same sysctls (vm.dirty_*, vm.swappiness). Do not run
+  both without checking which values are in effect.
+- Stopping the service does not restore the old values; they stay until the
+  next reboot.
