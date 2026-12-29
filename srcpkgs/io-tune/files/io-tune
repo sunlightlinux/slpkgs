@@ -1,0 +1,110 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# io-tune -- keeps the desktop responsive under disk IO pressure.
+#
+#   io-tune apply    apply everything once, then exit
+#   io-tune watch    apply, then re-apply cgroup settings every $INTERVAL s
+#                    (sessions and services make new cgroups when they start)
+#   io-tune status   show the current state
+#
+# Settings: /etc/conf.d/io-tune
+
+CONF=/etc/conf.d/io-tune
+CG=/sys/fs/cgroup
+
+# Defaults, overridden by $CONF
+SCHED=kyber                     # kyber | bfq | mq-deadline | none
+DIRTY_BACKGROUND_BYTES=67108864 # 64 MB: writeback starts here
+DIRTY_BYTES=268435456           # 256 MB: writers are throttled here
+SWAPPINESS=10
+SESSION_PROCS="startplasma-wayland startplasma-x11"
+SESSION_LATENCY_US=5000         # io.latency target for the session (0 = off)
+BG_SERVICES="docker.service"    # cgroups given lower IO priority
+BG_BFQ_WEIGHT=25                # 1..1000, default 100 (bfq only)
+BG_PRIO_CLASS=idle              # idle | restrict-to-be | no-change (bfq, mq-deadline)
+INTERVAL=15
+
+[ -r "$CONF" ] && . "$CONF"
+
+log() { echo "io-tune: $*"; }
+
+# Non-rotational whole disks (nvme0n1, sda...), not partitions or loops.
+disks() {
+    for q in /sys/block/*/queue; do
+        d=${q%/queue}; d=${d##*/}
+        case $d in loop*|ram*|zram*|dm-*|md*) continue ;; esac
+        [ "$(cat "$q/rotational" 2>/dev/null)" = 0 ] && echo "$d"
+    done
+}
+
+# Writes only when no line of the file is the value already, so the watch loop
+# stays quiet. Whole lines: io.latency has one line for each disk, and a target
+# of 5000 is not one of 50000.
+set_file() { # file value
+    [ -w "$1" ] || return 1
+    grep -qxF -e "$2" "$1" 2>/dev/null && return 0
+    echo "$2" > "$1" 2>/dev/null && log "$1 = $2"
+}
+
+apply_sysctl() {
+    sysctl -q -w vm.dirty_background_bytes="$DIRTY_BACKGROUND_BYTES" \
+                 vm.dirty_bytes="$DIRTY_BYTES" \
+                 vm.swappiness="$SWAPPINESS" &&
+        log "vm.dirty_background_bytes=$DIRTY_BACKGROUND_BYTES vm.dirty_bytes=$DIRTY_BYTES vm.swappiness=$SWAPPINESS"
+}
+
+apply_sched() {
+    for d in $(disks); do
+        f=/sys/block/$d/queue/scheduler
+        grep -qw "$SCHED" "$f" || { log "$d: scheduler $SCHED unavailable"; continue; }
+        case $(cat "$f") in *"[$SCHED]"*) ;; *) echo "$SCHED" > "$f" && log "$d: scheduler $SCHED" ;; esac
+    done
+}
+
+apply_cgroups() {
+    devs=""
+    for d in $(disks); do devs="$devs $(cat /sys/block/$d/dev)"; done
+
+    # Session: protect it with an io.latency target.
+    if [ "$SESSION_LATENCY_US" -gt 0 ] 2>/dev/null; then
+        for p in $SESSION_PROCS; do
+            # pgrep -x matches the kernel's comm, cut to 15 characters.
+            for pid in $(pgrep -x "$(printf %.15s "$p")"); do
+                cg=$(sed -n 's/^0:://p' /proc/$pid/cgroup 2>/dev/null)
+                [ -n "$cg" ] && [ "$cg" != / ] || continue
+                for dev in $devs; do
+                    set_file "$CG$cg/io.latency" "$dev target=$SESSION_LATENCY_US"
+                done
+            done
+        done
+    fi
+
+    # Background services: lower weight and priority class.
+    for s in $BG_SERVICES; do
+        [ -d "$CG/$s" ] || continue
+        [ "$SCHED" = bfq ] && set_file "$CG/$s/io.bfq.weight" "default $BG_BFQ_WEIGHT"
+        case $SCHED in bfq|mq-deadline) set_file "$CG/$s/io.prio.class" "$BG_PRIO_CLASS" ;; esac
+    done
+}
+
+status() {
+    sysctl vm.dirty_background_bytes vm.dirty_bytes vm.swappiness
+    for d in $(disks); do echo "$d: $(cat /sys/block/$d/queue/scheduler)"; done
+    for f in "$CG"/*/io.latency; do
+        v=$(cat "$f"); [ -n "$v" ] && echo "${f#$CG/}: $v"
+    done
+    for s in $BG_SERVICES; do
+        [ -d "$CG/$s" ] || continue
+        echo "$s: bfq.weight=$(cat "$CG/$s/io.bfq.weight" 2>/dev/null | head -1) prio.class=$(cat "$CG/$s/io.prio.class" 2>/dev/null)"
+    done
+    echo "io pressure: $(head -1 /proc/pressure/io)"
+    grep -E '^(Dirty|Writeback):' /proc/meminfo
+}
+
+case $1 in
+    apply)  apply_sysctl; apply_sched; apply_cgroups ;;
+    watch)  apply_sysctl; apply_sched
+            while :; do apply_cgroups; sleep "$INTERVAL"; done ;;
+    status) status ;;
+    *)      echo "usage: $0 apply|watch|status" >&2; exit 2 ;;
+esac

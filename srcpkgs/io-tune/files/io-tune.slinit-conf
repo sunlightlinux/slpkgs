@@ -1,0 +1,26 @@
+# /etc/conf.d/io-tune -- settings for io-tune
+
+# IO scheduler for non-rotational disks: kyber | bfq | mq-deadline | none
+#   kyber: low overhead; favours reads and sync writes over writeback.
+#   bfq:   per-process/cgroup priority (ionice, io.bfq.weight, idle class);
+#          more CPU per IO, lower peak IOPS.
+SCHED=kyber
+
+# Dirty page cache limits (bytes). Small values avoid multi-GB writeback bursts.
+DIRTY_BACKGROUND_BYTES=67108864   # 64 MB
+DIRTY_BYTES=268435456             # 256 MB
+SWAPPINESS=10
+
+# Desktop session: its cgroup is found from these processes and given an
+# io.latency target in microseconds; cgroups beside it are throttled when it
+# is missed. 0 turns it off.
+SESSION_PROCS="startplasma-wayland startplasma-x11"
+SESSION_LATENCY_US=5000
+
+# Services with lower IO priority (cgroup names under /sys/fs/cgroup).
+BG_SERVICES="docker.service"
+BG_BFQ_WEIGHT=25        # bfq only; default 100
+BG_PRIO_CLASS=idle      # bfq and mq-deadline: idle | restrict-to-be | no-change
+
+# Seconds between checks for new cgroups.
+INTERVAL=15
