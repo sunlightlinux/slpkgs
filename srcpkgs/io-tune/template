@@ -1,6 +1,6 @@
 # Template file for 'io-tune'
 pkgname=io-tune
-version=1.0.0
+version=1.0.1
 revision=1
 depends="procps-ng"
 short_desc="Keeps the desktop responsive while the disks are busy"
