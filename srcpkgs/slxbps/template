@@ -1,6 +1,6 @@
 # Template file for 'slxbps'
 pkgname=slxbps
-version=1.57.1
+version=1.57.2
 revision=1
 build_style=go
 go_import_path="github.com/sunlightlinux/slxbps"
@@ -34,7 +34,7 @@ license="Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC"
 homepage="https://github.com/sunlightlinux/slxbps"
 changelog="https://raw.githubusercontent.com/sunlightlinux/slxbps/main/CHANGELOG.md"
 distfiles="https://github.com/sunlightlinux/slxbps/archive/refs/tags/v${version}.tar.gz"
-checksum=69e35c3afbcb8c7df0547e614f9800812a45042b739ebd70c00f20a52fa024d1
+checksum=4076ed460e19790174b40eabcb1255457f921bf4b3c35d01bd707a58b3444eb2
 
 # The xbps-* tools of XBPS 0.60.7, at the same paths and with the same
 # files, in place of the xbps package: what depends on xbps, the base
