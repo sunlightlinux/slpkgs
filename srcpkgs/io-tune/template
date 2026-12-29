@@ -1,0 +1,20 @@
+# Template file for 'io-tune'
+pkgname=io-tune
+version=1.0.0
+revision=1
+depends="procps-ng"
+short_desc="Keeps the desktop responsive while the disks are busy"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://github.com/sunlightlinux/slpkgs"
+conf_files="/etc/conf.d/io-tune"
+
+do_check() {
+	sh -n ${FILESDIR}/io-tune
+}
+
+do_install() {
+	vbin ${FILESDIR}/io-tune
+	vslinit io-tune
+	vdoc ${FILESDIR}/README.voidlinux
+}
