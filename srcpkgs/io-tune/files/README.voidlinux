@@ -15,6 +15,9 @@ Limitations
 - The kernel needs CONFIG_BLK_CGROUP_IOLATENCY and the scheduler chosen in
   SCHED: CONFIG_MQ_IOSCHED_KYBER for kyber (the default), CONFIG_IOSCHED_BFQ
   for bfq.
+- The io controller has to be enabled for the session's cgroup, or it has no
+  io.latency file. io-tune then says once in the journal that the session is
+  not protected.
 - BG_SERVICES has no effect with kyber, only with bfq or mq-deadline.
 - Only Plasma sessions are detected. For another desktop, add the process that
   starts its session to SESSION_PROCS.
