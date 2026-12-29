@@ -1,0 +1,24 @@
+--- a/src/core/rhi_gpu_info.cpp	2026-12-29 17:22:57.150250245 +0200
++++ b/src/core/rhi_gpu_info.cpp	2026-12-29 17:22:57.173142212 +0200
+@@ -205,8 +205,19 @@
+     QRhi::Implementation backend = QSGRhiSupport::instance()->rhiBackend();
+     if (backend != QRhi::Vulkan && backend != QRhi::Null) {
+         ScopedRhi vulkanRhi(QRhi::Vulkan);
+-        if (vulkanRhi.isValid() && vulkanRhi.driverInfo().vendorId != 0x0)
+-            return vendorIdToVendor(vulkanRhi.driverInfo().vendorId);
++        if (vulkanRhi.isValid() && vulkanRhi.driverInfo().vendorId != 0x0) {
++            const Vendor vulkanVendor = vendorIdToVendor(vulkanRhi.driverInfo().vendorId);
++            // Vulkan's first device is not necessarily the one the scene graph renders on:
++            // on a laptop with an NVIDIA and an AMD or Intel GPU it is the NVIDIA one, while
++            // OpenGL runs on the other. Taking NVIDIA for the vendor then disables GBM, and
++            // the pages stay black. Believe the OpenGL device's own name in that case.
++            const bool isOtherDevice = vulkanVendor == Nvidia
++                    && !m_deviceName.contains("Nvidia"_L1, Qt::CaseInsensitive) && !isNouveau()
++                    && (m_deviceName.contains("AMD"_L1, Qt::CaseInsensitive)
++                        || m_deviceName.contains("Intel"_L1, Qt::CaseInsensitive));
++            if (!isOtherDevice)
++                return vulkanVendor;
++        }
+     }
+ #endif
+ 
