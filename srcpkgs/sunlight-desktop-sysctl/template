@@ -1,0 +1,12 @@
+# Template file for 'sunlight-desktop-sysctl'
+pkgname=sunlight-desktop-sysctl
+version=0.1
+revision=1
+short_desc="Kernel settings for a Sunlight Linux desktop"
+maintainer="Ionut Nechita <ionut_n2001@yahoo.com>"
+license="Apache-2.0"
+homepage="https://github.com/sunlightlinux/slpkgs"
+
+do_install() {
+	vinstall ${FILESDIR}/sunlight-desktop.conf 644 usr/lib/sysctl.d 60-sunlight-desktop.conf
+}
