@@ -1,0 +1,117 @@
+workspace: don't lose a wake request that arrives before the end of sleep
+
+Since 6a7b78b40b ("workspace: ignore dpms wakeups once the system is going
+to sleep"), requestDpmsState(On) is ignored from PrepareForSleep(true)
+until KWin has handled PrepareForSleep(false). PowerDevil turns the
+screens on when it gets that same signal, in its own process. If its
+request reaches KWin first, it is dropped, and the screens stay off until
+there is input.
+
+Remember the request and fulfill it once the system is awake. A later
+request to turn the screens off takes it back. The outputs still stay off
+while the system is going to sleep, so the delay inhibitor is released as
+before.
+
+Seen on a laptop with Plasma 6.8.4: after a resume the panel stayed off;
+asking for it again two seconds later turned it on.
+
+
+--- a/autotests/integration/outputchanges_test.cpp
++++ b/autotests/integration/outputchanges_test.cpp
+@@ -156,6 +156,7 @@
+     void testPerOutputDesktopsOutputToggle();
+     void testTemporaryDpmsHotplug();
+     void testDpmsWakeDuringSleep();
++    void testDpmsWakeRequestBeforeAwoke();
+     void testTemporaryDpmsHotplugEnableChange();
+ };
+ 
+@@ -2595,6 +2596,36 @@
+     QCOMPARE(workspace()->dpmsState(), Workspace::DpmsState::Off);
+ }
+ 
++void OutputChangesTest::testDpmsWakeRequestBeforeAwoke()
++{
++    Test::setOutputConfig({
++        Test::OutputInfo{
++            .geometry = Rect(0, 0, 1280, 1024),
++            .connectorName = QStringLiteral("TEST"),
++        },
++    });
++    workspace()->requestDpmsState(Workspace::DpmsState::On);
++    QCOMPARE(workspace()->dpmsState(), Workspace::DpmsState::On);
++
++    Q_EMIT kwinApp()->session()->aboutToSleep();
++    QTRY_COMPARE(workspace()->dpmsState(), Workspace::DpmsState::Off);
++
++    // after resuming, the request to turn the outputs on can arrive before we
++    // handled the end of the sleep. It has to be fulfilled then
++    workspace()->requestDpmsState(Workspace::DpmsState::On);
++    QCOMPARE(workspace()->dpmsState(), Workspace::DpmsState::Off);
++    Q_EMIT kwinApp()->session()->awoke();
++    QCOMPARE(workspace()->dpmsState(), Workspace::DpmsState::On);
++
++    // if the request was taken back, the outputs stay off
++    Q_EMIT kwinApp()->session()->aboutToSleep();
++    QTRY_COMPARE(workspace()->dpmsState(), Workspace::DpmsState::Off);
++    workspace()->requestDpmsState(Workspace::DpmsState::On);
++    workspace()->requestDpmsState(Workspace::DpmsState::Off);
++    Q_EMIT kwinApp()->session()->awoke();
++    QCOMPARE(workspace()->dpmsState(), Workspace::DpmsState::Off);
++}
++
+ } // namespace KWin
+ 
+ WAYLANDTEST_MAIN(KWin::OutputChangesTest)
+--- a/src/workspace.cpp
++++ b/src/workspace.cpp
+@@ -85,6 +85,7 @@
+ #include <QDBusPendingCall>
+ #include <QMetaProperty>
+ #include <ranges>
++#include <utility>
+ 
+ namespace KWin
+ {
+@@ -379,10 +380,14 @@
+         // Once the system is going to sleep, the screens must stay off. Waking
+         // them would leave the delay inhibitor open until logind times out.
+         m_sleepPending = true;
++        m_wakeAfterSleep = false;
+         requestDpmsState(DpmsState::Off);
+     });
+     connect(kwinApp()->session(), &Session::awoke, this, [this]() {
+         m_sleepPending = false;
++        if (std::exchange(m_wakeAfterSleep, false)) {
++            requestDpmsState(DpmsState::On);
++        }
+     });
+ 
+     m_sleepInhibitor = kwinApp()->session()->delaySleep("turning screens off");
+@@ -599,8 +604,14 @@
+ 
+ void Workspace::requestDpmsState(DpmsState state)
+ {
+-    if (state == DpmsState::On && m_sleepPending) {
+-        return;
++    if (m_sleepPending) {
++        // Other processes hear about the end of the sleep at the same time as
++        // we do, and may ask for the screens before we got to it. Don't lose
++        // that request, but only fulfill it once the system is awake again.
++        m_wakeAfterSleep = state == DpmsState::On;
++        if (m_wakeAfterSleep) {
++            return;
++        }
+     }
+     const bool requestOn = state == DpmsState::On;
+     const bool isOn = m_dpms == DpmsState::On;
+--- a/src/workspace.h
++++ b/src/workspace.h
+@@ -764,6 +764,7 @@
+     QTimer m_dpmsTimer;
+     std::shared_ptr<FileDescriptor> m_sleepInhibitor;
+     bool m_sleepPending = false;
++    bool m_wakeAfterSleep = false;
+ 
+ private:
+     friend Workspace *workspace();
