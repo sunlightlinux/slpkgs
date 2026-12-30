@@ -1,7 +1,9 @@
 # rdma -- loads the RDMA kernel modules listed in /etc/rdma/modules
 # (rdma.conf, infiniband.conf, roce.conf, iwarp.conf) at boot
-# (rdma-core). Started at every boot while the package is installed, as
-# runit's core-service 09-rdma.sh was.
+# (rdma-core). Only machines with RDMA hardware need it, so the package
+# does not enable it: the boot waits for it, 1.8 s on a laptop without such
+# hardware. Turn it on with
+#   slinitctl enable rdma
 type = scripted
 command = /usr/libexec/slinit/rdma
 # Filesystems mounted, before any daemon starts (runit ran it in stage
