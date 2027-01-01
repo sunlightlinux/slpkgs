@@ -1,0 +1,27 @@
+SUNLIGHT: pulse: pass compressed audio through only with the spdif option
+
+The PulseAudio output offers AC-3, E-AC-3 and DTS to the server undecoded
+whenever the sink takes them, and never reads the "spdif" option, which is
+off by default and which the ALSA output follows.
+
+E-AC-3 goes over the link at four times the sample rate, but this output
+keeps counting time at the plain rate. With PipeWire's server the audio
+then looks late, VLC flushes its buffers and plays silence, over and over:
+choppy sound over HDMI with a smooth picture.
+
+Refuse these formats unless "spdif" is on. VLC then uses the next decoder
+and sends PCM.
+
+--- a/modules/audio_output/pulse.c	2027-01-01 16:14:00.866759608 +0200
++++ b/modules/audio_output/pulse.c	2027-01-01 16:14:00.879870467 +0200
+@@ -719,6 +719,10 @@
+     struct pa_sample_spec ss = { .format = PA_SAMPLE_INVALID };
+     pa_encoding_t encoding = PA_ENCODING_PCM;
+ 
++    /* Pass-through only if asked for, as in the ALSA output. */
++    if (!AOUT_FMT_LINEAR(fmt) && !var_InheritBool(aout, "spdif"))
++        return VLC_EGENERIC;
++
+     switch (fmt->i_format)
+     {
+         case VLC_CODEC_FL64:
